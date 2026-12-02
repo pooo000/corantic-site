@@ -1,0 +1,127 @@
+---
+layout: default
+title: "Post-training for AI-native companies"
+description: "Post-training for AI-native companies. Fine-tune the base on your team’s examples. Test every version on your eval set. Ship only the ones that don’t get worse."
+og_title: "Corantic"
+og_description: "Specialize the base before you ship the agent."
+css: [/home.css]
+js: [/recording.js, /home.js]
+---
+<main id="main">
+  <div class="hm-top">
+    <section class="hm-hero" aria-labelledby="hm-title">
+      <div class="ov-wrap hm-hero-row">
+        <h1 id="hm-title" class="ov-display hm-title">Training agents without Machine Learning specialists</h1>
+        <div class="hm-hero-side">
+          <p class="ov-lead">Fine-tune the base on your team’s examples.<br> Test every version on your eval set.<br> Ship only the ones that don’t get worse.</p>
+          {%- comment -%}
+            The two ways in (Ryan, Nov 26, 2026, from Arga Labs' hero: "have book a demo and like start training for the
+            sign up thing but have them in the top text thing"): Book a demo, the booking page; Start training, the app's
+            sign-up. On a computer they sit at the right, level with the lead's last line; narrower, under it.
+          {%- endcomment %}
+          <div class="hm-hero-acts">
+            <a class="ov-btn ov-btn-primary" href="{{ site.demo_url }}">Book a demo</a>
+            <a class="ov-btn ov-btn-quiet" href="{{ site.app_url }}/signup">Start training</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {%- comment -%}
+      Screen recording of a model written in script.md, then Train v1 (made with _tools/record-notebook.py). home.js handles play/pause, light/dark and
+      reduced motion. Without JS the browser's own controls show. Phone-sized files first; .mp4 before .webm for iPhones.
+    {%- endcomment %}
+    <section class="hm-run" aria-labelledby="hm-run-title">
+      <div class="ov-wrap">
+        <h2 id="hm-run-title" class="ov-sr">A run in Corantic</h2>
+        <figure class="hm-film">
+          <div class="hm-frame">
+            <video class="hm-video" width="1440" height="900" muted loop playsinline controls preload="none"
+              data-light="/img/notebook-run" data-dark="/img/notebook-run-dark"
+              data-phone-light="/img/notebook-run-phone" data-phone-dark="/img/notebook-run-phone-dark"
+              aria-describedby="hm-run-caption">
+              <source src="/img/notebook-run-phone.mp4" type="video/mp4" media="(max-width: 599px)">
+              <source src="/img/notebook-run-phone.webm" type="video/webm" media="(max-width: 599px)">
+              <source src="/img/notebook-run.mp4" type="video/mp4">
+              <source src="/img/notebook-run.webm" type="video/webm">
+            </video>
+          </div>
+          <button class="hm-toggle" type="button" aria-label="Pause the recording" hidden>Pause</button>
+          <figcaption id="hm-run-caption" class="hm-caption">A sample model in Corantic: its script.md, then Train v1, checked on its six test questions before and after, and live on a tie. Heura Arche’s answers and its training are simulated here, so the run takes seconds.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+
+  <section class="ov-section" id="specs" aria-labelledby="hm-specs-title">
+    <div class="ov-wrap ov-split">
+      <div class="ov-head">
+        <h2 id="hm-specs-title" class="ov-h2">Specifications</h2>
+      </div>
+      <dl class="hm-specs">
+        <div><dt>Base model</dt><dd>Heura Arche, 2B, built on Qwen3-VL-2B-Instruct. Or a model you bring: Claude, GPT, Gemini, or any model behind an OpenAI-compatible server.</dd></div>
+        <div><dt>Training</dt><dd>Supervised fine-tuning: LoRA adapters on Heura Arche, or OpenAI’s fine-tuning API for its fine-tunable models.</dd></div>
+        <div><dt>Training data</dt><dd>Your demonstrations and corrections, plus a replay mix of Heura’s own data so the base keeps its general skills. Answers written by Claude, GPT or Gemini never enter a training set.</dd></div>
+        <div><dt>Evaluation</dt><dd>Every run is scored on the eval set before and after it trains.</dd></div>
+        <div><dt>Promotion</dt><dd>A checkpoint that scores lower than the live one is held back. Only the owner can promote it by hand.</dd></div>
+        <div><dt>Serving</dt><dd>An OpenAI-compatible endpoint, <code>/v1/chat/completions</code> and <code>/v1/models</code>, and an embed for websites.</dd></div>
+        <div><dt>Export</dt><dd>The active adapter, with a runtime that has an OpenAI-compatible server, the Apache-2.0 licence and a NOTICE for Qwen.</dd></div>
+        <div><dt>Access</dt><dd>The owner keeps the base model, the eval set, promotion, keys and exports.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  {%- comment -%}
+    Inquiries (Ryan, Nov 18, 2026: sign-up is open, so this form is for questions: "if you want to ask a question, you
+    don't have to email the founder itself ... you just inquire"). Until then it was Request access; links to /#request
+    still land here (the column's id).
+  {%- endcomment %}
+  <section class="ov-section hm-inquire" id="inquire" aria-labelledby="hm-inquire-title">
+    <div class="ov-wrap ov-split" id="request">
+      <div class="ov-head">
+        <h2 id="hm-inquire-title" class="ov-h2">Inquiries</h2>
+      </div>
+      <div class="hm-inquire-body">
+        {%- comment -%} Posts to the Apps Script in _backend/ (form.js sends it with fetch; without JS it posts normally). {%- endcomment %}
+        <form id="hm-form" class="hm-form" action="{{ site.form_endpoint }}" method="post" novalidate>
+          <div class="hm-field">
+            <label for="hm-name">Name</label>
+            <input id="hm-name" name="name" autocomplete="name" maxlength="100" required>
+          </div>
+          <div class="hm-field">
+            <label for="hm-email">Email</label>
+            <input id="hm-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+          </div>
+          <div class="hm-field">
+            <label for="hm-company">Company</label>
+            <input id="hm-company" name="company" autocomplete="organization" maxlength="100">
+          </div>
+          <div class="hm-field">
+            <label for="hm-role">Role</label>
+            <input id="hm-role" name="role" autocomplete="organization-title" maxlength="100">
+          </div>
+          <div class="hm-field hm-field-wide">
+            <label for="hm-message">Question</label>
+            <textarea id="hm-message" name="message" rows="5" maxlength="2000" required></textarea>
+          </div>
+          {%- comment -%} Honeypot: hidden from people; bots that fill it get "ok" and nothing is saved. {%- endcomment %}
+          <div class="hm-trap" aria-hidden="true">
+            <label for="hm-website">Website</label>
+            <input id="hm-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <input type="hidden" name="kind" value="inquiry">
+          <input type="hidden" name="from" value="/">
+          <p class="hm-error" id="hm-error" role="alert"></p>
+          <div class="hm-submit-row">
+            <button class="ov-btn ov-btn-primary hm-submit" type="submit">Send inquiry</button>
+            <p class="hm-fine">A founder replies by email. These details are used only to reply to you. See the <a href="/privacy/">Privacy Policy</a>.</p>
+          </div>
+        </form>
+        <div class="hm-done" id="hm-done" tabindex="-1" hidden>
+          <h3 class="hm-done-title">Inquiry sent</h3>
+          <p id="hm-done-text"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

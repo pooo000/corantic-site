@@ -1,0 +1,450 @@
+/* corantic.com — shared by every page: color tokens (light/dark/high contrast), base, type, buttons,
+   header, sections and footer. Page-specific styles: home.css, legal.css, blog.css, waitlist/waitlist.css.
+   Font: Roboto Mono everywhere (400, and 700 for bold; Ryan, Nov 14: "change the font for EVERYTHING into roboto mono"). Colors are black and white only; every color is a token.
+   Dark mode: html[data-theme="dark"] (set by the inline script in _includes/head.html), or the system setting
+   when JS is off. Tokens are registered with @property so a theme switch can cross-fade them. */
+
+@property --page { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --panel { syntax: '<color>'; inherits: true; initial-value: #f3f3f3; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --ink-2 { syntax: '<color>'; inherits: true; initial-value: #5f5f5f; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #e4e4e4; }
+@property --rule { syntax: '<color>'; inherits: true; initial-value: #d6d6d6; }
+@property --ring { syntax: '<color>'; inherits: true; initial-value: #dcdcdc; }
+@property --edge { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --field { syntax: '<color>'; inherits: true; initial-value: #8a8a8a; }
+@property --foot-edge { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --canvas { syntax: '<color>'; inherits: true; initial-value: #f3f3f3; }
+@property --canvas-dot { syntax: '<color>'; inherits: true; initial-value: #cfcfcf; }
+
+:root {
+  --page: #ffffff;
+  --panel: #f3f3f3;   /* panels behind pictures and models: 1.11:1 on the page */
+  --ink: #000000;
+  --ink-2: #5f5f5f;   /* secondary text: 6.4:1 on the page, 5.8:1 on a panel */
+  --line: #e4e4e4;    /* rules between rows on the page */
+  --rule: #d6d6d6;    /* rules drawn on a panel */
+  --ring: #dcdcdc;    /* the edge of a screenshot */
+  --edge: transparent; /* a panel's outline: only with Increase Contrast */
+  --field: #8a8a8a;   /* input borders: 3.4:1 */
+  --foot-edge: #000000; /* the footer's top edge: in light it's the footer itself */
+  --canvas: #f3f3f3;  /* the grey behind the backdrop picture while it loads (the Studio canvas's #f2f2f4, no blue) */
+  --canvas-dot: #cfcfcf; /* the Studio canvas's dots (#cfcfd4); the margins no longer draw them */
+  --sans: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --serif: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --read: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;   /* the blog's reading font (Dec 1) */
+  --gutter: clamp(20px, 4vw, 48px);
+  --header: 68px;   /* the header: 12px over its capsule, which is 56px tall */
+  color-scheme: light;
+}
+/* dark: panels #161616 stand apart from the black page (1.16:1); secondary text 8.3:1 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #000000; --panel: #161616; --ink: #f5f5f5; --ink-2: #a3a3a3; --line: #262626; --rule: #303030;
+    --ring: #2c2c2c; --field: #6e6e6e; --foot-edge: #262626; --canvas: #0c0c0c; --canvas-dot: #2c2c2c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #000000; --panel: #161616; --ink: #f5f5f5; --ink-2: #a3a3a3; --line: #262626; --rule: #303030;
+  --ring: #2c2c2c; --field: #6e6e6e; --foot-edge: #262626; --canvas: #0c0c0c; --canvas-dot: #2c2c2c;
+  color-scheme: dark;
+}
+/* Increase Contrast: stronger secondary text and rules, and panels get an outline.
+   Light: secondary 12.6:1, outlines 4.5:1. Dark: secondary 14.4:1, outlines 6.5:1. */
+@media (prefers-contrast: more) {
+  :root { --ink-2: #333333; --line: #8a8a8a; --rule: #8a8a8a; --ring: #767676; --edge: #767676; --field: #5f5f5f; }
+  :root[data-theme="dark"] { --ink-2: #d6d6d6; --line: #7a7a7a; --rule: #7a7a7a; --ring: #8f8f8f; --edge: #8f8f8f; --field: #a3a3a3; --foot-edge: #7a7a7a; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --ink-2: #d6d6d6; --line: #7a7a7a; --rule: #7a7a7a; --ring: #8f8f8f; --edge: #8f8f8f; --field: #a3a3a3; --foot-edge: #7a7a7a; }
+}
+/* site.js adds this class for a moment when the appearance changes, so only a change cross-fades */
+:root.ov-theming {
+  transition: --page .25s ease, --panel .25s ease, --ink .25s ease, --ink-2 .25s ease, --line .25s ease, --rule .25s ease,
+    --ring .25s ease, --edge .25s ease, --field .25s ease, --foot-edge .25s ease, --canvas .25s ease, --canvas-dot .25s ease;
+}
+/* error red, for invalid fields: 6.5:1 on the page (light), 9.4:1 (dark) */
+:root { --bad: #b42318; }
+:root[data-theme="dark"] { --bad: #ff8a80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bad: #ff8a80; } }
+
+/* ---- base */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* (isolated, so the margins' canvas, body::before at z-index -1, paints over body's own background and under the rest) */
+body {
+  display: flex; flex-direction: column; min-height: 100vh; margin: 0; isolation: isolate;
+  background: var(--page); color: var(--ink);
+  font-family: var(--sans); font-size: 15px; line-height: 1.6; font-weight: 400; letter-spacing: -.01em; word-spacing: -.08em;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+main { flex: 1 0 auto; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; height: auto; }
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+::selection { background: var(--ink); color: var(--page); }
+.ov-wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* the picture and the islands (Ryan, Nov 16: "a new concept of just having floating islands for text and make
+   everything else just the background ... like cut the strip in the middle", then "ship the computer version"). On a
+   computer (1024px and wider) the backdrop picture is the background of the whole page, and the words sit on islands
+   floating over it: each section of a page is one (a reading page's one block is one), the page's color, rounded,
+   the picture between and beside them; the header's capsule floats over it and the footer is an island of its own.
+   The picture is the mountains (Ryan, Nov 17: "just ditch the ocean stuff and go for the mountain background only";
+   it was one of seven per visit, the ocean and five skies the others, since Nov 14). It covers the screen and stays
+   still while the page scrolls over it: fixed, under everything. In dark it's dimmed.
+   Phones and tablets (under 1024px) keep the page as it was, its own color from edge to edge, and never download a
+   picture. (--canvas shows while it loads.) */
+:root {
+  --isle-w: 1280px;                         /* an island at its widest: as wide as the column's sheet was */
+  --isle-side: clamp(12px, 2.2vw, 32px);    /* the picture beside an island, at least */
+  --isle-gap: clamp(20px, 2.6vw, 36px);     /* the picture between two islands */
+  --isle-pad: clamp(20px, 4vw, 56px);       /* the words in from an island's edges */
+  --isle-r: clamp(20px, 2.4vw, 32px);       /* its corners */
+  --isle-edge: transparent;                 /* its outline: in dark the line, so a black island stands off the picture */
+  --isle-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 24px 60px -28px rgb(0 0 0 / .45);   /* in light a shadow does that */
+}
+:root[data-theme="dark"] { --isle-edge: #262626; --isle-shadow: 0 0 #0000; }   /* (no shadow: one that draws nothing) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --isle-edge: #262626; --isle-shadow: 0 0 #0000; } }
+@media (min-width: 1024px) {
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--canvas) url(/img/backdrops/mountains.webp) center / cover no-repeat;
+    transition: filter .25s ease;
+  }
+  :root[data-theme="dark"] body::before { filter: brightness(.45); }
+  :root > body > main { padding: 0 0 var(--isle-gap); }   /* (the pages' own spacing is the islands' now) */
+  main > :is(section, article, .ov-wrap, .hm-top) {
+    width: min(var(--isle-w), 100% - 2 * var(--isle-side)); max-width: none;
+    margin: var(--isle-gap) auto 0; padding: var(--isle-pad);
+    border-radius: var(--isle-r); background: var(--page);
+    box-shadow: 0 0 0 1px var(--isle-edge), var(--isle-shadow);
+    overflow-x: clip;   /* (what's drawn past an island's sides, the legal titles' wires, stops at its edge) */
+  }
+  main > :is(.lg-wrap, .bl-wrap) { --isle-w: 880px; }   /* a reading page's island: as narrow as its column was */
+  main > :is(section, .hm-top) .ov-wrap { max-width: none; padding: 0; }   /* (the island holds the words in) */
+}
+@media (min-width: 1024px) and (prefers-color-scheme: dark) {   /* (dark with no script: the system's setting) */
+  :root:not([data-theme="light"]) body::before { filter: brightness(.45); }
+}
+
+/* the pipeline's wires (decoration, _includes/wires.html, beside the legal pages' titles): the box they sit in as a
+   node, three ports in on its left and one out on its right, level with --wires-at in it. They run on past the screen's edges, so whatever turns them
+   on clips its overflow (overflow-x: clip); they're off unless something does. */
+.ov-wires { display: none; position: absolute; left: 0; right: 0; top: var(--wires-at, 50%); height: 0; pointer-events: none; color: var(--ink); }
+.ov-wires svg { position: absolute; top: -80px; width: 1600px; height: 160px; }
+.ov-wires-in { right: calc(100% + 16px); }
+.ov-wires-out { left: calc(100% + 16px); }
+.ov-wires circle { fill: currentColor; stroke: var(--page); stroke-width: 2; }
+
+/* ---- type */
+/* --serif and --sans are both Roboto Mono; the names are kept so headings and body can diverge later. A monospace
+   face is wide: headings are set a little smaller and tighter than they were in Cantarell */
+.ov-display {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.4vw + 12px, 64px);
+  line-height: 1.08; letter-spacing: -.045em; word-spacing: -.2em; text-wrap: balance;
+}
+.ov-h2 {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2vw + 16px, 44px);
+  line-height: 1.1; letter-spacing: -.04em; word-spacing: -.18em; text-wrap: balance;
+}
+.ov-lead,
+.ov-section-lead {
+  max-width: 40em; font-family: var(--serif); font-size: clamp(15px, .25vw + 13.5px, 17px);
+  line-height: 1.42; color: var(--ink-2); text-wrap: pretty;
+}
+.ov-section-lead { margin-top: 16px; max-width: 44em; }
+
+/* ---- buttons: pills; the primary is filled with the ink */
+.ov-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer;
+  font-family: var(--sans); font-size: 14px; font-weight: 400; line-height: 1; letter-spacing: 0; white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ov-btn-primary { background: var(--ink); color: var(--page); }
+.ov-btn-quiet { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
+@media (hover: hover) {
+  .ov-btn-primary:hover { background: color-mix(in srgb, var(--ink) 80%, var(--page)); }
+  .ov-btn-quiet:hover { background: color-mix(in srgb, var(--panel) 90%, var(--ink)); }
+}
+.ov-btn-small { min-height: 36px; padding: 0 16px; font-size: 13px; }
+.ov-btn-small::before { content: ""; position: absolute; inset: -4px 0; } /* 44px to tap */
+
+/* ---- header (Ryan, Nov 14: a redesign of the top; he chose "the one thats on the side"): a capsule floating at the
+   top of the page, outlined in the page's line, holding the logo, the sections, Log in and Book a demo (Nov 18: Log in
+   and Sign up, in place of Request access; Nov 26: Book a demo in place of Sign up, which is the hero's Start
+   training). On a phone or a tablet the strip it floats in is the page's color, so the page scrolls away under it; on
+   a computer there's no strip: it floats over the picture, the islands passing under it (see the islands, above). */
+.ov-top { position: sticky; top: 0; z-index: 10; padding-top: 12px; background: var(--page); }
+@media (min-width: 1024px) {
+  .ov-top { background: none; }
+  .ov-top-row { box-shadow: var(--isle-shadow); }
+}
+.ov-top-row {
+  display: flex; align-items: center; gap: 24px; min-height: 56px;
+  max-width: min(1100px, calc(100% - 2 * var(--gutter))); padding: 0 8px 0 20px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--page);
+}
+.ov-logo {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; white-space: nowrap;
+  font-size: 15px; font-weight: 700; letter-spacing: -.02em; line-height: 1;
+}
+/* the mark: five pipeline wires plugged in on the left, three running as one bundle through the middle;
+   drawn in currentColor, so it is the ink, light or dark (the drawing: _tools/make-logo.py) */
+.ov-mark { flex: none; display: block; width: 24px; height: 21.95px; }
+.ov-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.ov-nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; white-space: nowrap;
+  font-size: 13.5px; color: var(--ink-2); transition: color .15s ease;
+}
+.ov-nav a[aria-current="page"] { color: var(--ink); }   /* the section you're on */
+@media (hover: hover) { .ov-nav a:hover { color: var(--ink); } }
+/* Log in, a word like the sections' (in the ink: it's a way in, not a page of this site), then Book a demo, the button */
+.ov-top-acts { flex: none; display: flex; align-items: center; gap: 4px; }
+.ov-top-login {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; white-space: nowrap;
+  font-size: 13.5px; color: var(--ink);
+}
+@media (hover: hover) { .ov-top-login:hover { text-decoration: underline; text-underline-offset: 3px; } }
+@media (max-width: 869px) {   /* the four sections need this much room beside Log in and Book a demo: under it, Asteria's
+                                 alone (839px until Nov 26: Book a demo is 28px longer than Sign up was) */
+  .ov-nav a:not([href="/asteria/"]) { display: none; }
+}
+@media (max-width: 619px) {   /* narrower still, Asteria's link is just "Asteria" (its name is still Asteria waitlist) */
+  .ov-nav-more { display: none; }
+}
+@media (max-width: 549px) {   /* a phone: no room beside Log in and Book a demo */
+  .ov-nav { display: none; }
+  .ov-top-acts { margin-left: auto; }
+}
+@media (max-width: 439px) {   /* a phone: the logo, Log in and Book a demo share the capsule (to 439px: Book a demo is
+                                 longer than Sign up was) */
+  .ov-top-row { gap: 8px; padding-left: 14px; padding-right: 6px; }
+  .ov-top-row > .ov-logo { gap: 8px; font-size: 13px; }
+  .ov-top-acts { gap: 0; }
+  .ov-top-login { padding: 0 10px; font-size: 12px; }
+  .ov-top-acts > .ov-btn { padding: 0 12px; font-size: 12px; }
+}
+@media (max-width: 359px) {   /* the narrowest phones (320 px): smaller still, the words whole (Book a demo is longer
+                                 than Sign up was, so the capsule's own padding and the words' are a little tighter) */
+  .ov-top-row { padding-left: 10px; padding-right: 4px; }
+  .ov-top-row > .ov-logo { gap: 6px; font-size: 12px; }
+  .ov-top-row > .ov-logo .ov-mark { width: 20px; height: 19.03px; }
+  .ov-top-login { padding: 0 6px; font-size: 11.5px; }
+  .ov-top-acts > .ov-btn { padding: 0 8px; font-size: 11.5px; }
+}
+
+/* ---- panels: the grey behind a picture (the waitlist's sample chat) */
+.ov-panel { border: 1px solid var(--edge); border-radius: clamp(16px, 1.8vw, 24px); background: var(--panel); }
+
+/* read by screen readers, not shown */
+.ov-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* the first thing Tab reaches: shown only then */
+.ov-skip {
+  position: absolute; left: var(--gutter); top: 8px; z-index: 30; padding: 10px 16px; border-radius: 999px;
+  background: var(--ink); color: var(--page); font-size: 13px;
+  transform: translateY(calc(-100% - 100vh));   /* far above, so pulling the page down past its top never shows it */
+}
+.ov-skip:focus { transform: none; outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---- sections */
+.ov-section { margin-top: clamp(96px, 11vw, 168px); scroll-margin-top: calc(var(--header) + 32px); }
+.ov-head { max-width: 760px; }
+.ov-head + * { margin-top: clamp(40px, 5vw, 64px); }
+/* a heading on the left, what it heads on the right */
+.ov-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 5vw, 80px); align-items: start; }
+.ov-split > .ov-head + * { margin-top: 0; }
+@media (max-width: 899px) {
+  .ov-split { grid-template-columns: minmax(0, 1fr); }
+  .ov-split > .ov-head + * { margin-top: clamp(32px, 5vw, 48px); }
+}
+
+/* ---- footer: always dark, and drawn as a pipeline in the Studio (_includes/footer.html): its sections are nodes on
+   the Studio's dark canvas (its colors: cards #1c1c1e, edges #2a2a30, tiles' edges #3a3a40, wires #6e6e76, dots
+   #2c2c2c), each node's ports level with its name, the wires from one node's out port to the next one's in port. */
+.ov-foot {
+  --page: #0c0c0c; --panel: #1f1f1f; --ink: #f5f5f5; --ink-2: #a3a3a3; --line: #2a2a2a;
+  --node: #1c1c1e; --node-edge: #2a2a30; --tile-edge: #3a3a40; --wire: #6e6e76;
+  padding: clamp(48px, 6vw, 80px) 0 28px; border-top: 1px solid var(--foot-edge);
+  background: radial-gradient(circle, #2c2c2c 1px, transparent 1.4px) center top / 20px 20px, var(--page);
+  color: var(--ink); font-size: 15px; line-height: 1.5;
+  overflow-x: hidden; overflow-x: clip;   /* (the wires at its ends run on past the screen's edges) */
+}
+/* pulled on past the page's end (the browser's bounce) on a phone or a tablet, more footer: not the page's color under
+   it (Ryan, Nov 15: "fix that gap too"). What a bounce uncovers there, in Chromium: where nothing is fixed, the root's
+   background, so it's the footer's canvas while the page is in its lower half (site.js sets .ov-lower-half) and the
+   page's own color in its upper half, so a pull past the top shows the page's. Where something is fixed, whatever the
+   page draws past its end on a layer of its own: so the footer's canvas also runs a screen's height on below it, the
+   shadow of an empty box at its bottom, on its own layer (will-change); a shadow is drawn but never scrolled to, so
+   the page still ends where the footer does. (On a computer a bounce shows the picture, fixed behind it all.) */
+@media screen {
+  .ov-foot { position: relative; }
+  .ov-foot::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0; pointer-events: none;
+    box-shadow: 0 50vh 0 50vh var(--page); will-change: transform;
+  }
+  :root.ov-lower-half { background: #0c0c0c; }
+}
+/* on a computer the footer is an island too, the last one, the picture around it (Ryan, Nov 16); past the end of the
+   page is the picture, so there's nothing to run on below it */
+@media (min-width: 1024px) {
+  .ov-foot {
+    width: min(var(--isle-w), 100% - 2 * var(--isle-side)); margin: var(--isle-gap) auto;
+    border-top: 0; border-radius: var(--isle-r); box-shadow: 0 0 0 1px var(--isle-edge), var(--isle-shadow);
+  }
+  .ov-foot::after { display: none; }
+}
+@media (prefers-contrast: more) { .ov-foot { --ink-2: #d6d6d6; --line: #7a7a7a; --node-edge: #7a7a7a; --wire: #a3a3a3; } }
+
+/* the nodes, in a row, a wire between each two (its cell stretches; the drawing's height is the cells', 1:1) */
+.ov-pipe {
+  display: grid; align-items: start;
+  grid-template-columns: auto minmax(32px, 1fr) auto minmax(32px, 1fr) auto minmax(32px, 1fr) auto;
+}
+.ov-node {
+  position: relative; min-width: 168px; padding: 12px 14px; border: 1px solid var(--node-edge); border-radius: 12px;
+  background: var(--node); color: var(--ink);
+}
+/* the heights they sit at, as on a canvas: the wires' drawings meet the ports there (24px under a node's top) */
+.ov-node.is-brand { --at: 28px; }
+.ov-node.is-legal { --at: 56px; }
+.ov-node.is-contact { --at: 20px; }
+.ov-node { margin-top: var(--at, 0px); }
+/* Corantic: an owner's card, dark on light, as the Studio draws the owner's tools */
+.ov-node.is-brand { border-color: #f5f5f7; background: #f5f5f7; color: #1d1d1f; }
+.ov-node .ov-logo { min-height: 24px; gap: 10px; font-size: 14px; }
+.ov-node-head { display: flex; align-items: center; gap: 10px; height: 24px; font-size: 14px; font-weight: 700; line-height: 1; }
+.ov-tile {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px;
+  border: 1px solid var(--tile-edge); border-radius: 6px; background: var(--node); color: #ededf0;
+}
+.ov-tile svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: square; stroke-linejoin: miter; }
+.ov-node-lines { margin-top: 6px; }
+.ov-node-lines a { display: flex; align-items: center; min-height: 30px; font-size: 14px; color: var(--ink-2); transition: color .15s ease; }
+.ov-node-lines a[aria-current="page"] { color: var(--ink); }
+@media (hover: hover) { .ov-node-lines a:hover { color: var(--ink); } }
+/* ports: a dot on the card's edge, ringed in the canvas's color (the owner's card: a dark dot) */
+.ov-port {
+  position: absolute; top: 19px; width: 10px; height: 10px; border: 2px solid var(--page); border-radius: 50%;
+  background: var(--ink);
+}
+.ov-port.is-in { left: -6px; }
+.ov-port.is-out { right: -6px; }
+.ov-node.is-brand .ov-port { background: #1d1d1f; }
+/* the wires: solid, the Studio's grey; a faint one, and a dashed one (context, at answer time) */
+.ov-wire { display: block; width: 100%; height: 250px; overflow: visible; }   /* (the drawings' viewBox height: 1:1) */
+.ov-wire path, .ov-edge path { fill: none; stroke: var(--wire); stroke-width: 1.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ov-wire .is-context { stroke-dasharray: 4px 4px; }
+/* a wire passing a node: straight under (or over) it at its lane's height on the canvas (--lane from the row's top;
+   --at, the node's own height on it). Its ends meet the wires' drawings in the cells on either side. */
+.ov-lane {
+  position: absolute; left: -1px; right: -1px; top: calc(var(--lane) - var(--at, 0px) - 1.75px); height: 0;
+  border-top: 1.5px solid var(--wire); pointer-events: none;
+}
+.ov-lane.is-context { border-top-style: dashed; }
+.ov-edge { position: absolute; top: 4px; width: 1600px; height: 64px; overflow: visible; pointer-events: none; }
+.ov-edge.is-in { right: 100%; }
+.ov-edge.is-out { left: 100%; }
+.ov-edge .is-faint { opacity: .5; }
+.ov-edge .is-context { stroke-dasharray: 4px 4px; }
+
+/* QOL suggestions (Ryan, Nov 27: "make a new thing at the bottom make a QOL suggestions and send them to
+   contact@heurastudios.com"): a node under the row, the whole row's width to start from but only as wide as its form
+   needs, its wires running in from the screen's left edge and out past its right, level with its name (.ov-edge, as
+   the row's ends). Its form: the suggestion, which grows as it's typed (qol.js), the email, optional, and Send, in a
+   row; the footer is always dark, so its error red is dark's */
+.ov-foot { --bad: #ff8a80; --field-edge: #6e6e76; }   /* (field edges: 3.3:1 on a node, 3.8:1 on a field) */
+.ov-node.is-qol { --at: 28px; grid-column: 1 / -1; justify-self: start; width: min(100%, 760px); padding-bottom: 16px; }
+.ov-qol-lead { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.ov-qol-form {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px) auto; gap: 6px 10px; margin-top: 14px;
+  grid-template-areas: "text-label email-label ." "text email send" "error error error" "fine fine fine";
+}
+.ov-qol-form > label { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.ov-qol-form > label.is-text { grid-area: text-label; }
+.ov-qol-form > label.is-email { grid-area: email-label; }
+.ov-qol-form > textarea, .ov-qol-form > input.is-email {
+  display: block; width: 100%; margin: 0; padding: 11px 13px; border: 1px solid var(--field-edge); border-radius: 10px;
+  background: var(--page); color: var(--ink); font: inherit; font-size: 16px; line-height: 20px;   /* (16px: no zoom on an iPhone) */
+  transition: border-color .15s ease; -webkit-appearance: none; appearance: none;
+}
+.ov-qol-form > textarea { grid-area: text; height: 44px; min-height: 44px; max-height: 220px; resize: none; overflow-y: auto; }
+.ov-qol-form > input.is-email { grid-area: email; height: 44px; padding-top: 0; padding-bottom: 0; }
+@media (hover: hover) { .ov-qol-form > :is(textarea, input.is-email):hover { border-color: var(--ink-2); } }
+.ov-qol-form > :is(textarea, input.is-email):focus { outline: 2px solid var(--ink); outline-offset: 2px; border-color: var(--ink-2); }
+/* (after :focus, with the same weight, so a field that needs fixing keeps its red edge while it's being fixed) */
+.ov-qol-form > :is(textarea, input.is-email)[aria-invalid="true"] { border-color: var(--bad); }
+.ov-qol-form > input.is-email:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 1000px var(--page) inset; caret-color: var(--ink);
+}
+.ov-qol-send { grid-area: send; align-self: start; min-height: 44px; padding: 0 22px; }
+.ov-qol-send[disabled] { opacity: .6; cursor: progress; }
+.ov-qol-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.ov-qol-error { grid-area: error; margin-top: 2px; font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--bad); }
+/* empty, it stays in the accessibility tree (so its first message is announced like the rest), out of the grid's flow */
+.ov-qol-error:empty { position: absolute; }
+.ov-qol-fine { grid-area: fine; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.ov-qol-done { margin-top: 14px; }
+.ov-qol-done:focus { outline: none; }
+.ov-qol-done-title { font-size: 14px; font-weight: 700; line-height: 1.5; }
+.ov-qol-done-title + p { margin-top: 2px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.ov-qol-again {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none;
+  color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.ov-qol-again:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* a phone or a tablet: the nodes stack, the wire running down from each one's bottom port to the next one's top (QOL
+   suggestions last, so Contact's out port feeds it and its own has nothing to feed); a form's fields stack too */
+@media (max-width: 899px) {
+  .ov-pipe { grid-template-columns: minmax(0, 420px); row-gap: 28px; }
+  .ov-node { margin-top: 0 !important; }
+  .ov-wire, .ov-edge, .ov-lane, .ov-node.is-brand .ov-port.is-in, .ov-node.is-qol .ov-port.is-out { display: none; }
+  .ov-node.is-qol { width: 100%; }
+  .ov-qol-form {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "text-label" "text" "email-label" "email" "send" "error" "fine";
+  }
+  .ov-qol-form > label.is-email { margin-top: 6px; }
+  .ov-qol-send { justify-self: start; margin-top: 6px; }
+  .ov-port.is-in { left: 21px; top: -6px; }
+  .ov-port.is-out { left: 21px; right: auto; top: auto; bottom: -6px; }
+  .ov-node:not(.is-brand)::before {
+    content: ""; position: absolute; left: 25.25px; top: -30px; height: 24px; border-left: 1.5px solid var(--wire);
+  }
+  .ov-node-lines a { min-height: 44px; }
+}
+
+.ov-foot-bottom {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px;
+  margin-top: clamp(48px, 6vw, 80px); padding-top: 24px; border-top: 1px solid var(--line);
+  font-size: 14px; color: var(--ink-2);
+}
+
+/* the appearance setting: System, Light, Dark. It needs JavaScript, so it only shows with it. */
+.ov-appearance { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+:root:not(.ov-js) .ov-appearance { display: none; }
+.ov-seg { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
+.ov-seg label { position: relative; display: inline-flex; }
+.ov-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ov-seg span {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 400; line-height: 1; color: var(--ink-2); transition: background-color .15s ease, color .15s ease;
+}
+.ov-seg input:checked + span { background: var(--ink); color: var(--page); }
+.ov-seg input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .ov-seg input:not(:checked):hover + span { color: var(--ink); } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root.ov-theming { transition: none; }
+  *, *::before, *::after { transition-duration: 0s !important; }
+}

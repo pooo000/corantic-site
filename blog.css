@@ -1,0 +1,114 @@
+/* The blog (/blog/ and each post, built by Jekyll from _layouts/): one reading column, like the legal pages.
+   Builds on site.css: the tokens (light and dark), the header and the footer. */
+
+.bl-main { padding: clamp(32px, 4vw, 64px) 0 clamp(64px, 8vw, 112px); }
+/* the reading font (Ryan, Dec 1, 2026: "something more readable ... round and nice but also formal enough"): DM Sans
+   in the column, with the mono spacing tweaks undone; the header, the footer and code stay as they are */
+.bl-main { font-family: var(--read); font-size: 16px; line-height: 1.65; letter-spacing: 0; word-spacing: normal; }   /* the title as close under the header as the home page's (Nov 14) */
+.bl-wrap { max-width: 880px; }
+.bl-main h1 {
+  font-family: var(--read); font-weight: 400; font-size: clamp(40px, 3vw + 22px, 64px);
+  line-height: 1.03; letter-spacing: -.02em; text-wrap: balance;
+}
+.bl-main a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+.ov-nav a[aria-current="page"] { color: var(--ink); }   /* the header says which page this is */
+
+/* ---- the list: date, title, summary, the report */
+.bl-lead { margin-top: 14px; max-width: 60ch; color: var(--ink-2); font-size: 18px; }
+.bl-list { margin-top: clamp(32px, 5vw, 56px); border-top: 1px solid var(--line); }
+.bl-list > li { display: grid; gap: 6px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.bl-list time { color: var(--ink-2); font-size: 15px; }
+.bl-list h2 {
+  font-family: var(--read); font-weight: 400; font-size: clamp(24px, .8vw + 20px, 30px);
+  line-height: 1.15; letter-spacing: -.01em; text-wrap: balance;
+}
+.bl-list h2 a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px;
+  text-decoration-thickness: 1px; transition: text-decoration-color .15s ease; }
+@media (hover: hover) { .bl-list h2 a:hover { text-decoration-color: currentColor; } }
+.bl-summary { max-width: 64ch; color: var(--ink-2); }
+.bl-report { justify-self: start; margin-top: 4px; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.bl-empty { margin-top: 40px; color: var(--ink-2); }
+/* wide: the date sits in its own column beside the rest */
+@media (min-width: 760px) {
+  .bl-list > li { grid-template-columns: 170px minmax(0, 1fr); column-gap: 32px; }
+  .bl-list time { grid-row: 1 / span 3; padding-top: 7px; }
+  .bl-list > li > :not(time) { grid-column: 2; }
+}
+
+/* ---- a post */
+.bl-byline { margin-top: 14px; color: var(--ink-2); }
+.bl-get { margin-top: 18px; }
+.bl-download { font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.bl-post { margin-top: clamp(28px, 4vw, 48px); }
+.bl-post > * + * { margin-top: 14px; }
+.bl-post p, .bl-post ul, .bl-post ol { max-width: 68ch; }
+.bl-post h2 {
+  margin-top: 48px; font-family: var(--read); font-weight: 400; font-size: clamp(26px, .8vw + 21px, 32px);
+  line-height: 1.15; letter-spacing: -.01em;
+}
+.bl-post h3 { margin-top: 28px; font-size: 18px; font-weight: 700; }
+.bl-post h2 + *, .bl-post h3 + * { margin-top: 10px; }
+.bl-post ul, .bl-post ol { display: grid; gap: 8px; padding-left: 22px; }
+.bl-post ul { list-style: disc; }
+.bl-post ol { list-style: decimal; }
+.bl-post li::marker { color: var(--ink-2); }
+.bl-post a { text-decoration: underline; text-underline-offset: 3px; }
+.bl-post strong { font-weight: 700; }
+.bl-post em { font-style: italic; }
+.bl-post blockquote { padding-left: 16px; border-left: 2px solid var(--rule); color: var(--ink-2); }
+/* a few lines of a model's script (the teams post, Nov 18): no browser indent, so a phone keeps the width; one sentence
+   a line with a › before it, as the Studio's script editor shows them; a line that wraps hangs under its first word */
+.bl-post blockquote { margin-inline: 0; margin-bottom: 0; }
+.bl-post blockquote p { max-width: 68ch; padding-left: 2ch; text-indent: -2ch; }
+.bl-post blockquote p::before { content: "›"; display: inline-block; width: 2ch; text-indent: 0; }
+.bl-post code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+/* tables: numbers line up, and a wide one scrolls inside itself on a phone, never the page */
+.bl-post table {
+  display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse;
+  font-size: 15px; font-variant-numeric: tabular-nums;
+}
+.bl-post th { padding: 10px 18px 10px 0; border-bottom: 1px solid var(--ink); text-align: left; font-weight: 400; vertical-align: bottom; }
+.bl-post td { padding: 11px 18px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.bl-post th:first-child, .bl-post td:first-child { min-width: 14em; }
+.bl-post th:not(:first-child), .bl-post td:not(:first-child) { white-space: nowrap; }   /* numbers and short words: one line */
+/* pictures (the report's charts are drawn on white): the column's width at most, a hairline edge */
+.bl-post img {
+  display: block; max-width: 100%; height: auto; margin: 6px 0 4px; border-radius: 12px;
+  background: #ffffff; box-shadow: 0 0 0 1px var(--ring);
+}
+/* a video (the FPV drone post, Dec 1, 2026): rounded like the pictures, no wider than it was made, a caption under it */
+.bl-post figure { margin: 6px 0 4px; }
+.bl-post video { display: block; width: 100%; max-width: 560px; height: auto; border-radius: 12px; background: #000000; }
+.bl-post video.bl-wide { max-width: none; }
+.bl-studio { margin: 18px 0 22px; padding: 16px 18px 6px; border: 1px solid var(--ink); border-radius: 12px; }
+.bl-studio-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0 0 4px; }
+.bl-studio-head span, .bl-studio-set { color: var(--ink-2); }
+.bl-studio-set { margin: 0 0 12px; }
+.bl-studio-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 22px; }
+.bl-studio h3 { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--ink); font-size: inherit; font-weight: 700; }
+.bl-studio dl { display: grid; grid-template-columns: auto auto; gap: 0 10px; margin: 0 0 12px; }
+.bl-studio dt, .bl-studio dd { margin: 0; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.bl-studio dt { color: var(--ink-2); }
+.bl-studio dd { text-align: right; }
+@media (max-width: 720px) { .bl-studio-groups { grid-template-columns: 1fr; } }
+.bl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 22px; }
+.bl-stats > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.bl-stats b { display: block; font-size: 1.6em; line-height: 1.2; }
+.bl-stats span { display: block; margin-top: 4px; color: var(--ink-2); font-size: 0.92em; }
+@media (max-width: 720px) { .bl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bl-post table.bl-compact th:first-child, .bl-post table.bl-compact td:first-child { min-width: 0; }
+.bl-post table.bl-compact th, .bl-post table.bl-compact td { padding-right: 12px; }
+.bl-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bl-gallery img { width: 100%; height: auto; }
+.bl-gallery figcaption { grid-column: 1 / -1; }
+.bl-post img.bl-map { width: 100%; max-width: 360px; height: auto; }
+@media (max-width: 560px) { .bl-gallery { grid-template-columns: 1fr; } }
+.bl-stack img + img { margin-top: 10px; }
+.bl-post figcaption { max-width: 68ch; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.bl-end { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+.bl-back { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+
+@media print {
+  .ov-top, .ov-foot, .bl-end { display: none; }
+  .bl-post img { box-shadow: none; }
+}
