@@ -3,13 +3,13 @@
 
 /* ---- the report (the top island): the summary, then the rest fading out under it until Read more */
 .as-hero { padding-top: clamp(32px, 4vw, 64px); }   /* (on a computer the island's padding is its top) */
-.as-kicker { margin: 0 0 14px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--ink-2); }
+.as-kicker { margin: 0 0 14px; font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
 .as-lead { margin-top: clamp(14px, 1.2vw, 18px); }
 .as-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(22px, 2.4vw, 32px); }
 .as-summary { margin: clamp(22px, 2.4vw, 30px) 0 0; padding-left: 20px; max-width: 62em; font-size: 14.5px; line-height: 1.6; }
 .as-summary li + li { margin-top: 8px; }
 .as-more { margin-top: clamp(28px, 3vw, 40px); }
-.as-more h2 { margin: clamp(28px, 3vw, 40px) 0 10px; font-size: clamp(19px, .6vw + 14px, 23px); font-weight: 700; line-height: 1.25; letter-spacing: -.025em; }
+.as-more h2 { margin: clamp(28px, 3vw, 40px) 0 10px; font-size: clamp(19px, .6vw + 14px, 23px); font-weight: 500; line-height: 1.25; letter-spacing: -.025em; }
 .as-more h2:first-child { margin-top: 0; }
 .as-more p, .as-more ul { max-width: 62em; font-size: 14.5px; line-height: 1.6; text-wrap: pretty; }
 .as-more p { margin: 0 0 12px; }
@@ -36,7 +36,7 @@
 .as-table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.5; }
 .as-table th, .as-table td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .as-table tr:last-child th, .as-table tr:last-child td { border-bottom: 0; }
-.as-table thead th, .as-table tbody th { font-weight: 700; background: var(--panel); }
+.as-table thead th, .as-table tbody th { font-weight: 500; background: var(--panel); }
 .as-table td { min-width: 11em; }
 .as-table tbody th { width: 13em; min-width: 9em; }
 
@@ -52,7 +52,7 @@
   padding: clamp(18px, 1.8vw, 26px); border: 1px solid var(--edge); border-radius: clamp(14px, 1.4vw, 18px);
   background: var(--panel);
 }
-.as-way h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
+.as-way h3 { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.3; letter-spacing: -.02em; }
 .as-way > p { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
 .as-way-account { background: var(--ink); color: var(--page); border-color: var(--ink); }
 .as-way-account > p, .as-way-account .as-fine { color: color-mix(in srgb, var(--page) 72%, var(--ink)); }
@@ -60,7 +60,7 @@
 .as-way-account .ov-btn-quiet { background: transparent; color: var(--page); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page) 45%, var(--ink)); }
 .as-way-account p.as-badge {
   display: inline-block; margin: 0 0 14px; padding: 5px 10px; border-radius: 999px;
-  background: var(--page); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.2;
+  background: var(--page); color: var(--ink); font-size: 12px; font-weight: 500; line-height: 1.2;
 }
 .as-way-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .as-fine { margin: 14px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
@@ -69,8 +69,8 @@
 /* ---- the form (without an account) */
 .as-form { display: grid; gap: 18px; margin-top: 22px; }
 .as-field { display: grid; gap: 8px; }
-.as-field label, .as-gpu legend { font-size: 14px; font-weight: 700; line-height: 1.3; }
-.as-optional { font-weight: 400; color: var(--ink-2); }
+.as-field label, .as-gpu legend { font-size: 14px; font-weight: 500; line-height: 1.3; }
+.as-optional { font-weight: 300; color: var(--ink-2); }
 .as-field input, .as-field textarea {
   display: block; width: 100%; margin: 0; padding: 0 14px; border: 1px solid var(--field); border-radius: 12px;
   background: var(--page); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.4;
@@ -87,13 +87,13 @@
 .as-gpu label { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14.5px; cursor: pointer; }
 .as-gpu input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .as-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
-.as-error { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--bad); }
+.as-error { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--bad); }
 .as-error:empty { display: none; }
 .as-submit { width: 100%; }
 .as-submit[disabled] { opacity: .6; cursor: progress; }
 .as-form .as-fine { margin-top: -4px; }
 .as-done { margin-top: 22px; outline: none; }
-.as-done h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.as-done h3 { margin: 0; font-size: 17px; font-weight: 500; }
 .as-done p { margin: 8px 0 18px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
 
 /* phones and tablets: the site's own padding (no islands under 1024px) */

@@ -16,9 +16,10 @@
   or the system's. Also marks that JS is on (ov-js) and, on pages with reveal: true, that animations are
   allowed (ov-motion: not with Reduce Motion).
   The backdrop picture is the mountains (Ryan, Nov 17: "just ditch the ocean stuff and go for the mountain background
-  only"; it was one of seven per visit): on a computer (1024px and wider), where it shows, it starts loading at once.
+  only"; it was one of seven per visit): on a computer (1024px and wider), where it shows, it starts loading at once;
+  on the home page at every size, since it's the hero's photograph (Dec 2).
 {%- endcomment %}
-<link rel="preload" as="image" type="image/webp" href="/img/backdrops/mountains.webp" media="(min-width: 1024px)">
+<link rel="preload" as="image" type="image/webp" href="/img/backdrops/mountains.webp"{% unless page.url == '/' %} media="(min-width: 1024px)"{% endunless %}>
 <script>
 (function (d) {
   var w = window, theme, meta;
@@ -68,7 +69,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,500;1,300;1,500&family=DM+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap">
 <link rel="stylesheet" href="/site.css">
 {%- for href in page.css %}
 <link rel="stylesheet" href="{{ href }}">

@@ -4,14 +4,14 @@
 .bl-main { padding: clamp(32px, 4vw, 64px) 0 clamp(64px, 8vw, 112px); }
 /* the reading font (Ryan, Dec 1, 2026: "something more readable ... round and nice but also formal enough"): DM Sans
    in the column, with the mono spacing tweaks undone; the header, the footer and code stay as they are */
-.bl-main { font-family: var(--read); font-size: 16px; line-height: 1.65; letter-spacing: 0; word-spacing: normal; }   /* the title as close under the header as the home page's (Nov 14) */
+.bl-main { font-family: var(--read); font-size: 16px; font-weight: 400; line-height: 1.65; letter-spacing: 0; word-spacing: normal; }   /* the title as close under the header as the home page's (Nov 14) */
+.bl-main :where(b, strong) { font-weight: 700; }   /* (DM Sans keeps its 400 and 700, not the site's Light and Medium) */
 .bl-wrap { max-width: 880px; }
 .bl-main h1 {
   font-family: var(--read); font-weight: 400; font-size: clamp(40px, 3vw + 22px, 64px);
   line-height: 1.03; letter-spacing: -.02em; text-wrap: balance;
 }
 .bl-main a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
-.ov-nav a[aria-current="page"] { color: var(--ink); }   /* the header says which page this is */
 
 /* ---- the list: date, title, summary, the report */
 .bl-lead { margin-top: 14px; max-width: 60ch; color: var(--ink-2); font-size: 18px; }

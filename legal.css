@@ -7,11 +7,11 @@
 .lg-main { padding: clamp(32px, 4vw, 64px) 0 clamp(64px, 8vw, 112px); }   /* the title as close under the header as the home page's (Nov 14) */
 .lg-wrap { max-width: 880px; }
 .lg-main h1 {
-  margin-bottom: 8px; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 3vw + 22px, 64px);
+  margin-bottom: 8px; font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 3vw + 22px, 64px);
   line-height: 1.03; letter-spacing: -.02em; text-wrap: balance;
 }
 .lg-main h2 {
-  margin: 48px 0 12px; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, .8vw + 21px, 32px);
+  margin: 48px 0 12px; font-family: var(--serif); font-weight: 300; font-size: clamp(26px, .8vw + 21px, 32px);
   line-height: 1.15; letter-spacing: -.01em;
 }
 .lg-main p { max-width: 68ch; margin-bottom: 14px; }
@@ -19,7 +19,7 @@
 .lg-main ul { list-style: disc; }
 .lg-main ol { list-style: decimal; }
 .lg-main li::marker { color: var(--ink-2); }
-.lg-main strong { font-weight: 700; }
+.lg-main strong { font-weight: 500; }
 .lg-main a { text-decoration: underline; text-underline-offset: 3px; }
 .lg-main .lg-note {   /* an earlier version's page: which version it is, and a link to the current one */
   max-width: 68ch; margin: 8px 0 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px;
@@ -38,10 +38,10 @@
 .legal-table { width: 100%; margin: 8px 0 20px; border-collapse: collapse; font-size: 15px; }
 .legal-table th {
   padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left;
-  color: var(--ink-2); font-size: 14px; font-weight: 400;
+  color: var(--ink-2); font-size: 14px; font-weight: 300;
 }
 .legal-table td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.legal-table td:first-child { width: 28%; font-weight: 700; }
+.legal-table td:first-child { width: 28%; font-weight: 500; }
 .legal-table td:last-child { width: 20%; color: var(--ink-2); }
 
 /* phones: each row of the table becomes a small block, its cells labelled */

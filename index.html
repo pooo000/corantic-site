@@ -8,60 +8,58 @@ css: [/home.css]
 js: [/recording.js, /home.js]
 ---
 <main id="main">
-  <div class="hm-top">
-    <section class="hm-hero" aria-labelledby="hm-title">
-      <div class="ov-wrap hm-hero-row">
-        <h1 id="hm-title" class="ov-display hm-title">Training agents without Machine Learning specialists</h1>
-        <div class="hm-hero-side">
-          <p class="ov-lead">Fine-tune the base on your team’s examples.<br> Test every version on your eval set.<br> Ship only the ones that don’t get worse.</p>
-          {%- comment -%}
-            The two ways in (Ryan, Nov 26, 2026, from Arga Labs' hero: "have book a demo and like start training for the
-            sign up thing but have them in the top text thing"): Book a demo, the booking page; Start training, the app's
-            sign-up. On a computer they sit at the right, level with the lead's last line; narrower, under it.
-          {%- endcomment %}
-          <div class="hm-hero-acts">
-            <a class="ov-btn ov-btn-primary" href="{{ site.demo_url }}">Book a demo</a>
-            <a class="ov-btn ov-btn-quiet" href="{{ site.app_url }}/signup">Start training</a>
-          </div>
+  {%- comment -%}
+    The hero (Dec 2, 2026, the "Meet corantic" redesign, on the "Corantic redesign" canvas): the mountains photograph
+    behind the header and the top of the recording, fading out under it; over it, the news pill (the FPV post), "Meet
+    corantic", the tagline (Ryan, Dec 2: "a post training platform for non machine learning specialists."), Book a demo
+    (the booking page) and Start training (the app's sign-up), then the recording. In the font Ryan chose ("JUST CHANGE
+    THE FONT": Roboto Mono Light), the recording with the logo in its app bar and "Arche" for the model ("THE
+    RECORDINGS LOGO AND HEURA ARCHE").
+  {%- endcomment %}
+  <section class="hm-hero" aria-labelledby="hm-title">
+    <div class="hm-photo" aria-hidden="true"></div>
+    <div class="ov-wrap hm-hero-body">
+      <a class="hm-news" href="/blog/arche-in-hardware-fpv-drones/"><span class="hm-news-tag">New</span>Arche flies an FPV drone at 120 km/h<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      <h1 id="hm-title" class="hm-title">Meet corantic</h1>
+      <p class="hm-lead">A post-training platform for<br> non-machine learning specialists</p>
+      <div class="hm-hero-acts">
+        <a class="ov-btn ov-btn-primary hm-btn" href="{{ site.demo_url }}">Book a demo</a>
+        <a class="ov-btn hm-btn hm-btn-glass" href="{{ site.app_url }}/signup">Start training<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      </div>
+
+      {%- comment -%}
+        The recording: a model written in script.md, then Train v1 (made with _tools/record-notebook.py; the logo and
+        Arche redrawn in it on Dec 2). The Studio's dark theme, Rosé Pine, in light and dark alike, as in the design.
+        home.js plays it (recording.js: on screen only, Pause and Play, Reduce Motion). Without JS the browser's own
+        controls show. Phone-sized files first; .mp4 before .webm for iPhones.
+      {%- endcomment %}
+      <figure class="hm-film">
+        <div class="hm-frame">
+          <video class="hm-video" width="1440" height="900" muted loop playsinline controls preload="none"
+            data-light="/img/notebook-run-dark" data-dark="/img/notebook-run-dark"
+            data-phone-light="/img/notebook-run-phone-dark" data-phone-dark="/img/notebook-run-phone-dark"
+            aria-describedby="hm-run-caption">
+            <source src="/img/notebook-run-phone-dark.mp4" type="video/mp4" media="(max-width: 599px)">
+            <source src="/img/notebook-run-phone-dark.webm" type="video/webm" media="(max-width: 599px)">
+            <source src="/img/notebook-run-dark.mp4" type="video/mp4">
+            <source src="/img/notebook-run-dark.webm" type="video/webm">
+          </video>
         </div>
-      </div>
-    </section>
+        <figcaption id="hm-run-caption" class="hm-caption">A sample model in corantic: its script.md, then Train v1, checked on its six test questions before and after, and live on a tie. Arche’s answers and its training are simulated here, so the run takes seconds.</figcaption>
+        <button class="hm-toggle" type="button" aria-label="Pause the recording" hidden>Pause</button>
+      </figure>
+    </div>
+  </section>
 
-    {%- comment -%}
-      Screen recording of a model written in script.md, then Train v1 (made with _tools/record-notebook.py). home.js handles play/pause, light/dark and
-      reduced motion. Without JS the browser's own controls show. Phone-sized files first; .mp4 before .webm for iPhones.
-    {%- endcomment %}
-    <section class="hm-run" aria-labelledby="hm-run-title">
-      <div class="ov-wrap">
-        <h2 id="hm-run-title" class="ov-sr">A run in Corantic</h2>
-        <figure class="hm-film">
-          <div class="hm-frame">
-            <video class="hm-video" width="1440" height="900" muted loop playsinline controls preload="none"
-              data-light="/img/notebook-run" data-dark="/img/notebook-run-dark"
-              data-phone-light="/img/notebook-run-phone" data-phone-dark="/img/notebook-run-phone-dark"
-              aria-describedby="hm-run-caption">
-              <source src="/img/notebook-run-phone.mp4" type="video/mp4" media="(max-width: 599px)">
-              <source src="/img/notebook-run-phone.webm" type="video/webm" media="(max-width: 599px)">
-              <source src="/img/notebook-run.mp4" type="video/mp4">
-              <source src="/img/notebook-run.webm" type="video/webm">
-            </video>
-          </div>
-          <button class="hm-toggle" type="button" aria-label="Pause the recording" hidden>Pause</button>
-          <figcaption id="hm-run-caption" class="hm-caption">A sample model in Corantic: its script.md, then Train v1, checked on its six test questions before and after, and live on a tie. Heura Arche’s answers and its training are simulated here, so the run takes seconds.</figcaption>
-        </figure>
-      </div>
-    </section>
-  </div>
-
-  <section class="ov-section" id="specs" aria-labelledby="hm-specs-title">
+  <section class="ov-section hm-specs-sec" id="specs" aria-labelledby="hm-specs-title">
     <div class="ov-wrap ov-split">
       <div class="ov-head">
         <h2 id="hm-specs-title" class="ov-h2">Specifications</h2>
       </div>
       <dl class="hm-specs">
-        <div><dt>Base model</dt><dd>Heura Arche, 2B, built on Qwen3-VL-2B-Instruct. Or a model you bring: Claude, GPT, Gemini, or any model behind an OpenAI-compatible server.</dd></div>
-        <div><dt>Training</dt><dd>Supervised fine-tuning: LoRA adapters on Heura Arche, or OpenAI’s fine-tuning API for its fine-tunable models.</dd></div>
-        <div><dt>Training data</dt><dd>Your demonstrations and corrections, plus a replay mix of Heura’s own data so the base keeps its general skills. Answers written by Claude, GPT or Gemini never enter a training set.</dd></div>
+        <div><dt>Base model</dt><dd>Arche, 2B, built on Qwen3-VL-2B-Instruct. Or a model you bring: Claude, GPT, Gemini, or any model behind an OpenAI-compatible server.</dd></div>
+        <div><dt>Training</dt><dd>Supervised fine-tuning: LoRA adapters on Arche, or OpenAI’s fine-tuning API for its fine-tunable models.</dd></div>
+        <div><dt>Training data</dt><dd>Your demonstrations and corrections, plus a replay mix of Arche’s own data so the base keeps its general skills. Answers written by Claude, GPT or Gemini never enter a training set.</dd></div>
         <div><dt>Evaluation</dt><dd>Every run is scored on the eval set before and after it trains.</dd></div>
         <div><dt>Promotion</dt><dd>A checkpoint that scores lower than the live one is held back. Only the owner can promote it by hand.</dd></div>
         <div><dt>Serving</dt><dd>An OpenAI-compatible endpoint, <code>/v1/chat/completions</code> and <code>/v1/models</code>, and an embed for websites.</dd></div>

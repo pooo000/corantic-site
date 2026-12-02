@@ -1,9 +1,11 @@
-// The home page (Oct 24, 2026: the post-training positioning). The hero (the headline, the lead, and since Nov 26 Book a
-// demo and Start training, after Arga Labs' hero), a looping recording of one run in Corantic
-// with a Pause button (on a phone, a recording of the Studio at a phone's size), Specifications, and the inquiry form
-// (Ryan, Nov 18: "if you want to ask a question, you don't have to email the founder itself ... you just inquire"; until
-// then the form was Request access). Quiet on purpose: the recording is the one thing that moves, and it stops with
-// Pause, with Reduce Motion, and off screen. No text under 11px, no "we".
+// The home page (Oct 24, 2026: the post-training positioning; Dec 2: the "Meet corantic" redesign, from the "Corantic
+// redesign" canvas). The hero over the mountains photograph (the news pill, "Meet corantic", the tagline, and since
+// Nov 26 Book a demo and Start training, after Arga Labs' hero), a looping recording of one run in corantic with a
+// Pause button (on a phone, a recording of the Studio at a phone's size; the Studio's dark theme in light and dark
+// alike, as in the design), Specifications, and the inquiry form (Ryan, Nov 18: "if you want to ask a question, you
+// don't have to email the founder itself ... you just inquire"; until then the form was Request access). Quiet on
+// purpose: the recording is the one thing that moves, and it stops with Pause, with Reduce Motion, and off screen. No
+// text under 11px, no "we".
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, launch } = require('./helpers');
@@ -47,24 +49,25 @@ async function fill(page, values) {
   for (const [label, value] of Object.entries(values)) await form.getByLabel(label, { exact: true }).fill(value);
 }
 
-// The lead says what trains a checkpoint (demonstrations and corrections: documents ground answers, they don't train)
-// and the gate, in the words an ML lead would use. The ways in (Ryan, Nov 26: "have book a demo and like start training
-// for the sign up thing but have them in the top text thing"): the hero's Book a demo (the booking page) and Start
-// training (the app's sign-up); the header has Log in and Book a demo.
+// The hero (Dec 2, the "Meet corantic" redesign): the news pill (the FPV post), "Meet corantic" (Ryan, 09:47), the
+// tagline (Ryan, 11:13: "a post training platform for non machine learning specialists."), and the ways in (Ryan, Nov
+// 26: "have book a demo and like start training for the sign up thing but have them in the top text thing"): Book a
+// demo (the booking page) and Start training (the app's sign-up); the header has Log in and Book a demo.
 const DEMO = 'https://cal.com/ryan-tian-12q9bf/heura-studios-demo';
-test('the hero: the headline, the lead, Book a demo and Start training; the header has Log in and Book a demo', async () => {
+test('the hero: the news, the headline, the tagline, Book a demo and Start training; the header has Log in and Book a demo', async () => {
   const { page, errors, close } = await open('/');
   assert.equal(await page.title(), 'Post-training for AI-native companies – Corantic');
-  // (Ryan, Nov 16: "can you change the heading into Training agents without Machine Learning specialists")
-  assert.equal(await page.locator('h1').innerText(), 'Training agents without Machine Learning specialists');
-  // (Ryan, Nov 14: "make it straight to the point"): three short lines
-  assert.equal((await page.locator('.hm-hero .ov-lead').innerText()).replace(/\s+/g, ' '),
-    'Fine-tune the base on your team’s examples. Test every version on your eval set. Ship only the ones that don’t get worse.');
-  assert.equal(await page.locator('.hm-hero .ov-lead br').count(), 2);
+  assert.equal(await page.locator('h1').innerText(), 'Meet corantic');
+  assert.equal((await page.locator('.hm-hero .hm-lead').innerText()).replace(/\s+/g, ' '),
+    'A post-training platform for non-machine learning specialists');
+  assert.equal(await page.locator('.hm-hero .hm-lead br').count(), 1, 'two lines');
+  const news = page.locator('.hm-news');
+  assert.equal((await news.innerText()).replace(/\s+/g, ' ').trim(), 'New Arche flies an FPV drone at 120 km/h');
+  assert.equal(await news.getAttribute('href'), '/blog/arche-in-hardware-fpv-drones/');
   assert.deepEqual(await page.locator('.hm-hero .ov-btn').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href'), a.classList.contains('ov-btn-primary')])),
     [['Book a demo', DEMO, true], ['Start training', 'https://app.heurastudios.com/signup', false]]);
-  const [h1, lead] = await Promise.all(['h1', '.hm-hero .ov-lead'].map(s => page.locator(s).boundingBox()));
-  assert.ok(lead.y >= h1.y + h1.height && Math.abs(lead.x - h1.x) <= 4, 'the lead under the headline, on its left edge');
+  const [h1, lead, pill] = await Promise.all(['h1', '.hm-hero .hm-lead', '.hm-news'].map(s => page.locator(s).boundingBox()));
+  assert.ok(pill.y + pill.height <= h1.y && lead.y >= h1.y + h1.height, 'the news, the headline, then the tagline');
   assert.equal(await page.locator('header').getByRole('link', { name: 'Book a demo', exact: true }).count(), 1);
   assert.equal(await page.getByRole('link', { name: 'Sign up', exact: true }).count(), 0, 'no Sign up on the home page');
   assert.equal(await page.locator('header').getByRole('link', { name: 'Log in', exact: true }).count(), 1);
@@ -75,32 +78,43 @@ test('the hero: the headline, the lead, Book a demo and Start training; the head
   await close();
 });
 
-// Where they sit (Nov 26, after Arga Labs' hero): on a computer, at the right of the hero, level with the lead's last
-// line; narrower, under the lead on its left edge. Either way inside the page's margins, side by side, 44px to tap.
-test('the hero’s Book a demo and Start training: at the right on a computer, under the lead on a phone', async () => {
+// As in the design: the words centred over the photograph, the buttons side by side under the tagline (one over the
+// other on a phone), the header over the photograph, the photograph fading out behind the top of the recording.
+test('the hero: centred, its buttons under the tagline, inside the margins, 44px to tap; the header and the hero over the photograph', async () => {
   for (const width of [320, 375, 390, 600, 834, 900, 1024, 1280, 1600]) {
     const { page, close } = await open('/', { viewport: { width, height: 860 }, reducedMotion: 'reduce' });
     const where = `${width}px`;
-    const [h1, lead, demo, start] = await Promise.all(['h1', '.hm-hero .ov-lead', '.hm-hero-acts .ov-btn-primary', '.hm-hero-acts .ov-btn-quiet']
+    const [h1, lead, demo, start] = await Promise.all(['h1', '.hm-hero .hm-lead', '.hm-hero-acts .ov-btn-primary', '.hm-hero-acts .hm-btn-glass']
       .map(s => page.locator(s).boundingBox()));
-    const wrap = await page.locator('.hm-hero-row').evaluate(e => {
+    const wrap = await page.locator('.hm-hero-body').evaluate(e => {
       const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
       return [r.left + parseFloat(cs.paddingLeft), r.right - parseFloat(cs.paddingRight)];
     });
+    const middle = (wrap[0] + wrap[1]) / 2;
+    for (const [name, b] of [['the headline', h1], ['the tagline', lead]]) {
+      assert.ok(Math.abs(b.x + b.width / 2 - middle) <= 2, `${where}: ${name} centred`);
+    }
     for (const [name, b] of [['Book a demo', demo], ['Start training', start]]) {
       assert.ok(b.x >= wrap[0] - 0.5 && b.x + b.width <= wrap[1] + 0.5, `${where}: ${name} inside the margins`);
       assert.ok(b.height >= 44, `${where}: ${name} is a tap target`);
-      assert.ok(b.y >= h1.y + h1.height, `${where}: ${name} under the headline`);
+      assert.ok(b.y >= lead.y + lead.height, `${where}: ${name} under the tagline`);
     }
-    assert.ok(demo.x + demo.width <= start.x + 0.5 && Math.abs(demo.y - start.y) <= 1, `${where}: Book a demo, then Start training, side by side`);
-    if (width >= 900) {
-      assert.ok(Math.abs(start.x + start.width - wrap[1]) <= 1, `${where}: at the right`);
-      assert.ok(demo.x >= lead.x + lead.width, `${where}: beside the lead`);
-      assert.ok(Math.abs((demo.y + demo.height) - (lead.y + lead.height)) <= 12, `${where}: level with the lead's last line`);
-    } else {
-      assert.ok(demo.y >= lead.y + lead.height, `${where}: under the lead`);
-      assert.ok(Math.abs(demo.x - lead.x) <= 1, `${where}: on the lead's left edge`);
+    if (Math.abs(demo.y - start.y) <= 1) {   // side by side: the pair centred, Book a demo first
+      assert.ok(demo.x + demo.width <= start.x, `${where}: Book a demo, then Start training`);
+      assert.ok(Math.abs((demo.x + start.x + start.width) / 2 - middle) <= 2, `${where}: the pair centred`);
+    } else {   // one over the other, each centred
+      assert.ok(start.y >= demo.y + demo.height && width < 600, `${where}: Start training under Book a demo, only on a phone`);
+      for (const b of [demo, start]) assert.ok(Math.abs(b.x + b.width / 2 - middle) <= 2, `${where}: centred`);
     }
+    const look = await page.evaluate(() => {
+      const photo = document.querySelector('.hm-photo').getBoundingClientRect(), header = document.querySelector('header').getBoundingClientRect();
+      const frame = document.querySelector('.hm-frame').getBoundingClientRect();
+      return { photo: [photo.top + scrollY, photo.bottom + scrollY], header: [header.top + scrollY, header.bottom + scrollY],
+        frame: [frame.top + scrollY, frame.bottom + scrollY], image: getComputedStyle(document.querySelector('.hm-photo')).backgroundImage };
+    });
+    assert.match(look.image, /\/img\/backdrops\/mountains\.webp/, where);
+    assert.ok(look.photo[0] === 0 && look.header[0] === 0 && look.header[1] <= look.photo[1], `${where}: the header over the photograph, at the top`);
+    assert.ok(look.photo[1] > look.frame[0] && look.photo[1] < look.frame[1], `${where}: the photograph runs behind the top of the recording`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${where}: nothing scrolls sideways`);
     await close();
   }
@@ -110,7 +124,7 @@ test('the header and the footer go to sections that exist', async () => {
   const { page, close } = await open('/');
   const header = await page.locator('header a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
   // (Oct 29: Tools is a page of its own, /tools/, each tool with its recording; Nov 18: Log in and Sign up, the app's)
-  assert.deepEqual(header, [['Corantic', '/'], ['Tools', '/tools/'], ['Datasets', '/datasets/'], ['Blog', '/blog/'],
+  assert.deepEqual(header, [['corantic', '/'], ['Tools', '/tools/'], ['Datasets', '/datasets/'], ['Blog', '/blog/'],
     ['Asteria waitlist', '/asteria/'], ['Log in', 'https://app.heurastudios.com/login'], ['Book a demo', DEMO]]);
   assert.deepEqual(await page.locator('footer nav').first().locator('a').allTextContents(),
     ['Tools', 'Datasets', 'Start training', 'Blog']);
@@ -135,13 +149,13 @@ test('Log in is in the header, once: not in the hero, the inquiry form or the fo
 });
 
 // Links to the old Request access form (/#request: old emails, old posts) still land on the form that took its place.
-test('an old link to /#request lands on the inquiry form, under the header', async () => {
+test('an old link to /#request lands on the inquiry form, 32px under the top of the screen', async () => {
   const { page, close } = await open('/#request');
-  // the page scrolls there smoothly, and stops with the heading 32px under the header, as for any section's link
-  await page.waitForFunction(() => Math.abs(document.getElementById('hm-inquire-title').getBoundingClientRect().top - (68 + 32)) <= 2,
+  // the page scrolls there smoothly, and stops with the heading 32px under the top (the header scrolls away since Dec 2)
+  await page.waitForFunction(() => Math.abs(document.getElementById('hm-inquire-title').getBoundingClientRect().top - 32) <= 2,
     null, { timeout: 5000 });
   const [form, header] = await Promise.all(['#hm-inquire-title', '.ov-top'].map(sel => page.locator(sel).boundingBox()));
-  assert.ok(form.y >= header.y + header.height && form.y + form.height <= 860, `the heading in view (${form.y})`);
+  assert.ok(header.y + header.height <= 0 && form.y + form.height <= 860, `the heading in view (${form.y}), the header gone`);
   assert.equal(await page.locator('#request').evaluate(el => el.closest('section').id), 'inquire');
   await close();
 });
@@ -151,9 +165,9 @@ test('the recording plays muted and looping, without controls, and Pause stops i
   const video = page.locator('.hm-video');
   await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
   assert.deepEqual(await video.evaluate(v => [v.muted, v.loop, v.controls, v.playsInline]), [true, true, false, true]);
-  assert.match(await video.evaluate(v => v.currentSrc), /\/img\/notebook-run\.(webm|mp4)$/);
+  assert.match(await video.evaluate(v => v.currentSrc), /\/img\/notebook-run-dark\.(webm|mp4)$/);
   assert.equal(await page.locator('#' + await video.getAttribute('aria-describedby')).innerText(),
-    'A sample model in Corantic: its script.md, then Train v1, checked on its six test questions before and after, and live on a tie. Heura Arche’s answers and its training are simulated here, so the run takes seconds.');
+    'A sample model in corantic: its script.md, then Train v1, checked on its six test questions before and after, and live on a tie. Arche’s answers and its training are simulated here, so the run takes seconds.');
   const toggle = page.getByRole('button', { name: 'Pause the recording' });
   await toggle.click();
   assert.equal(await video.evaluate(v => v.paused), true);
@@ -173,23 +187,29 @@ test('the recording rests off screen and plays again when it comes back', async 
   await close();
 });
 
-test('in dark mode it plays the dark recording, and changing the appearance changes the recording', async () => {
-  const { page, close } = await open('/', { colorScheme: 'dark' });
-  const src = () => page.locator('.hm-video').evaluate(v => v.currentSrc);
-  await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-  assert.match(await src(), /notebook-run-dark\./);
-  assert.match(await page.locator('.hm-video').getAttribute('poster'), /notebook-run-dark\.webp$/);
-  await page.getByRole('radiogroup', { name: 'Appearance' }).getByRole('radio', { name: 'Light' }).check();
-  await page.waitForFunction(() => /notebook-run\.(webm|mp4)$/.test(document.querySelector('.hm-video').currentSrc));
-  await page.locator('.hm-video').scrollIntoViewIfNeeded();   // (the setting is in the footer: the recording rested)
-  await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-  await close();
+// The Studio's dark theme (Rosé Pine) in light and dark alike, as in the design: changing the appearance leaves the
+// recording as it is, and nothing loads again.
+test('in light and dark it plays the dark recording, and changing the appearance leaves it playing', async () => {
+  for (const scheme of ['light', 'dark']) {
+    const { page, close } = await open('/', { colorScheme: scheme });
+    const src = () => page.locator('.hm-video').evaluate(v => v.currentSrc);
+    await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
+    assert.match(await src(), /notebook-run-dark\.(webm|mp4)$/, scheme);
+    assert.match(await page.locator('.hm-video').getAttribute('poster'), /notebook-run-dark\.webp$/, scheme);
+    const before = await src();
+    await page.getByRole('radiogroup', { name: 'Appearance' }).getByRole('radio', { name: scheme === 'dark' ? 'Light' : 'Dark' }).check();
+    await page.waitForTimeout(300);
+    assert.equal(await src(), before, `${scheme}: the same recording`);
+    await page.locator('.hm-video').scrollIntoViewIfNeeded();   // (the setting is in the footer: the recording rested)
+    await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
+    await close();
+  }
 });
 
-// The page's appearance is known before it paints (the head script), so the frame shows the right poster from the
-// first paint, and a dark page never fetches the light recording or its poster. A light page loads its recording once.
+// The page's appearance is known before it paints (the head script), and either way it's the dark recording: the frame
+// shows its poster from the first paint, nothing else is fetched, and it loads once.
 for (const scheme of ['light', 'dark']) {
-  test(`a ${scheme} page fetches only the ${scheme} recording and poster, and loads it once`, async () => {
+  test(`a ${scheme} page fetches only the dark recording and poster, and loads it once`, async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, colorScheme: scheme });
     const page = await ctx.newPage();
     const fetched = [];
@@ -201,12 +221,10 @@ for (const scheme of ['light', 'dark']) {
     });
     await page.goto(server.url + '/');
     await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-    const own = scheme === 'dark' ? /notebook-run-dark\./ : /notebook-run\./;
     assert.ok(fetched.length > 0);
-    for (const path of fetched) assert.match(path, own, `${scheme}: fetched ${path}`);
-    assert.match(await page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage), scheme === 'dark'
-      ? /notebook-run-dark\.webp/ : /notebook-run\.webp/);
-    assert.equal(await page.evaluate(() => window.loads), scheme === 'dark' ? 1 : 0, 'load() only to change the files');
+    for (const path of fetched) assert.match(path, /\/notebook-run-dark\./, `${scheme}: fetched ${path}`);
+    assert.match(await page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage), /notebook-run-dark\.webp/);
+    assert.equal(await page.evaluate(() => window.loads), 0, 'load() never: nothing to change');
     await ctx.close();
   });
 }
@@ -223,7 +241,7 @@ for (const scheme of ['light', 'dark']) {
     page.on('request', r => { if (/\/img\/notebook-run/.test(r.url())) fetched.push(new URL(r.url()).pathname); });
     await page.goto(server.url + '/');
     await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-    const own = scheme === 'dark' ? /\/img\/notebook-run-phone-dark\./ : /\/img\/notebook-run-phone\./;
+    const own = /\/img\/notebook-run-phone-dark\./;
     assert.match(await page.locator('.hm-video').evaluate(v => v.currentSrc), own);
     assert.match(await page.locator('.hm-video').getAttribute('poster'), own);
     assert.match(await page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage), own);
@@ -240,16 +258,16 @@ test('the recording is offered as an .mp4 first, the phone one to phones, even w
   const sources = await page.locator('.hm-video source').evaluateAll(ss => ss.map(s => [s.getAttribute('media'), s.type,
     s.getAttribute('src')]));
   assert.deepEqual(sources, [
-    ['(max-width: 599px)', 'video/mp4', '/img/notebook-run-phone.mp4'],
-    ['(max-width: 599px)', 'video/webm', '/img/notebook-run-phone.webm'],
-    [null, 'video/mp4', '/img/notebook-run.mp4'],
-    [null, 'video/webm', '/img/notebook-run.webm'],
+    ['(max-width: 599px)', 'video/mp4', '/img/notebook-run-phone-dark.mp4'],
+    ['(max-width: 599px)', 'video/webm', '/img/notebook-run-phone-dark.webm'],
+    [null, 'video/mp4', '/img/notebook-run-dark.mp4'],
+    [null, 'video/webm', '/img/notebook-run-dark.webm'],
   ]);
   await close();
   for (const scheme of ['light', 'dark']) {   // and the frame shows the phone poster on a phone
     const phone = await open('/', { javaScriptEnabled: false, colorScheme: scheme, viewport: PHONE });
     assert.match(await phone.page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage),
-      scheme === 'dark' ? /notebook-run-phone-dark\.webp/ : /notebook-run-phone\.webp/, scheme);
+      /notebook-run-phone-dark\.webp/, scheme);
     await phone.close();
   }
 });
@@ -258,20 +276,19 @@ test('turning a phone to a wider screen changes to the desktop recording, and ba
   const ctx = await browser.newContext({ viewport: PHONE, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await page.goto(server.url + '/');
-  await page.waitForFunction(() => /notebook-run-phone\./.test(document.querySelector('.hm-video').currentSrc));
+  await page.waitForFunction(() => /notebook-run-phone-dark\./.test(document.querySelector('.hm-video').currentSrc));
   await page.setViewportSize({ width: 1024, height: 700 });
-  await page.waitForFunction(() => /\/notebook-run\.(mp4|webm)$/.test(document.querySelector('.hm-video').currentSrc));
-  assert.match(await page.locator('.hm-video').getAttribute('poster'), /\/notebook-run\.webp$/);
+  await page.waitForFunction(() => /\/notebook-run-dark\.(mp4|webm)$/.test(document.querySelector('.hm-video').currentSrc));
+  assert.match(await page.locator('.hm-video').getAttribute('poster'), /\/notebook-run-dark\.webp$/);
   await page.setViewportSize(PHONE);
-  await page.waitForFunction(() => /notebook-run-phone\./.test(document.querySelector('.hm-video').currentSrc));
+  await page.waitForFunction(() => /notebook-run-phone-dark\./.test(document.querySelector('.hm-video').currentSrc));
   await ctx.close();
 });
 
-test('without JavaScript the frame still shows the poster for the system’s appearance', async () => {
+test('without JavaScript the frame still shows the poster, in either appearance', async () => {
   for (const scheme of ['light', 'dark']) {
     const { page, close } = await open('/', { javaScriptEnabled: false, colorScheme: scheme });
-    assert.match(await page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage), scheme === 'dark'
-      ? /notebook-run-dark\.webp/ : /notebook-run\.webp/, scheme);
+    assert.match(await page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage), /notebook-run-dark\.webp/, scheme);
     await close();
   }
 });
@@ -328,9 +345,11 @@ test('Specifications: one row per part, in place of what it does and doesn’t',
     ['Base model', 'Training', 'Training data', 'Evaluation', 'Promotion', 'Serving', 'Export', 'Access']);
   const row = async (term) => (await specs.locator('dl > div', { has: page.locator('dt', { hasText: new RegExp(`^${term}$`) }) })
     .locator('dd').innerText()).replace(/\s+/g, ' ');
-  assert.match(await row('Base model'), /^Heura Arche, 2B, built on Qwen3-VL-2B-Instruct\. Or a model you bring: Claude, GPT, Gemini, or any model behind an OpenAI-compatible server\.$/);
-  assert.match(await row('Training'), /^Supervised fine-tuning: LoRA adapters on Heura Arche, or OpenAI’s fine-tuning API for its fine-tunable models\.$/);
-  assert.match(await row('Training data'), /plus a replay mix of Heura’s own data so the base keeps its general skills\. Answers written by Claude, GPT or Gemini never enter a training set\.$/);
+  // (Ryan, Dec 2: "THE RECORDINGS LOGO AND HEURA ARCHE": the model is Arche here)
+  assert.match(await row('Base model'), /^Arche, 2B, built on Qwen3-VL-2B-Instruct\. Or a model you bring: Claude, GPT, Gemini, or any model behind an OpenAI-compatible server\.$/);
+  assert.match(await row('Training'), /^Supervised fine-tuning: LoRA adapters on Arche, or OpenAI’s fine-tuning API for its fine-tunable models\.$/);
+  assert.match(await row('Training data'), /plus a replay mix of Arche’s own data so the base keeps its general skills\. Answers written by Claude, GPT or Gemini never enter a training set\.$/);
+  assert.doesNotMatch(await page.locator('main').innerText(), /Heura/, 'no Heura on the page');
   assert.match(await row('Evaluation'), /^Every run is scored on the eval set before and after it trains\.$/);
   assert.match(await row('Promotion'), /^A checkpoint that scores lower than the live one is held back\. Only the owner can promote it by hand\.$/);
   assert.match(await row('Serving'), /\/v1\/chat\/completions and \/v1\/models/);
@@ -499,17 +518,17 @@ for (const width of [320, 390, 1440]) {
 }
 
 for (const width of [1280, 834, 375]) {
-  test(`at ${width}px the headline starts on the same left edge as every section heading`, async () => {
+  test(`at ${width}px the headline is centred on the page, and every section heading starts on the page’s left edge`, async () => {
     const { page, close } = await open('/', { viewport: { width, height: 860 } });
-    const lefts = await page.evaluate(() => {
-      const left = el => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return Math.round(range.getClientRects()[0].left);
-      };
-      return [left(document.querySelector('h1')), ...[...document.querySelectorAll('main h2:not(.ov-sr)')].map(left)];
+    const got = await page.evaluate(() => {
+      const box = el => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
+      const h1 = box(document.querySelector('h1'));
+      const wrap = document.querySelector('.hm-hero-body'), cs = getComputedStyle(wrap), r = wrap.getBoundingClientRect();
+      return { middle: h1.left + h1.width / 2, page: (r.left + parseFloat(cs.paddingLeft) + r.right - parseFloat(cs.paddingRight)) / 2,
+        lefts: [...document.querySelectorAll('main h2')].map(h => Math.round(box(h).left)) };
     });
-    for (const x of lefts) assert.ok(Math.abs(x - lefts[0]) <= 4, `${lefts}`);
+    assert.ok(Math.abs(got.middle - got.page) <= 2, `the headline centred (${got.middle} vs ${got.page})`);
+    for (const x of got.lefts) assert.ok(Math.abs(x - got.lefts[0]) <= 4, `${got.lefts}`);
     await close();
   });
 }

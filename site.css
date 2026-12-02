@@ -1,6 +1,8 @@
 /* corantic.com — shared by every page: color tokens (light/dark/high contrast), base, type, buttons,
    header, sections and footer. Page-specific styles: home.css, legal.css, blog.css, waitlist/waitlist.css.
-   Font: Roboto Mono everywhere (400, and 700 for bold; Ryan, Nov 14: "change the font for EVERYTHING into roboto mono"). Colors are black and white only; every color is a token.
+   Font: Roboto Mono everywhere (Ryan, Nov 14: "change the font for EVERYTHING into roboto mono"), Light (300) since
+   Dec 2, the logo's wordmark font (Ryan: "JUST CHANGE THE FONT"), and Medium (500) where a word needs weight (it was
+   700). The blog's reading column is DM Sans (blog.css). Colors are black and white only; every color is a token.
    Dark mode: html[data-theme="dark"] (set by the inline script in _includes/head.html), or the system setting
    when JS is off. Tokens are registered with @property so a theme switch can cross-fade them. */
 
@@ -34,7 +36,7 @@
   --serif: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --read: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;   /* the blog's reading font (Dec 1) */
   --gutter: clamp(20px, 4vw, 48px);
-  --header: 68px;   /* the header: 12px over its capsule, which is 56px tall */
+  --header: 0px;    /* what a sticky header would cover at the top: nothing since Dec 2 (the header scrolls away) */
   color-scheme: light;
 }
 /* dark: panels #161616 stand apart from the black page (1.16:1); secondary text 8.3:1 */
@@ -77,12 +79,13 @@ html { background: var(--page); -webkit-text-size-adjust: 100%; text-size-adjust
 body {
   display: flex; flex-direction: column; min-height: 100vh; margin: 0; isolation: isolate;
   background: var(--page); color: var(--ink);
-  font-family: var(--sans); font-size: 15px; line-height: 1.6; font-weight: 400; letter-spacing: -.01em; word-spacing: -.08em;
+  font-family: var(--sans); font-size: 15px; line-height: 1.6; font-weight: 300; letter-spacing: -.01em; word-spacing: -.08em;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
 main { flex: 1 0 auto; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; }
+:where(b, strong, th) { font-weight: 500; }   /* (a browser's bold is 700: Medium here) */
 ul, ol { list-style: none; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; height: auto; }
@@ -148,11 +151,11 @@ button, input { font: inherit; color: inherit; }
 /* --serif and --sans are both Roboto Mono; the names are kept so headings and body can diverge later. A monospace
    face is wide: headings are set a little smaller and tighter than they were in Cantarell */
 .ov-display {
-  font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.4vw + 12px, 64px);
+  font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.4vw + 12px, 64px);
   line-height: 1.08; letter-spacing: -.045em; word-spacing: -.2em; text-wrap: balance;
 }
 .ov-h2 {
-  font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2vw + 16px, 44px);
+  font-family: var(--serif); font-weight: 300; font-size: clamp(26px, 2vw + 16px, 44px);
   line-height: 1.1; letter-spacing: -.04em; word-spacing: -.18em; text-wrap: balance;
 }
 .ov-lead,
@@ -166,7 +169,7 @@ button, input { font: inherit; color: inherit; }
 .ov-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer;
-  font-family: var(--sans); font-size: 14px; font-weight: 400; line-height: 1; letter-spacing: 0; white-space: nowrap;
+  font-family: var(--sans); font-size: 14px; font-weight: 300; line-height: 1; letter-spacing: 0; white-space: nowrap;
   transition: background-color .15s ease, color .15s ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -179,68 +182,44 @@ button, input { font: inherit; color: inherit; }
 .ov-btn-small { min-height: 36px; padding: 0 16px; font-size: 13px; }
 .ov-btn-small::before { content: ""; position: absolute; inset: -4px 0; } /* 44px to tap */
 
-/* ---- header (Ryan, Nov 14: a redesign of the top; he chose "the one thats on the side"): a capsule floating at the
-   top of the page, outlined in the page's line, holding the logo, the sections, Log in and Book a demo (Nov 18: Log in
-   and Sign up, in place of Request access; Nov 26: Book a demo in place of Sign up, which is the hero's Start
-   training). On a phone or a tablet the strip it floats in is the page's color, so the page scrolls away under it; on
-   a computer there's no strip: it floats over the picture, the islands passing under it (see the islands, above). */
-.ov-top { position: sticky; top: 0; z-index: 10; padding-top: 12px; background: var(--page); }
-@media (min-width: 1024px) {
-  .ov-top { background: none; }
-  .ov-top-row { box-shadow: var(--isle-shadow); }
-}
-.ov-top-row {
-  display: flex; align-items: center; gap: 24px; min-height: 56px;
-  max-width: min(1100px, calc(100% - 2 * var(--gutter))); padding: 0 8px 0 20px;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--page);
-}
+/* ---- header (Dec 2, 2026, the "Meet corantic" redesign): a row at the top of the page with no capsule and no strip
+   of its own (on a computer the picture shows behind it, on a phone and a tablet the page's color): the logo, the
+   sections, then Log in and Book a demo at the right. It scrolls away with the page. On the home page it sits over the
+   hero's photograph (home.css). As in the design, the words are the ink, the section you're on underlined. */
+.ov-top { position: relative; z-index: 10; word-spacing: normal; }
+.ov-top-row { display: flex; align-items: center; gap: 12px 36px; min-height: 76px; padding-top: 12px; padding-bottom: 12px; }
 .ov-logo {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; white-space: nowrap;
-  font-size: 15px; font-weight: 700; letter-spacing: -.02em; line-height: 1;
+  display: inline-flex; align-items: center; gap: 12px; min-height: 44px; white-space: nowrap;
+  font-size: 19px; font-weight: 300; letter-spacing: -.02em;
 }
-/* the mark: five pipeline wires plugged in on the left, three running as one bundle through the middle;
-   drawn in currentColor, so it is the ink, light or dark (the drawing: _tools/make-logo.py) */
-.ov-mark { flex: none; display: block; width: 24px; height: 21.95px; }
-.ov-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-.ov-nav a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; white-space: nowrap;
-  font-size: 13.5px; color: var(--ink-2); transition: color .15s ease;
-}
-.ov-nav a[aria-current="page"] { color: var(--ink); }   /* the section you're on */
-@media (hover: hover) { .ov-nav a:hover { color: var(--ink); } }
-/* Log in, a word like the sections' (in the ink: it's a way in, not a page of this site), then Book a demo, the button */
-.ov-top-acts { flex: none; display: flex; align-items: center; gap: 4px; }
-.ov-top-login {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; white-space: nowrap;
-  font-size: 13.5px; color: var(--ink);
-}
-@media (hover: hover) { .ov-top-login:hover { text-decoration: underline; text-underline-offset: 3px; } }
-@media (max-width: 869px) {   /* the four sections need this much room beside Log in and Book a demo: under it, Asteria's
-                                 alone (839px until Nov 26: Book a demo is 28px longer than Sign up was) */
-  .ov-nav a:not([href="/asteria/"]) { display: none; }
-}
-@media (max-width: 619px) {   /* narrower still, Asteria's link is just "Asteria" (its name is still Asteria waitlist) */
-  .ov-nav-more { display: none; }
-}
-@media (max-width: 549px) {   /* a phone: no room beside Log in and Book a demo */
+/* the mark, Shear (Dec 2): streamlines parted round two cores, an S-shaped channel through the middle, the logo kit's
+   six-line cut (_tools/brand/); drawn in currentColor, so it is the ink, light or dark */
+.ov-mark { flex: none; display: block; width: 26px; height: 26px; }
+.ov-nav { display: flex; align-items: center; gap: 28px; font-size: 14px; }
+.ov-nav a, .ov-top-login { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.ov-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }   /* the section you're on */
+@media (hover: hover) { .ov-top a:not(.ov-btn):hover { text-decoration: underline; text-underline-offset: 4px; } }
+.ov-top-acts { flex: none; display: flex; align-items: center; gap: 20px; margin-left: auto; font-size: 14px; }
+/* Book a demo: the button, 40px tall (44px to tap) */
+.ov-top-demo { min-height: 40px; height: 40px; padding: 0 16px; font-size: 14px; letter-spacing: -.01em; transition: opacity .15s ease; }
+.ov-top-demo::before { content: ""; position: absolute; inset: -2px 0; }
+@media (hover: hover) { .ov-top-demo:hover { background: var(--ink); opacity: .86; } }
+@media (max-width: 860px) {   /* as in the design: the sections go, the logo, Log in and Book a demo stay */
   .ov-nav { display: none; }
-  .ov-top-acts { margin-left: auto; }
 }
-@media (max-width: 439px) {   /* a phone: the logo, Log in and Book a demo share the capsule (to 439px: Book a demo is
-                                 longer than Sign up was) */
-  .ov-top-row { gap: 8px; padding-left: 14px; padding-right: 6px; }
-  .ov-top-row > .ov-logo { gap: 8px; font-size: 13px; }
-  .ov-top-acts { gap: 0; }
-  .ov-top-login { padding: 0 10px; font-size: 12px; }
-  .ov-top-acts > .ov-btn { padding: 0 12px; font-size: 12px; }
+@media (max-width: 479px) {   /* a phone: the three on one row, a little smaller */
+  .ov-top-row { column-gap: 12px; }
+  .ov-top .ov-logo { gap: 10px; font-size: 17px; }
+  .ov-top .ov-mark { width: 24px; height: 24px; }
+  .ov-top-acts { gap: 14px; font-size: 13px; }
+  .ov-top-demo { padding: 0 14px; font-size: 13px; }
 }
-@media (max-width: 359px) {   /* the narrowest phones (320 px): smaller still, the words whole (Book a demo is longer
-                                 than Sign up was, so the capsule's own padding and the words' are a little tighter) */
-  .ov-top-row { padding-left: 10px; padding-right: 4px; }
-  .ov-top-row > .ov-logo { gap: 6px; font-size: 12px; }
-  .ov-top-row > .ov-logo .ov-mark { width: 20px; height: 19.03px; }
-  .ov-top-login { padding: 0 6px; font-size: 11.5px; }
-  .ov-top-acts > .ov-btn { padding: 0 8px; font-size: 11.5px; }
+@media (max-width: 359px) {   /* the narrowest phones (320px): smaller still, the words whole (the mark no smaller than
+                                 24px, the six-line cut's least) */
+  .ov-top .ov-logo { gap: 8px; font-size: 15px; }
+  .ov-top-acts { gap: 10px; font-size: 12px; }
+  .ov-top-demo { height: 36px; min-height: 36px; padding: 0 12px; font-size: 12px; }
+  .ov-top-demo::before { inset: -4px 0; }
 }
 
 /* ---- panels: the grey behind a picture (the waitlist's sample chat) */
@@ -268,177 +247,102 @@ button, input { font: inherit; color: inherit; }
   .ov-split > .ov-head + * { margin-top: clamp(32px, 5vw, 48px); }
 }
 
-/* ---- footer: always dark, and drawn as a pipeline in the Studio (_includes/footer.html): its sections are nodes on
-   the Studio's dark canvas (its colors: cards #1c1c1e, edges #2a2a30, tiles' edges #3a3a40, wires #6e6e76, dots
-   #2c2c2c), each node's ports level with its name, the wires from one node's out port to the next one's in port. */
+/* ---- footer (Dec 2, 2026, the "Meet corantic" redesign; Ryan: "a regular full-width footer"): near black over the
+   mountains photograph, the screen's full width, in both appearances, so it has colors of its own. The logo and the
+   tagline; Product, Legal and Contact; a row for QOL suggestions; the copyright and the Appearance setting. */
 .ov-foot {
-  --page: #0c0c0c; --panel: #1f1f1f; --ink: #f5f5f5; --ink-2: #a3a3a3; --line: #2a2a2a;
-  --node: #1c1c1e; --node-edge: #2a2a30; --tile-edge: #3a3a40; --wire: #6e6e76;
-  padding: clamp(48px, 6vw, 80px) 0 28px; border-top: 1px solid var(--foot-edge);
-  background: radial-gradient(circle, #2c2c2c 1px, transparent 1.4px) center top / 20px 20px, var(--page);
-  color: var(--ink); font-size: 15px; line-height: 1.5;
-  overflow-x: hidden; overflow-x: clip;   /* (the wires at its ends run on past the screen's edges) */
+  --page: #0a0a0a; --panel: #1a1a1a; --ink: #f5f5f5; --ink-2: #b5b5b5; --line: rgb(255 255 255 / .16);
+  --field-edge: rgb(255 255 255 / .4); --bad: #ff8a80;   /* (a field's edge at 3:1: the design's .28 reads at 2.4:1) */
+  padding: clamp(56px, 8vw, 104px) 0 32px; color: var(--ink); word-spacing: normal;
+  background: linear-gradient(180deg, rgb(10 10 10 / .9), rgb(10 10 10 / .8) 50%, rgb(10 10 10 / .92)),
+    #0a0a0a url(/img/backdrops/mountains.webp) center 62% / cover no-repeat;
 }
-/* pulled on past the page's end (the browser's bounce) on a phone or a tablet, more footer: not the page's color under
-   it (Ryan, Nov 15: "fix that gap too"). What a bounce uncovers there, in Chromium: where nothing is fixed, the root's
-   background, so it's the footer's canvas while the page is in its lower half (site.js sets .ov-lower-half) and the
-   page's own color in its upper half, so a pull past the top shows the page's. Where something is fixed, whatever the
-   page draws past its end on a layer of its own: so the footer's canvas also runs a screen's height on below it, the
-   shadow of an empty box at its bottom, on its own layer (will-change); a shadow is drawn but never scrolled to, so
-   the page still ends where the footer does. (On a computer a bounce shows the picture, fixed behind it all.) */
+.ov-foot :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .ov-foot a:hover { text-decoration: underline; text-underline-offset: 4px; } }
+/* pulled on past the page's end (the browser's bounce), more footer, not the page's color under it (Ryan, Nov 15: "fix
+   that gap too"). What a bounce uncovers there, in Chromium: where nothing is fixed, the root's background, so it's
+   the footer's color while the page is in its lower half (site.js sets .ov-lower-half) and the page's own color in its
+   upper half, so a pull past the top shows the page's. Where something is fixed, whatever the page draws past its end
+   on a layer of its own: so the footer's color also runs a screen's height on below it, the shadow of an empty box at
+   its bottom, on its own layer (will-change); a shadow is drawn but never scrolled to, so the page still ends where
+   the footer does. */
 @media screen {
   .ov-foot { position: relative; }
   .ov-foot::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0; pointer-events: none;
     box-shadow: 0 50vh 0 50vh var(--page); will-change: transform;
   }
-  :root.ov-lower-half { background: #0c0c0c; }
+  :root.ov-lower-half { background: #0a0a0a; }
 }
-/* on a computer the footer is an island too, the last one, the picture around it (Ryan, Nov 16); past the end of the
-   page is the picture, so there's nothing to run on below it */
-@media (min-width: 1024px) {
-  .ov-foot {
-    width: min(var(--isle-w), 100% - 2 * var(--isle-side)); margin: var(--isle-gap) auto;
-    border-top: 0; border-radius: var(--isle-r); box-shadow: 0 0 0 1px var(--isle-edge), var(--isle-shadow);
-  }
-  .ov-foot::after { display: none; }
-}
-@media (prefers-contrast: more) { .ov-foot { --ink-2: #d6d6d6; --line: #7a7a7a; --node-edge: #7a7a7a; --wire: #a3a3a3; } }
-
-/* the nodes, in a row, a wire between each two (its cell stretches; the drawing's height is the cells', 1:1) */
-.ov-pipe {
-  display: grid; align-items: start;
-  grid-template-columns: auto minmax(32px, 1fr) auto minmax(32px, 1fr) auto minmax(32px, 1fr) auto;
-}
-.ov-node {
-  position: relative; min-width: 168px; padding: 12px 14px; border: 1px solid var(--node-edge); border-radius: 12px;
-  background: var(--node); color: var(--ink);
-}
-/* the heights they sit at, as on a canvas: the wires' drawings meet the ports there (24px under a node's top) */
-.ov-node.is-brand { --at: 28px; }
-.ov-node.is-legal { --at: 56px; }
-.ov-node.is-contact { --at: 20px; }
-.ov-node { margin-top: var(--at, 0px); }
-/* Corantic: an owner's card, dark on light, as the Studio draws the owner's tools */
-.ov-node.is-brand { border-color: #f5f5f7; background: #f5f5f7; color: #1d1d1f; }
-.ov-node .ov-logo { min-height: 24px; gap: 10px; font-size: 14px; }
-.ov-node-head { display: flex; align-items: center; gap: 10px; height: 24px; font-size: 14px; font-weight: 700; line-height: 1; }
-.ov-tile {
-  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px;
-  border: 1px solid var(--tile-edge); border-radius: 6px; background: var(--node); color: #ededf0;
-}
-.ov-tile svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: square; stroke-linejoin: miter; }
-.ov-node-lines { margin-top: 6px; }
-.ov-node-lines a { display: flex; align-items: center; min-height: 30px; font-size: 14px; color: var(--ink-2); transition: color .15s ease; }
-.ov-node-lines a[aria-current="page"] { color: var(--ink); }
-@media (hover: hover) { .ov-node-lines a:hover { color: var(--ink); } }
-/* ports: a dot on the card's edge, ringed in the canvas's color (the owner's card: a dark dot) */
-.ov-port {
-  position: absolute; top: 19px; width: 10px; height: 10px; border: 2px solid var(--page); border-radius: 50%;
-  background: var(--ink);
-}
-.ov-port.is-in { left: -6px; }
-.ov-port.is-out { right: -6px; }
-.ov-node.is-brand .ov-port { background: #1d1d1f; }
-/* the wires: solid, the Studio's grey; a faint one, and a dashed one (context, at answer time) */
-.ov-wire { display: block; width: 100%; height: 250px; overflow: visible; }   /* (the drawings' viewBox height: 1:1) */
-.ov-wire path, .ov-edge path { fill: none; stroke: var(--wire); stroke-width: 1.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.ov-wire .is-context { stroke-dasharray: 4px 4px; }
-/* a wire passing a node: straight under (or over) it at its lane's height on the canvas (--lane from the row's top;
-   --at, the node's own height on it). Its ends meet the wires' drawings in the cells on either side. */
-.ov-lane {
-  position: absolute; left: -1px; right: -1px; top: calc(var(--lane) - var(--at, 0px) - 1.75px); height: 0;
-  border-top: 1.5px solid var(--wire); pointer-events: none;
-}
-.ov-lane.is-context { border-top-style: dashed; }
-.ov-edge { position: absolute; top: 4px; width: 1600px; height: 64px; overflow: visible; pointer-events: none; }
-.ov-edge.is-in { right: 100%; }
-.ov-edge.is-out { left: 100%; }
-.ov-edge .is-faint { opacity: .5; }
-.ov-edge .is-context { stroke-dasharray: 4px 4px; }
+.ov-foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px 64px; }
+.ov-foot-brand { flex: 1 1 300px; max-width: 420px; }
+.ov-foot .ov-logo { gap: 15px; min-height: 0; font-size: 23px; }
+.ov-foot .ov-mark { width: 32px; height: 32px; }
+.ov-foot-tagline { margin-top: 16px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.ov-foot-links { display: flex; flex-wrap: wrap; gap: 36px 72px; font-size: 14px; }
+.ov-foot-col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ov-foot-head { color: var(--ink-2); }
+.ov-foot-col a { padding: 5px 0; margin: -5px 0; }   /* (32px to tap, drawn as close together as the design has them) */
+.ov-foot-col a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 
 /* QOL suggestions (Ryan, Nov 27: "make a new thing at the bottom make a QOL suggestions and send them to
-   contact@heurastudios.com"): a node under the row, the whole row's width to start from but only as wide as its form
-   needs, its wires running in from the screen's left edge and out past its right, level with its name (.ov-edge, as
-   the row's ends). Its form: the suggestion, which grows as it's typed (qol.js), the email, optional, and Send, in a
-   row; the footer is always dark, so its error red is dark's */
-.ov-foot { --bad: #ff8a80; --field-edge: #6e6e76; }   /* (field edges: 3.3:1 on a node, 3.8:1 on a field) */
-.ov-node.is-qol { --at: 28px; grid-column: 1 / -1; justify-self: start; width: min(100%, 760px); padding-bottom: 16px; }
-.ov-qol-lead { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.ov-qol-form {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px) auto; gap: 6px 10px; margin-top: 14px;
-  grid-template-areas: "text-label email-label ." "text email send" "error error error" "fine fine fine";
-}
-.ov-qol-form > label { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-.ov-qol-form > label.is-text { grid-area: text-label; }
-.ov-qol-form > label.is-email { grid-area: email-label; }
-.ov-qol-form > textarea, .ov-qol-form > input.is-email {
-  display: block; width: 100%; margin: 0; padding: 11px 13px; border: 1px solid var(--field-edge); border-radius: 10px;
-  background: var(--page); color: var(--ink); font: inherit; font-size: 16px; line-height: 20px;   /* (16px: no zoom on an iPhone) */
+   contact@heurastudios.com"): one row under a rule, what it's for over the suggestion, the email beside it (optional),
+   and Send. The suggestion grows as it's typed (qol.js), up to its cap, then scrolls. */
+.ov-qol { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--line); }
+.ov-qol-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; }
+.ov-qol-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ov-qol-field.is-text { flex: 1 1 320px; }
+.ov-qol-field.is-email { flex: 0 1 240px; }
+.ov-qol-say { font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.ov-qol-form textarea, .ov-qol-form input[type="email"] {
+  display: block; width: 100%; height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--field-edge);
+  border-radius: 10px; background: rgb(255 255 255 / .06); color: var(--ink);
+  font: inherit; font-size: 16px; line-height: 20px;   /* (16px: no zoom on an iPhone) */
   transition: border-color .15s ease; -webkit-appearance: none; appearance: none;
 }
-.ov-qol-form > textarea { grid-area: text; height: 44px; min-height: 44px; max-height: 220px; resize: none; overflow-y: auto; }
-.ov-qol-form > input.is-email { grid-area: email; height: 44px; padding-top: 0; padding-bottom: 0; }
-@media (hover: hover) { .ov-qol-form > :is(textarea, input.is-email):hover { border-color: var(--ink-2); } }
-.ov-qol-form > :is(textarea, input.is-email):focus { outline: 2px solid var(--ink); outline-offset: 2px; border-color: var(--ink-2); }
+.ov-qol-form textarea { min-height: 44px; max-height: 220px; padding-top: 11px; padding-bottom: 11px; resize: none; overflow-y: auto; }
+@media (hover: hover) { .ov-qol-form :is(textarea, input[type="email"]):hover { border-color: var(--ink-2); } }
+.ov-qol-form :is(textarea, input[type="email"]):focus { outline: 2px solid var(--ink); outline-offset: 2px; border-color: var(--ink-2); }
 /* (after :focus, with the same weight, so a field that needs fixing keeps its red edge while it's being fixed) */
-.ov-qol-form > :is(textarea, input.is-email)[aria-invalid="true"] { border-color: var(--bad); }
-.ov-qol-form > input.is-email:-webkit-autofill {
-  -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 1000px var(--page) inset; caret-color: var(--ink);
+.ov-qol-form :is(textarea, input[type="email"])[aria-invalid="true"] { border-color: var(--bad); }
+.ov-qol-form input[type="email"]:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 1000px #1a1a1a inset; caret-color: var(--ink);
 }
-.ov-qol-send { grid-area: send; align-self: start; min-height: 44px; padding: 0 22px; }
+.ov-qol-send {
+  flex: none; height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--ink); color: var(--page);
+  font: inherit; font-size: 14px; cursor: pointer; transition: opacity .15s ease;
+}
+@media (hover: hover) { .ov-qol-send:hover { opacity: .86; } }
 .ov-qol-send[disabled] { opacity: .6; cursor: progress; }
 .ov-qol-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
-.ov-qol-error { grid-area: error; margin-top: 2px; font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--bad); }
-/* empty, it stays in the accessibility tree (so its first message is announced like the rest), out of the grid's flow */
+.ov-qol-error { flex: 1 0 100%; font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--bad); }
+/* empty, it stays in the accessibility tree (so its first message is announced like the rest), out of the row's flow */
 .ov-qol-error:empty { position: absolute; }
-.ov-qol-fine { grid-area: fine; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
-.ov-qol-done { margin-top: 14px; }
 .ov-qol-done:focus { outline: none; }
-.ov-qol-done-title { font-size: 14px; font-weight: 700; line-height: 1.5; }
+.ov-qol-done-title { font-size: 14px; font-weight: 500; line-height: 1.5; }
 .ov-qol-done-title + p { margin-top: 2px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .ov-qol-again {
   display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none;
   color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-.ov-qol-again:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-/* a phone or a tablet: the nodes stack, the wire running down from each one's bottom port to the next one's top (QOL
-   suggestions last, so Contact's out port feeds it and its own has nothing to feed); a form's fields stack too */
-@media (max-width: 899px) {
-  .ov-pipe { grid-template-columns: minmax(0, 420px); row-gap: 28px; }
-  .ov-node { margin-top: 0 !important; }
-  .ov-wire, .ov-edge, .ov-lane, .ov-node.is-brand .ov-port.is-in, .ov-node.is-qol .ov-port.is-out { display: none; }
-  .ov-node.is-qol { width: 100%; }
-  .ov-qol-form {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "text-label" "text" "email-label" "email" "send" "error" "fine";
-  }
-  .ov-qol-form > label.is-email { margin-top: 6px; }
-  .ov-qol-send { justify-self: start; margin-top: 6px; }
-  .ov-port.is-in { left: 21px; top: -6px; }
-  .ov-port.is-out { left: 21px; right: auto; top: auto; bottom: -6px; }
-  .ov-node:not(.is-brand)::before {
-    content: ""; position: absolute; left: 25.25px; top: -30px; height: 24px; border-left: 1.5px solid var(--wire);
-  }
-  .ov-node-lines a { min-height: 44px; }
-}
 
 .ov-foot-bottom {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px;
-  margin-top: clamp(48px, 6vw, 80px); padding-top: 24px; border-top: 1px solid var(--line);
-  font-size: 14px; color: var(--ink-2);
+  margin-top: 40px; font-size: 13px; color: var(--ink-2);
 }
 
 /* the appearance setting: System, Light, Dark. It needs JavaScript, so it only shows with it. */
 .ov-appearance { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 :root:not(.ov-js) .ov-appearance { display: none; }
-.ov-seg { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
+.ov-seg {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14);
+}
 .ov-seg label { position: relative; display: inline-flex; }
 .ov-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .ov-seg span {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px;
-  font-size: 14px; font-weight: 400; line-height: 1; color: var(--ink-2); transition: background-color .15s ease, color .15s ease;
+  display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px;
+  line-height: 1; color: var(--ink-2); transition: background-color .15s ease, color .15s ease;
 }
 .ov-seg input:checked + span { background: var(--ink); color: var(--page); }
 .ov-seg input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }

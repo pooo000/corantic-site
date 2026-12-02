@@ -1,6 +1,6 @@
 // The site's screen recordings (the home page's run, home.js; each tool's, tools.js): ovRecording(video, toggle, words)
 // plays one muted and looping while it's on screen, in the files for the current appearance (data-light, data-dark:
-// each a path without its extension). With data-phone-light and data-phone-dark too, a phone gets the files recorded at
+// each a path without its extension; the home page's name the same, dark, files for both since Dec 2). With data-phone-light and data-phone-dark too, a phone gets the files recorded at
 // a phone's size (the <source media> picks those). Play/Pause (toggle) is the visitor's call from then on. With Reduce
 // Motion it waits on its first frame until Play. Without JS the browser's own controls show and nothing plays by itself.
 (function () {
@@ -43,11 +43,13 @@
       if (theme === loadedTheme) return false;
       loadedTheme = theme;
       var sources = video.querySelectorAll('source');
+      var changed = false;   // (one recording for both appearances, as the home page's: nothing to load again)
       for (var i = 0; i < sources.length; i++) {
         var b = sources[i].hasAttribute('media') ? phoneBase : base;
-        sources[i].src = b + (sources[i].type === 'video/webm' ? '.webm' : '.mp4');
+        var src = b + (sources[i].type === 'video/webm' ? '.webm' : '.mp4');
+        if (sources[i].getAttribute('src') !== src) { sources[i].src = src; changed = true; }
       }
-      return true;
+      return changed;
     }
 
     function reload() {

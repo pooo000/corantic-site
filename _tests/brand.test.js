@@ -1,7 +1,10 @@
 // The name is Corantic since Dec 2, 2026 (Ryan: "make a copy of everything on heura site and like replace all heura
 // studios with corantic"); it was Heura Studios from Oct 13, 2026 (every logo, tab title, page text and both legal
-// documents). The footer no longer says "Made by Ostravanne.", its copyright line is the company's (since Nov 26)
-// and it doesn't name Ostravanne at all. The models keep the Heura name (Heura Arche, Heura Asteria).
+// documents). The logo's name, the home page and the footer write it in lowercase, "corantic", as the logo kit and the
+// "Meet corantic" redesign do (Ryan, Dec 2: "corantic lowercase"); tab titles and running text say Corantic. The
+// footer no longer says "Made by Ostravanne.", its copyright line is the company's (since Nov 26) and it doesn't name
+// Ostravanne at all. The models keep the Heura name on the other pages (Heura Arche, Heura Asteria); the home page
+// says Arche (Ryan, Dec 2: "THE RECORDINGS LOGO AND HEURA ARCHE").
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -47,12 +50,12 @@ test('every built page names Corantic, never Heura Studios, but the dated legal 
   assert.deepEqual(found, []);
 });
 
-test('every page: the logo reads Corantic in the header and the footer, and the tab title ends with it', async () => {
+test('every page: the logo reads corantic in the header and the footer, and the tab title ends with Corantic', async () => {
   for (const p of PAGES) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
     const page = await ctx.newPage();
     await page.goto(server.url + p);
-    assert.deepEqual(await page.locator('.ov-logo').allTextContents(), ['Corantic', 'Corantic'], p);
+    assert.deepEqual(await page.locator('.ov-logo').allTextContents(), ['corantic', 'corantic'], p);
     assert.match(await page.title(), /Corantic$/, p);
     const meta = await page.locator('meta[name="description"], meta[property^="og:"]').evaluateAll(
       els => els.map(e => e.getAttribute('content')).join(' | '));
@@ -61,7 +64,7 @@ test('every page: the logo reads Corantic in the header and the footer, and the 
   }
 });
 
-test('the footer no longer says Made by Ostravanne; its copyright is Corantic', async () => {
+test('the footer no longer says Made by Ostravanne; its copyright is corantic’s', async () => {
   for (const p of PAGES) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
@@ -69,7 +72,7 @@ test('the footer no longer says Made by Ostravanne; its copyright is Corantic', 
     const foot = await page.locator('footer').innerText();
     assert.doesNotMatch(foot, /Made by Ostravanne/, p);
     assert.doesNotMatch(foot, /Ostravanne/, p);
-    assert.deepEqual(await page.locator('.ov-foot-bottom > p').allInnerTexts(), ['© 2026 Corantic'], p);
+    assert.deepEqual(await page.locator('.ov-foot-bottom > p').allInnerTexts(), ['© 2026 corantic'], p);
     assert.equal(foot.match(/©/g).length, 1, `${p}: one copyright line`);
     assert.equal(await page.locator('.ov-foot-by').count(), 0, p);
     await ctx.close();

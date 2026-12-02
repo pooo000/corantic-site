@@ -33,6 +33,28 @@ the live site (pooo000/heurastudios-site) until the rename is final.
   "Heura" as its short name; both must match the registered company.
 - `_tests/brand.test.js` checks that no built page but the dated legal versions says Heura Studios.
 
+## The "Meet corantic" redesign (Dec 2, 2026)
+
+The home page, the header, the footer, the logo and the font, as the "Corantic redesign" canvas has them
+(https://claude.ai/artifact/FjJ4KqLgRTdASET2DwkGVW, the "corantic.com: Home" board). Ryan: "ship the meet corantic
+version"; it ships here, on the preview, while heurastudios.com stays Heura Studios.
+
+- **Home page:** the mountains photograph behind the header and the hero, fading out behind the top of the
+  recording; over it, the news pill (the FPV post), "Meet corantic", the tagline ("A post-training platform for
+  non-machine learning specialists"), Book a demo and Start training, then the recording, in the Studio's dark theme in
+  light and dark alike. Specifications and Inquiries as before, on islands over a light grey on a computer (no backdrop
+  picture on this page). The model is "Arche" here, in the recording too.
+- **Header** (every page): a row on the page, no capsule, scrolling away with it; the sections show from 861px.
+- **Footer** (every page): the screen's full width, near black over the mountains photograph: the logo and the
+  tagline, Product, Legal and Contact, a QOL suggestions row, the copyright and Appearance. Phones fetch the photograph
+  for it too. (It was a pipeline of nodes and wires from Nov 15 to Dec 2.)
+- **Logo:** Shear, the logo kit's mark (`_tools/brand/`), and "corantic" in lowercase; the icons are the kit's.
+- **Font:** Roboto Mono Light (300), the wordmark's, everywhere, and Medium (500) where a word needs weight (it was
+  400 and 700). The blog's reading column stays DM Sans 400 and 700.
+- **Recordings:** `img/notebook-run*` redrawn (Dec 2) from the Nov 18 recordings: the Shear mark and "corantic" in
+  the app bar, and "Arche" for "Heura Arche" everywhere the app shows it. The page uses the dark ones; the light ones
+  are kept, redrawn the same way.
+
 ## Quick start
 
 ```sh
@@ -81,7 +103,8 @@ Folders starting with `_` are never published.
 
 - **A page's title, description or link preview:** the front matter at the top of the page (`title`,
   `description`, and optionally `og_title` / `og_description`). `_includes/head.html` lists every option.
-- **Header, footer or logo:** edit the file in `_includes/` once. Every page picks it up.
+- **Header, footer or logo:** edit the file in `_includes/` once. Every page picks it up. The home page's header sits
+  over its photograph (`home.css`); everywhere else it's in the page's flow.
 - **A new page:** create `something/index.html` with front matter (`layout: default`, `title`, `description`, and
   `css:` / `js:` for any page-specific files), then write the page's `<main>…</main>`.
 - **A tool on the Tools page:** edit `_data/tools.yml`. A new tool also needs its recording (`clip:`, see below).
@@ -165,7 +188,9 @@ error and the site keeps its last good version. Fix the file and commit again.
   `--phone --dark` (about 5 minutes each). Needs ffmpeg and Playwright for Python. The Studio runs with stand-ins for
   Heura Arche (it answers as its brief says) and its trainer (seconds a run, and a LoRA a real one's size); the
   caption says they're simulated. Last recorded Nov 18, 2026, from the app's `live` (48e2b71): Rosé Pine Dawn in
-  light, Rosé Pine in dark.
+  light, Rosé Pine in dark. On Dec 2 the app bar's logo and name were redrawn as the Shear mark and "corantic", and
+  "Heura Arche" as "Arche", frame by frame; re-recording would bring back what the real app shows. The home page plays
+  the dark ones (Rosé Pine) in light and dark alike.
 - **Tool recordings** (`img/tools/<clip>*`): one short clip per tool on the Tools page (since Dec 2, 2026 the
   notebook's tools, from script.md to Pruning), light and dark (`<clip>-dark.*`): `.mp4` (H.264), `.webm` (VP9) and
   the first frame (`.webp`). Each is a 4:3 piece of the real Studio (the page at 1280 x 800, drawn at 2x) at full size.
@@ -176,16 +201,13 @@ error and the site keeps its last good version. Fix the file and commit again.
   screen (the Shear mark, "Arche" for "Heura Arche"); Pruning's small model is the stand-in's, as the page's small
   print says the runs are simulated. The old pipeline Studio's tools (Grounding to Playground, Oct 29) were made with
   `_tools/record-tools.py`; their clips are in the history.
-- **Side margins and the sheet:** on screens 1360px and wider, the Studio's canvas (its grey and dot grid) fills the
-  margins and stays still while the page scrolls (`body::before` in `site.css`, fixed), and the column is a sheet
-  on it, the page's color with an edge (`main::before`). The header covers only the column, as the sheet's top
-  (`.ov-top::before`), so beside it the canvas runs up to the top of the screen.
+- **The backdrop and the islands:** on a computer (1024px and wider) the mountains photograph is the background of
+  every page but the home page and stays still while the page scrolls (`body::before` in `site.css`, fixed); each
+  section is an island on it. The home page's photograph is its hero's; its islands float on a light grey.
 - **Pipeline wires** (`_includes/wires.html`): decoration that makes a box a node on a pipeline, wires running in
   from the screen's left edge and out past its right edge, beside each legal page's title (from 1100px, `legal.css`).
-- **The footer is a pipeline** (`_includes/footer.html`, styled in `site.css`): its sections are Studio nodes on
-  the Studio's dark canvas, wired in order and across. Wires that pass a node run under or over it (`.ov-lane`);
-  the nodes sit at fixed heights, so moving one means moving its wires' ends too. On a phone the nodes stack.
-  `_tests/margins.test.js` checks all of this.
-- **Logo and icons** (`favicon.*`, `icon-512.png`, `apple-touch-icon.png`, `og-image.png`): all drawn from one
-  drawing in `_tools/make-logo.py`. Run `python3 _tools/make-logo.py` (add `--card` to also update the link-preview
-  card). If the drawing changes, update the inline SVG in `_includes/logo.html` to match. The tests check that.
+- **Logo and icons** (`favicon.*`, `icon-512.png`, `apple-touch-icon.png`): the logo kit's Shear mark
+  (`_tools/brand/`: the full mark, the six-line cut for 24 to 63 px, the four-line cut for 16 to 23 px). Run
+  `python3 _tools/brand/make-icons.py` to draw the icons again (the same script as the docs', so they match). The header
+  and the footer draw the six-line cut inline (`_includes/logo.html`); `_tests/logo.test.js` checks it's the kit's.
+  The link-preview card (`og-image.png`) still has the old mark and headline.

@@ -1,9 +1,10 @@
 // Ryan, Oct 14, 2026: "change the website name into heura studios with an S and add the logo to the thing where you
 // see the link". A browser tab, a bookmark and a search result show the site's icon; a shared link's preview shows
-// the site's name and a picture. All of them are the Corantic logo and name. The logo since Oct 26, 2026 ("make
-// that our company logo now"): five pipeline wires (no plugs since Nov 17), three running as one bundle through the
-// middle, black and white only. favicon.svg is the bare mark (white in dark mode); the other icons are the mark in
-// white on a black tile, so they show on light and dark tab bars alike.
+// the site's name and a picture. All of them are the Corantic logo and name. The logo since Dec 2, 2026: Shear (the
+// logo kit, _tools/brand/: streamlines parted round two cores), black and white only; the icons are the kit's, drawn
+// by _tools/brand/make-icons.py, the same as the docs'. favicon.svg is the bare four-line cut (white in dark mode); the
+// other icons are the mark in white on a black tile, so they show on light and dark tab bars alike. (The link-preview
+// card, og-image.png, still has the mark before it.)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -51,11 +52,10 @@ test('the icon files have the sizes their links promise, and the card is 1200 x 
   assert.deepEqual(pngSize('icon-512.png'), [512, 512]);
   assert.deepEqual(pngSize('apple-touch-icon.png'), [180, 180]);
   assert.deepEqual(pngSize('og-image.png'), [1200, 630]);
-  assert.match(fs.readFileSync(path.join(ROOT, 'favicon.svg'), 'utf8'), /^<svg [^>]*viewBox="10 10 100 100"/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'favicon.svg'), 'utf8'), /^<svg [^>]*viewBox="15\.8 15\.8 88\.4 88\.4"/);
 });
 
-// Each icon drawn at 96 x 96: the middle wire runs through the centre; between the top wire and the second one (which
-// dips into the bundle there) is a gap; a tile's top edge is black.
+// Each icon drawn at 96 x 96: how much of it is white, black and see-through, and its top edge's middle
 async function draw(page, src) {
   return page.evaluate(async src => {
     const img = new Image();
@@ -65,34 +65,39 @@ async function draw(page, src) {
     c.width = c.height = 96;
     const g = c.getContext('2d');
     g.drawImage(img, 0, 0, 96, 96);
-    const at = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data);
-    return { wire: at(48, 48), gap: at(48, 28), plug: at(7, 48), edge: at(48, 2) };
+    const d = g.getImageData(0, 0, 96, 96).data;
+    let white = 0, black = 0, clear = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 30) clear++;
+      else if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) white++;
+      else if (d[i] < 40 && d[i + 1] < 40 && d[i + 2] < 40) black++;
+    }
+    const n = 96 * 96, at = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data);
+    return { white: white / n, black: black / n, clear: clear / n, edge: at(48, 2) };
   }, src);
 }
-const white = ([r, g, b, a]) => r > 200 && g > 200 && b > 200 && a > 200;
 const black = ([r, g, b, a]) => r < 40 && g < 40 && b < 40 && a > 200;
 
-test('each icon is the logo: the wires in white on a black tile, and favicon.svg the bare mark', async () => {
+test('each icon is the logo: its lines in white on a black tile, and favicon.svg the bare mark', async () => {
   const ctx = await browser.newContext({ colorScheme: 'light' });
   const page = await ctx.newPage();
   await page.goto(server.url + '/');
   for (const file of ['favicon.ico', 'favicon-32.png', 'icon-512.png', 'apple-touch-icon.png']) {
     const px = await draw(page, `${server.url}/${file}`);
-    assert.ok(white(px.wire), `${file}: the middle wire is white, got ${px.wire}`);
-    assert.ok(black(px.gap), `${file}: the tile shows between the wires, got ${px.gap}`);
+    assert.ok(px.white > 0.015 && px.white < 0.45, `${file}: white lines, ${(px.white * 100).toFixed(1)}% of it`);
+    assert.ok(px.black > 0.4, `${file}: on a black tile, ${(px.black * 100).toFixed(1)}%`);
     assert.ok(black(px.edge), `${file}: the tile is black at its edge, got ${px.edge}`);
   }
   const svg = await draw(page, `${server.url}/favicon.svg`);
-  assert.ok(black(svg.wire), `favicon.svg: the middle wire is black, got ${svg.wire}`);
-  assert.ok(black(svg.plug), `favicon.svg: the middle wire's round end is black, got ${svg.plug}`);
-  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'favicon.svg'), 'utf8'), /<circle/, 'favicon.svg: no plugs (Nov 17)');
-  assert.ok(svg.gap[3] < 30, `favicon.svg: nothing between the wires, got ${svg.gap}`);
+  assert.ok(svg.black > 0.06 && svg.white === 0, `favicon.svg: black lines (${svg.black}), nothing white`);
+  assert.ok(svg.clear > 0.4, `favicon.svg: nothing between the lines (${svg.clear})`);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'favicon.svg'), 'utf8'), /<circle/, 'favicon.svg: lines only');
   await ctx.close();
   const dark = await browser.newContext({ colorScheme: 'dark' });
   const dpage = await dark.newPage();
   await dpage.goto(server.url + '/');
   const d = await draw(dpage, `${server.url}/favicon.svg`);
-  assert.ok(white(d.wire), `favicon.svg in dark mode: the middle wire is white, got ${d.wire}`);
+  assert.ok(d.white > 0.06 && d.black === 0, `favicon.svg in dark mode: white lines, got ${JSON.stringify(d)}`);
   await dark.close();
 });
 

@@ -166,7 +166,8 @@ test('without JavaScript the whole report shows, and the form still posts to the
   await close();
 });
 
-test('the header: Asteria waitlist on every page, the ink on its own; just "Asteria" on a small tablet; not on a phone', async () => {
+// (Dec 2, the "Meet corantic" redesign: the header's sections show from 861px, as in the design; under that, none)
+test('the header: Asteria waitlist on every page, the fourth section; hidden with the others under 861px', async () => {
   for (const path of ['/', '/tools/', '/openai-fine-tuning/', '/asteria/']) {
     const { page, close } = await open(path);
     const link = page.locator('header nav').getByRole('link', { name: 'Asteria waitlist' });
@@ -175,13 +176,14 @@ test('the header: Asteria waitlist on every page, the ink on its own; just "Aste
     assert.equal(await link.getAttribute('aria-current'), path === '/asteria/' ? 'page' : null, path);
     await close();
   }
-  for (const [width, shown] of [[390, null], [549, null], [550, 'Asteria'], [619, 'Asteria'], [620, 'Asteria waitlist'], [869, 'Asteria waitlist']]) {
+  for (const [width, shown] of [[390, false], [549, false], [620, false], [860, false], [861, true], [1280, true]]) {
     const { page, close } = await open('/asteria/', { viewport: { width, height: 800 } });
     const link = page.locator('header nav a[href="/asteria/"]');
-    if (shown === null) assert.equal(await link.isVisible(), false, `${width}`);
-    else {
-      assert.equal(await link.innerText(), shown, `${width}`);
-      assert.equal(await link.getAttribute('aria-label'), 'Asteria waitlist', `${width}: its name stays whole`);
+    assert.equal(await link.isVisible(), shown, `${width}`);
+    if (shown) {
+      assert.equal(await link.innerText(), 'Asteria waitlist', `${width}`);
+      assert.deepEqual(await page.locator('header nav a').evaluateAll(as => as.map(a => a.textContent.trim())),
+        ['Tools', 'Datasets', 'Blog', 'Asteria waitlist'], `${width}: the fourth`);
     }
     assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth), `${width}`);
     await close();

@@ -3,15 +3,18 @@
 // that gap too"; Nov 16, on a computer: "floating islands for text and make everything else just the background").
 // Chromium bounces as a Mac's trackpad does with ElasticOverscroll on: a finger dragged on past an end pulls the page
 // on with it, and it springs back when the finger lifts. What the pull uncovers: on a phone or a tablet, past the top
-// the page's own color, past the end the footer's dark canvas, all the way across, never the page's color under the
-// dark footer; on a computer, the picture that's the background of it all, as it is behind the islands.
+// the page's own color, past the end the footer's near black, all the way across; on a computer, the picture that's
+// the background of it all, as it is behind the islands. The home page has no such picture (since Dec 2, the "Meet
+// corantic" redesign: its photograph is its hero's): there a pull shows its light grey (dark: near black) past the top
+// and the footer's near black past the end.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { startServer, readPng } = require('./helpers');
 
 const PAGE = { light: 255, dark: 0 };   // the page's own color, a channel
-const FOOT = 12;                        // the footer's canvas, #0c0c0c
+const FOOT = 10;                        // the footer's color under it, #0a0a0a
+const HOME = { light: 243, dark: 12 };  // the home page's own color on a computer, #f3f3f3 and #0c0c0c
 
 let server, browser;
 test.before(async () => {
@@ -74,7 +77,7 @@ function all(shot, x, y0, y1, color) {
 }
 
 // Whether rows y0 to y1 (both in) of column x are the picture, as it is with nothing over it (to within 3)
-function picture(shot, alone, x, y0, y1) {
+function isPicture(shot, alone, x, y0, y1) {
   for (let y = y0; y <= y1; y++) {
     const a = shot.rgb(x, y), b = alone.rgb(x, y);
     if (a.some((v, i) => Math.abs(v - b[i]) > 3)) return false;
@@ -82,31 +85,36 @@ function picture(shot, alone, x, y0, y1) {
   return true;
 }
 
-test('pulled on past its end: on a phone or a tablet, more footer all the way across; on a computer, the picture', async () => {
-  for (const [width, height] of [[1600, 1000], [1280, 900], [768, 1024], [390, 844]]) {
-    const computer = width >= 1024;
-    for (const scheme of ['light', 'dark']) {
-      const { shot, moved, alone } = await pull('/', width, height, scheme, 'end');
-      const at = `${width} ${scheme}`;
-      assert.ok(moved >= 10, `${at}: the page bounced (${moved}px; Chromium's ElasticOverscroll)`);
-      for (const x of [2, 30, Math.round(width / 2), width - 31, width - 3]) {
-        if (computer) assert.ok(picture(shot, alone, x, height - moved + 2, height - 1), `${at}: the picture under the page at x ${x}`);
-        else assert.ok(all(shot, x, height - moved + 2, height - 1, FOOT), `${at}: footer under the page at x ${x}`);
+test('pulled on past its end: more footer all the way across; on a computer, the picture (the home page: more footer)', async () => {
+  for (const path of ['/', '/tools/']) {
+    for (const [width, height] of [[1600, 1000], [1280, 900], [768, 1024], [390, 844]]) {
+      const picture = width >= 1024 && path !== '/';   // (the backdrop)
+      for (const scheme of ['light', 'dark']) {
+        const { shot, moved, alone } = await pull(path, width, height, scheme, 'end');
+        const at = `${path} ${width} ${scheme}`;
+        assert.ok(moved >= 10, `${at}: the page bounced (${moved}px; Chromium's ElasticOverscroll)`);
+        for (const x of [2, 30, Math.round(width / 2), width - 31, width - 3]) {
+          if (picture) assert.ok(isPicture(shot, alone, x, height - moved + 2, height - 1), `${at}: the picture under the page at x ${x}`);
+          else assert.ok(all(shot, x, height - moved + 2, height - 1, FOOT), `${at}: footer under the page at x ${x}`);
+        }
       }
     }
   }
 });
 
-test('pulled on past its top: on a phone or a tablet, the page’s own color; on a computer, the picture', async () => {
-  for (const [width, height] of [[1600, 1000], [1024, 768], [390, 844]]) {
-    const computer = width >= 1024;
-    for (const scheme of ['light', 'dark']) {
-      const { shot, moved, alone } = await pull('/', width, height, scheme, 'top');
-      const at = `${width} ${scheme}`;
-      assert.ok(moved >= 10, `${at}: the page bounced (${moved}px; Chromium's ElasticOverscroll)`);
-      for (const x of [2, 30, Math.round(width / 2), width - 31, width - 3]) {
-        if (computer) assert.ok(picture(shot, alone, x, 0, moved - 3), `${at}: the picture above the page at x ${x}`);
-        else assert.ok(all(shot, x, 0, moved - 3, PAGE[scheme]), `${at}: the page's color above it at x ${x}`);
+test('pulled on past its top: on a phone or a tablet, the page’s own color; on a computer, the picture (the home page: its own grey)', async () => {
+  for (const path of ['/', '/tools/']) {
+    for (const [width, height] of [[1600, 1000], [1024, 768], [390, 844]]) {
+      const computer = width >= 1024;
+      for (const scheme of ['light', 'dark']) {
+        const { shot, moved, alone } = await pull(path, width, height, scheme, 'top');
+        const at = `${path} ${width} ${scheme}`;
+        assert.ok(moved >= 10, `${at}: the page bounced (${moved}px; Chromium's ElasticOverscroll)`);
+        for (const x of [2, 30, Math.round(width / 2), width - 31, width - 3]) {
+          if (!computer) assert.ok(all(shot, x, 0, moved - 3, PAGE[scheme]), `${at}: the page's color above it at x ${x}`);
+          else if (path === '/') assert.ok(all(shot, x, 0, moved - 3, HOME[scheme]), `${at}: the page's grey above it at x ${x}`);
+          else assert.ok(isPicture(shot, alone, x, 0, moved - 3), `${at}: the picture above the page at x ${x}`);
+        }
       }
     }
   }

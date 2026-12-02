@@ -1,23 +1,20 @@
-// The logo since Oct 26, 2026 (Ryan: "make that our company logo now ... fully just change evry logo"): five pipeline
-// wires; the outer two run straight and the next two dip into the middle wire, so three run as one bundle through the
-// middle. Since Nov 17, 2026 (Ryan sent "Bundle_no_dots"): no plugs, and every wire is centred, so the mark is
-// mirror-symmetric both ways. Black and white only: the header and the footer draw it inline in the ink's
-// color, from the one drawing in _tools/make-logo.py. The old mark (an ink square with an orange band) is gone.
+// The logo since Dec 2, 2026 (Ryan picked "Shear" from the logo canvas's fifth round: "shear looks nice"): streamlines
+// of a flow parted round two cores, so the middle opens into an S-shaped channel, and the name in lowercase, "corantic",
+// in Roboto Mono Light. The logo kit's SVGs are in _tools/brand/: the full mark, the six-line cut (for 24 to 63 px) and
+// the four-line cut (16 to 23 px). The header and the footer draw the six-line cut inline in the ink's color, at 26 and
+// 32 px, as the "Meet corantic" redesign does. Before it, from Oct 26, the five-wire mark (_tools/make-logo.py, gone).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
 const { startServer, launch, buildSite, ROOT } = require('./helpers');
 
 const PAGES = ['/', '/tools/', '/datasets/', '/waitlist/', '/privacy/', '/terms/'];
 const BLOG = ['/blog/', '/blog/heura-eval-004/'];
-// the drawing's own inline SVG, as the tool prints it
-const MARK = execFileSync('python3', ['-c', [
-  'import importlib.util',
-  "s = importlib.util.spec_from_file_location('m', '_tools/make-logo.py')",
-  'm = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.MARK, end="")',
-].join('\n')], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+// the kit's six-line cut: its viewBox and its lines
+const SIX = fs.readFileSync(path.join(ROOT, '_tools/brand/mark-six.svg'), 'utf8');
+const VIEW = SIX.match(/viewBox="([^"]+)"/)[1];
+const LINES = [...SIX.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]);
 
 let server, built, browser;
 test.before(async () => {
@@ -27,57 +24,70 @@ test.before(async () => {
 });
 test.after(async () => { await browser.close(); await server.close(); await built.close(); });
 
-test('every page and the blog draw the mark from the drawing, in the header and the footer', async () => {
+test('the kit: the full mark, the six-line and the four-line cuts, each a set of round-capped lines in black', () => {
+  for (const [file, lines, view] of [['mark.svg', 10, null], ['mark-six.svg', 6, '11.2 11.2 97.6 97.6'], ['mark-four.svg', 4, '15.8 15.8 88.4 88.4']]) {
+    const svg = fs.readFileSync(path.join(ROOT, '_tools/brand', file), 'utf8');
+    assert.equal((svg.match(/<path /g) || []).length, lines, `${file}: ${lines} lines`);
+    assert.match(svg, /stroke="#000"/, file);
+    assert.match(svg, /stroke-linecap="round"/, file);
+    if (view) assert.match(svg, new RegExp(`viewBox="${view}"`), file);
+  }
+  assert.equal(VIEW, '11.2 11.2 97.6 97.6');
+  assert.equal(LINES.length, 6);
+});
+
+test('every page and the blog draw the kit’s six-line mark, in the header and the footer, beside “corantic”', async () => {
   for (const [srv, list] of [[server, PAGES], [built, BLOG]]) {
     for (const p of list) {
       const ctx = await browser.newContext();
       const page = await ctx.newPage();
       await page.goto(srv.url + p);
-      const marks = await page.locator('.ov-logo > svg.ov-mark').evaluateAll(els => els.map(e => e.outerHTML));
-      assert.equal(marks.length, 2, `${p}: one mark in the header, one in the footer`);
-      for (const m of marks) {
-        const norm = s => s.replace(/\s+/g, ' ').replace(/="?([^"\s>]*)"?/g, '="$1"');
-        assert.equal(norm(m), norm(MARK.replace(/<path d="([^"]*)"\/>/g, '<path d="$1"></path>')),
-          `${p}: the mark is the drawing`);
+      const logos = await page.locator('.ov-logo').evaluateAll(as => as.map(a => {
+        const svg = a.querySelector('svg.ov-mark');
+        return { href: a.getAttribute('href'), name: a.textContent.trim(), label: a.getAttribute('aria-label'),
+          view: svg.getAttribute('viewBox'), hidden: svg.getAttribute('aria-hidden'),
+          lines: [...svg.querySelectorAll('path')].map(e => e.getAttribute('d')),
+          stroke: svg.querySelector('g').getAttribute('stroke'), width: svg.querySelector('g').getAttribute('stroke-width') };
+      }));
+      assert.equal(logos.length, 2, `${p}: one in the header, one in the footer`);
+      assert.equal(await page.locator('header .ov-logo').count(), 1, p);
+      assert.equal(await page.locator('footer .ov-logo').count(), 1, p);
+      for (const l of logos) {
+        assert.deepEqual([l.href, l.name, l.label, l.view, l.hidden, l.stroke, l.width],
+          ['/', 'corantic', 'corantic home', VIEW, 'true', 'currentColor', '5.6'], p);
+        assert.deepEqual(l.lines, LINES, `${p}: the kit's lines, as they are`);
       }
-      assert.equal(await page.locator('.ov-logo > span.ov-mark').count(), 0, `${p}: no old square`);
       await ctx.close();
     }
   }
 });
 
-test('the mark is the drawing: five wires, no plugs, the bundle through the middle, centred', () => {
-  assert.match(MARK, /^<svg class="ov-mark" viewBox="9\.75 14\.05 100\.5 91\.9" aria-hidden="true" focusable="false">/);
-  assert.equal((MARK.match(/<path /g) || []).length, 5, 'five wires');
-  assert.equal((MARK.match(/<circle /g) || []).length, 0, 'no plugs');
-  for (const d of MARK.match(/d="[^"]*"/g)) {
-    const xs = d.match(/M([\d.]+) [\d.]+.*H([\d.]+)"$/);
-    assert.ok(Math.abs(Number(xs[1]) + Number(xs[2]) - 120) < 0.02, `${d}: centred on x 60`);
-  }
-  assert.equal((MARK.match(/ C/g) || []).length + (MARK.match(/C\d/g) || []).length, 4, 'two wires bend in and out');
-  assert.match(MARK, /stroke="currentColor"/);
-});
-
-test('the mark is the ink: black on the light page, light on the dark one, beside the name and level with it', async () => {
+test('the mark is the ink, light or dark, level with the name: 26px in the header, 32px in the footer', async () => {
   for (const theme of ['light', 'dark']) {
     const ctx = await browser.newContext({ colorScheme: theme, viewport: { width: 1280, height: 860 } });
     const page = await ctx.newPage();
-    await page.goto(server.url + '/');
-    const got = await page.locator('.ov-top .ov-logo').evaluate(a => {
-      const svg = a.querySelector('svg');
-      const r = svg.getBoundingClientRect();
-      const range = document.createRange();
-      range.selectNodeContents(a.lastChild);
-      const t = range.getBoundingClientRect();
-      return { color: getComputedStyle(svg).color, text: getComputedStyle(a).color, w: r.width, h: r.height,
-        mid: r.top + r.height / 2, textMid: t.top + t.height / 2, gap: t.left - r.right };
-    });
-    assert.equal(got.color, got.text, `${theme}: the mark is the logo's ink`);
-    assert.equal(got.color, theme === 'light' ? 'rgb(0, 0, 0)' : 'rgb(245, 245, 245)', theme);
-    assert.equal(got.w, 24);
-    assert.ok(Math.abs(got.h - 21.95) < 0.02, `height ${got.h}`);
-    assert.ok(Math.abs(got.mid - got.textMid) < 2, `${theme}: level with the name (${got.mid} vs ${got.textMid})`);
-    assert.ok(got.gap > 8 && got.gap < 12, `${theme}: 10px from the name, got ${got.gap}`);
+    await page.goto(server.url + '/tools/');
+    for (const [where, size, font, gap, ink] of [['.ov-top', 26, '19px', 12, theme === 'light' ? 'rgb(0, 0, 0)' : 'rgb(245, 245, 245)'],
+      ['.ov-foot', 32, '23px', 15, 'rgb(245, 245, 245)']]) {
+      const got = await page.locator(`${where} .ov-logo`).evaluate(a => {
+        const svg = a.querySelector('svg');
+        const r = svg.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(a.lastChild);
+        const t = range.getBoundingClientRect();
+        const s = getComputedStyle(a);
+        return { color: getComputedStyle(svg).color, text: s.color, w: r.width, h: r.height, font: s.fontSize, weight: s.fontWeight,
+          family: s.fontFamily, mid: r.top + r.height / 2, textMid: t.top + t.height / 2, gap: t.left - r.right };
+      });
+      const at = `${theme}, ${where}`;
+      assert.equal(got.color, got.text, `${at}: the mark is the logo's ink`);
+      assert.equal(got.color, ink, at);
+      assert.deepEqual([got.w, got.h], [size, size], at);
+      assert.deepEqual([got.font, got.weight], [font, '300'], `${at}: the name in Light`);
+      assert.match(got.family, /^"?Roboto Mono"?, /, at);
+      assert.ok(Math.abs(got.mid - got.textMid) < 2, `${at}: level with the name (${got.mid} vs ${got.textMid})`);
+      assert.ok(Math.abs(got.gap - gap) < 1.5, `${at}: ${gap}px from the name, got ${got.gap}`);
+    }
     await ctx.close();
   }
 });
@@ -92,4 +102,5 @@ test('black and white only: no orange in any served page, style or script', () =
     assert.doesNotMatch(text, /#ff4f00|#ff6a26|--accent/i, `${file}: no Heura orange`);
     assert.doesNotMatch(text, /<span class="ov-mark"/, `${file}: no old square`);
   }
+  assert.equal(fs.existsSync(path.join(ROOT, '_tools/make-logo.py')), false, 'the old mark’s drawing is gone');
 });

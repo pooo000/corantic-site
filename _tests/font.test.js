@@ -1,14 +1,16 @@
 // Every word in Roboto Mono (Ryan, Nov 14, 2026: "change the font for EVERYTHING into roboto mono"; before it, from
 // Oct 19, Cantarell, and before that Archivo for the text and Newsreader for the headlines and leads): Roboto Mono from
-// Google Fonts at 400 and 700, upright and italic (the posts use italics). --sans and --serif both name it, so every
-// rule gets it whichever one it picks. Code in a post is monospace too.
+// Google Fonts, upright and italic (the posts use italics). Since Dec 2 (the "Meet corantic" redesign; Ryan: "JUST
+// CHANGE THE FONT") it's Light (300), the logo's wordmark font, and Medium (500) where a word needs weight (until then
+// 400 and 700). --sans and --serif both name it, so every rule gets it whichever one it picks. Code in a post is
+// monospace too.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { startServer, launch, buildSite, ROOT } = require('./helpers');
 
-const FAMILY = 'Roboto Mono:ital,wght@0,400;0,700;1,400;1,700';
+const FAMILY = 'Roboto Mono:ital,wght@0,300;0,500;1,300;1,500';
 // the blog's reading column is DM Sans (Ryan, Dec 1, 2026: "something more readable ... round and nice but also formal
 // enough"); the header and footer around it, and code in a post, stay as they were
 const READ = 'DM Sans:ital,wght@0,400;0,700;1,400;1,700';
@@ -30,7 +32,7 @@ let server, browser;
 test.before(async () => { server = await startServer(); browser = await launch(); });
 test.after(async () => { await browser.close(); await server.close(); });
 
-test('every page and layout asks Google Fonts for Roboto Mono and DM Sans (the blog column), 400 and 700, upright and italic, and for nothing else', () => {
+test('every page and layout asks Google Fonts for Roboto Mono at 300 and 500 and DM Sans (the blog column) at 400 and 700, upright and italic, and for nothing else', () => {
   // every page as Jekyll builds it (the <head> is _includes/head.html)
   const site = buildSite();
   const built = (rel = '') => fs.readdirSync(path.join(site, rel)).flatMap(name => {
@@ -74,12 +76,13 @@ test('--sans and --serif in site.css are both Roboto Mono, with the same fallbac
   assert.match(token('read'), /^"DM Sans", .*, sans-serif$/, '--read, the blog column\'s font');
 });
 
-test('every weight the styles ask for is one the page loads, 400 or 700, so what the CSS says is what shows', () => {
+test('every weight the styles ask for is one the page loads, 300 or 500 (the blog column’s DM Sans: 400 or 700), so what the CSS says is what shows', () => {
   const sheets = files().filter(f => f.endsWith('.css'));
   assert.ok(sheets.length >= 4, sheets.join(', '));
   for (const f of sheets) {
+    const loaded = f === 'blog.css' ? ['300', '500', '400', '700', 'inherit'] : ['300', '500', 'inherit'];
     for (const [, value] of read(f).matchAll(/font-weight:\s*([^;}\s]+)/g)) {
-      assert.ok(['400', '700', 'inherit'].includes(value), `${f}: font-weight: ${value}`);
+      assert.ok(loaded.includes(value), `${f}: font-weight: ${value}`);
     }
   }
 });
@@ -102,7 +105,7 @@ async function checkWords(url, p) {
     for (const w of words) {
       if (w.code) { assert.match(w.family, /monospace$/, `${p}: ${w.what}`); continue; }
       assert.match(w.family, w.blog ? /^DM Sans, / : /^Roboto Mono, /, `${p}: ${w.what}`);
-      assert.ok(['400', '700'].includes(w.weight), `${p}: ${w.what} at ${w.weight}`);
+      assert.ok((w.blog ? ['400', '700'] : ['300', '500']).includes(w.weight), `${p}: ${w.what} at ${w.weight}`);
     }
     return words;
   } finally {
@@ -110,7 +113,7 @@ async function checkWords(url, p) {
   }
 }
 
-test('every word on every page is set in Roboto Mono, at 400 or 700', async () => {
+test('every word on every page is set in Roboto Mono, Light or Medium (300 or 500)', async () => {
   for (const p of ['/', '/tools/', '/datasets/', '/waitlist/', '/privacy/', '/terms/']) await checkWords(server.url, p);
 });
 

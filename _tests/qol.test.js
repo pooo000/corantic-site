@@ -1,6 +1,7 @@
 // The footer's QOL suggestions box, on every page (Ryan, Nov 27, 2026: "make a new thing at the bottom make a QOL
-// suggestions and send them to contact@heurastudios.com"): a node of its own under the footer's row, on wires of its
-// own, with the suggestion (it grows as it's typed), an email (optional) and Send. It posts to the forms' Apps Script
+// suggestions and send them to contact@heurastudios.com"): since Dec 2 (the "Meet corantic" redesign) a row under a
+// rule near the footer's end, with what it's for over the suggestion (it grows as it's typed), an email (optional)
+// beside it, and Send. It posts to the forms' Apps Script
 // (kind=suggestion), stood in for here; the script keeps it on the sheet's Suggestions tab and emails it to
 // contact@heurastudios.com (_backend/test checks that half).
 const test = require('node:test');
@@ -34,8 +35,9 @@ async function standIn(page, reply = { ok: true }, status = 200) {
   return sent;
 }
 
-const box = page => page.locator('footer .ov-node.is-qol');
-const field = (page, label) => box(page).getByLabel(label, { exact: true });
+const box = page => page.locator('footer .ov-qol');
+const SAY = 'QOL suggestions: small fixes for corantic, straight to the team.';   // the suggestion's label
+const field = (page, label) => box(page).getByLabel(label === 'Suggestion' ? SAY : label, { exact: true });
 const send = page => box(page).getByRole('button', { name: 'Send', exact: true }).click();
 const focused = page => page.evaluate(() => document.activeElement.id);
 
@@ -47,6 +49,11 @@ function luminance(css) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+// a color with some see-through laid over an opaque one: rgb()
+function over(fg, bg) {
+  const [r, g, b, a = 1] = fg.match(/[\d.]+/g).map(Number), under = bg.match(/[\d.]+/g).slice(0, 3).map(Number);
+  return `rgb(${[r, g, b].map((v, i) => Math.round(v * a + under[i] * (1 - a))).join(', ')})`;
+}
 const near = (a, b) => Math.abs(a - b) <= 1.5;
 
 test('every page has the QOL suggestions box at the bottom of its footer, posting to the forms’ script', async () => {
@@ -54,8 +61,8 @@ test('every page has the QOL suggestions box at the bottom of its footer, postin
     const { page, errors, close } = await open(path);
     const at = path;
     assert.equal(await box(page).count(), 1, at);
-    assert.equal(await box(page).getByRole('heading', { level: 2 }).innerText(), 'QOL suggestions', at);
-    assert.equal(await box(page).locator('.ov-qol-lead').innerText(), 'Small quality-of-life fixes for Corantic. Each one goes to the team.', at);
+    assert.equal((await box(page).locator('.ov-qol-say').first().innerText()).replace(/\s+/g, ' '),
+      'QOL suggestions: small fixes for corantic, straight to the team. An email is only for a reply.', at);
     const form = page.getByRole('form', { name: 'QOL suggestions' });
     assert.equal(await form.getAttribute('action'), SCRIPT, at);
     assert.equal(await form.getAttribute('method'), 'post', at);
@@ -67,8 +74,8 @@ test('every page has the QOL suggestions box at the bottom of its footer, postin
     assert.equal(await email.getAttribute('aria-describedby'), 'ov-qol-fine', `${at}: the email says what it's for`);
     assert.equal(await box(page).locator('#ov-qol-fine').innerText(), 'An email is only for a reply.', at);
     assert.equal(await box(page).getByRole('button').innerText(), 'Send', at);
-    // in the footer, under its row and above the copyright and the Appearance setting
-    const [qol, row, bottom] = [await box(page).boundingBox(), await page.locator('.ov-node.is-contact').boundingBox(),
+    // in the footer, under its links and above the copyright and the Appearance setting
+    const [qol, row, bottom] = [await box(page).boundingBox(), await page.locator('.ov-foot-links').boundingBox(),
       await page.locator('.ov-foot-bottom').boundingBox()];
     assert.ok(qol.y > row.y + row.height && qol.y + qol.height < bottom.y, at);
     // the shared form logic and the box's own, once each
@@ -197,7 +204,7 @@ test('the suggestion grows as it’s typed, up to its cap, and then scrolls; it�
   const text = field(page, 'Suggestion');
   const size = () => text.evaluate(t => ({ h: t.getBoundingClientRect().height, scroll: t.scrollHeight, client: t.clientHeight }));
   assert.equal((await size()).h, 44, 'one line to start, as tall as the email and Send');
-  assert.equal((await box(page).locator('input.is-email').boundingBox()).height, 44);
+  assert.equal((await box(page).locator('input[type="email"]').boundingBox()).height, 44);
   assert.equal((await box(page).getByRole('button', { name: 'Send', exact: true }).boundingBox()).height, 44);
   await text.fill('One\nTwo\nThree');
   const three = await size();
@@ -223,76 +230,51 @@ test('without JavaScript the box still posts straight to the script, with the pa
   await close();
 });
 
-// Its wires: ends of each path drawn by the .ov-edge drawings in the box, on the screen
-async function qolPipe(page) {
+// The box on the screen: its parts' boxes
+async function qolRow(page) {
   return page.evaluate(() => {
-    const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }; };
-    const node = document.querySelector('.ov-node.is-qol'), foot = document.querySelector('.ov-foot');
-    const ends = (svg) => [...svg.querySelectorAll('path')].map((p) => {
-      const m = p.getScreenCTM(), n = p.getTotalLength();
-      const at = (l) => { const q = p.getPointAtLength(l); return { x: m.a * q.x + m.c * q.y + m.e, y: m.b * q.x + m.d * q.y + m.f }; };
-      return { from: at(0), to: at(n), shown: getComputedStyle(svg).display !== 'none' };
-    });
+    const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+    const qol = document.querySelector('.ov-qol'), wrap = document.querySelector('.ov-foot > .ov-wrap'), cs = getComputedStyle(wrap);
     return {
-      node: box(node), head: box(node.querySelector('h2')), foot: box(foot),
-      in: box(node.querySelector('.ov-port.is-in')), out: box(node.querySelector('.ov-port.is-out')),
-      edgeIn: ends(node.querySelector('.ov-edge.is-in')), edgeOut: ends(node.querySelector('.ov-edge.is-out')),
-      row: [...document.querySelectorAll('.ov-pipe > .ov-node:not(.is-qol)')].map(box),
-      send: box(node.querySelector('.ov-qol-send')), text: box(node.querySelector('textarea')), email: box(node.querySelector('input.is-email')),
+      qol: box(qol), rule: [getComputedStyle(qol).borderTopWidth, getComputedStyle(qol).borderTopStyle],
+      links: box(document.querySelector('.ov-foot-links')), say: box(qol.querySelector('.ov-qol-say')),
+      text: box(qol.querySelector('textarea')), email: box(qol.querySelector('input[type="email"]')), send: box(qol.querySelector('.ov-qol-send')),
+      inner: [wrap.getBoundingClientRect().left + parseFloat(cs.paddingLeft), wrap.getBoundingClientRect().right - parseFloat(cs.paddingRight)],
       sideways: document.documentElement.scrollWidth - innerWidth,
     };
   });
 }
 
-test('on a computer it sits under the row, only as wide as its form needs, wired in from the left edge and out past the right, level with its name', async () => {
-  for (const width of [1600, 1100, 900]) {
+test('on a computer or a tablet it’s one row under a rule: the suggestion, the email beside it, then Send at the right, their bottoms level', async () => {
+  for (const width of [1600, 1100, 900, 768]) {
     const { page, close } = await open('/terms/', { viewport: { width, height: 1000 } });
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    const q = await qolPipe(page);
+    const q = await qolRow(page);
     const at = `${width}px`;
-    assert.ok(q.row.every(n => q.node.y > n.y + n.h + 20), `${at}: under the row`);
-    assert.ok(near(q.node.x, q.row[0].x), `${at}: on its left edge`);
-    assert.ok(q.node.w <= 760.5 && q.node.w >= Math.min(760, q.row[3].x + q.row[3].w - q.row[0].x) - 1, `${at}: 760px, or the row's width (${q.node.w})`);
-    // the ports on its edges, level with its name
-    assert.ok(near(q.in.cx, q.node.x) && near(q.out.cx, q.node.x + q.node.w), `${at}: a port on each side`);
-    assert.ok(near(q.in.cy, q.head.cy) && near(q.out.cy, q.head.cy), `${at}: level with its name (${q.in.cy} vs ${q.head.cy})`);
-    // a wire in from the footer's left edge to the in port, one out of the out port past its right edge
-    for (const w of q.edgeIn) {
-      assert.ok(w.shown && w.from.x <= q.foot.x, `${at}: in from the left edge (${w.from.x})`);
-      assert.ok(near(w.to.y, q.in.cy) && w.to.x >= q.in.x - 1.5 && w.to.x <= q.in.x + q.in.w + 1.5, `${at}: into its port`);
-    }
-    for (const w of q.edgeOut) {
-      assert.ok(w.shown && w.to.x >= q.foot.x + q.foot.w, `${at}: out past the right edge (${w.to.x})`);
-      assert.ok(near(w.from.y, q.out.cy) && w.from.x >= q.out.x - 1.5 && w.from.x <= q.out.x + q.out.w + 1.5, `${at}: out of its port`);
-    }
-    // its form in a row: the suggestion, the email, then Send, their tops level
+    assert.ok(q.qol.y > q.links.y + q.links.h, `${at}: under the links`);
+    assert.deepEqual(q.rule, ['1px', 'solid'], `${at}: under a rule`);
+    assert.ok(q.say.y + q.say.h <= q.text.y, `${at}: what it's for over the suggestion`);
     assert.ok(q.text.x + q.text.w < q.email.x && q.email.x + q.email.w < q.send.x, `${at}: in a row`);
-    assert.ok(near(q.text.y, q.email.y) && near(q.email.y, q.send.y), `${at}: tops level`);
-    assert.ok(q.send.x + q.send.w <= q.node.x + q.node.w - 12, `${at}: inside the node`);
+    assert.ok(q.text.w > q.email.w, `${at}: the suggestion the widest`);
+    assert.ok(near(q.text.y + q.text.h, q.email.y + q.email.h) && near(q.email.y + q.email.h, q.send.y + q.send.h), `${at}: bottoms level`);
+    assert.ok(near(q.text.x, q.inner[0]) && near(q.send.x + q.send.w, q.inner[1]), `${at}: from the page's left margin to its right`);
     assert.ok(q.sideways <= 0, `${at}: nothing scrolls sideways`);
     await close();
   }
 });
 
-test('on a phone it’s the last node of the stack, a wire down into it from Contact, its fields one under another', async () => {
-  for (const width of [320, 390, 768]) {
+test('on a phone the suggestion has the row to itself, the email and Send under it (one under the other, if there’s no room)', async () => {
+  for (const width of [320, 390, 600]) {
     const { page, close } = await open('/', { viewport: { width, height: 900 } });
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    const q = await qolPipe(page);
+    const q = await qolRow(page);
     const at = `${width}px`;
-    const contact = q.row[3];
-    const contactOut = await page.locator('.ov-node.is-contact .ov-port.is-out').evaluate((e) => {
-      const r = e.getBoundingClientRect(); return { cx: r.x + r.width / 2, cy: r.y + r.height / 2, shown: getComputedStyle(e).display !== 'none' };
-    });
-    assert.ok(q.node.y > contact.y + contact.h, `${at}: under Contact`);
-    assert.ok(contactOut.shown && near(contactOut.cx, q.in.cx), `${at}: Contact's port above its port`);
-    assert.ok(contactOut.cy > contact.y + contact.h - 3 && q.in.cy < q.node.y + 3, `${at}: on the bottom and top edges`);
-    assert.equal(await page.locator('.ov-node.is-qol').evaluate(n => getComputedStyle(n, '::before').content !== 'none'), true, `${at}: a wire down into it`);
-    assert.equal(await page.locator('.ov-node.is-qol .ov-port.is-out').isVisible(), false, `${at}: nothing out of it`);
-    assert.ok([...q.edgeIn, ...q.edgeOut].every(w => !w.shown), `${at}: no wires at the ends`);
-    assert.ok(q.text.y + q.text.h < q.email.y && q.email.y + q.email.h < q.send.y, `${at}: suggestion, email, Send, one under another`);
-    assert.ok(near(q.text.x, q.email.x) && near(q.email.x, q.send.x), `${at}: on one left edge`);
-    assert.ok(q.node.x >= 0 && q.node.x + q.node.w <= width, `${at}: on the screen`);
+    assert.ok(q.text.y + q.text.h < q.email.y, `${at}: the email under the suggestion`);
+    assert.ok(near(q.text.x, q.inner[0]) && near(q.text.x + q.text.w, q.inner[1]), `${at}: the suggestion the row's whole width`);
+    assert.ok(near(q.text.x, q.email.x), `${at}: on one left edge`);
+    if (q.send.y > q.email.y + q.email.h) assert.ok(near(q.send.x, q.email.x), `${at}: Send under the email, on the same edge`);
+    else assert.ok(q.send.x > q.email.x + q.email.w && near(q.send.y, q.email.y), `${at}: Send beside the email`);
+    for (const b of [q.qol, q.text, q.email, q.send]) assert.ok(b.x >= 0 && b.x + b.w <= width, `${at}: on the screen`);
     assert.ok(q.sideways <= 0, `${at}: nothing scrolls sideways`);
     await close();
   }
@@ -302,15 +284,18 @@ for (const scheme of ['light', 'dark']) {
   test(`its words read at 4.5:1 or more and its fields’ edges at 3:1, on the footer’s dark canvas (${scheme})`, async () => {
     const { page, close } = await open('/', { colorScheme: scheme });
     const colors = await page.evaluate(() => {
-      const node = document.querySelector('.ov-node.is-qol'), bg = getComputedStyle(node).backgroundColor;
+      const node = document.querySelector('.ov-qol'), bg = getComputedStyle(document.querySelector('.ov-foot')).backgroundColor;
       const css = (sel, prop = 'color') => getComputedStyle(node.querySelector(sel))[prop];
       return { bg, field: css('textarea', 'backgroundColor'), edge: css('textarea', 'borderTopColor'), typed: css('textarea'),
-        words: ['h2', '.ov-qol-lead', 'label.is-text', 'label.is-email', '.ov-qol-fine', '.ov-qol-error', '.ov-qol-done-title', '.ov-qol-again'].map(s => [s, css(s)]),
+        words: ['label[for="ov-qol-text"]', '#ov-qol-fine', 'label[for="ov-qol-email"]', '.ov-qol-error', '.ov-qol-done-title', '.ov-qol-again'].map(s => [s, css(s)]),
         send: [css('.ov-qol-send'), css('.ov-qol-send', 'backgroundColor')] };
     });
+    // (the footer is near black over the photograph: its own color, #0a0a0a, under the gradient; the fields are a
+    // little white over it)
+    const field = over(colors.field, colors.bg), edge = over(colors.edge, colors.bg);
     for (const [sel, fg] of colors.words) assert.ok(ratio(fg, colors.bg) >= 4.5, `${sel}: ${fg} on ${colors.bg}`);
-    assert.ok(ratio(colors.typed, colors.field) >= 4.5, `what's typed: ${colors.typed} on ${colors.field}`);
-    assert.ok(ratio(colors.edge, colors.bg) >= 3 && ratio(colors.edge, colors.field) >= 3, `a field's edge: ${colors.edge}`);
+    assert.ok(ratio(colors.typed, field) >= 4.5, `what's typed: ${colors.typed} on ${field}`);
+    assert.ok(ratio(edge, colors.bg) >= 3 && ratio(edge, field) >= 3, `a field's edge: ${edge}`);
     assert.ok(ratio(...colors.send) >= 4.5, `Send: ${colors.send}`);
     await close();
   });
@@ -341,15 +326,15 @@ test('its form is named for it, its fields are big enough to type in on a phone,
   const { page, close } = await open('/', { viewport: { width: 390, height: 844 } });
   assert.equal(await page.getByRole('form', { name: 'QOL suggestions' }).count(), 1);
   // 16px or more: an iPhone zooms the page into a field with smaller text
-  for (const sel of ['textarea', 'input.is-email']) {
+  for (const sel of ['textarea', 'input[type="email"]']) {
     assert.ok(parseFloat(await box(page).locator(sel).evaluate(e => getComputedStyle(e).fontSize)) >= 16, sel);
   }
   for (const sel of ['.ov-qol-send', '.ov-qol-again']) {
     await box(page).locator(sel).evaluate(e => { e.closest('[hidden]')?.removeAttribute('hidden'); });
     assert.ok((await box(page).locator(sel).boundingBox()).height >= 44, `${sel}: 44px to tap`);
   }
-  assert.equal(await box(page).locator('.ov-edge, .ov-port, .ov-tile, .ov-qol-trap').evaluateAll(
-    els => els.filter(e => e.getAttribute('aria-hidden') !== 'true').length), 0);
+  assert.equal(await box(page).locator('.ov-qol-trap').evaluateAll(
+    els => els.filter(e => e.getAttribute('aria-hidden') !== 'true').length), 0, 'the bots’ field is hidden from screen readers');
   assert.equal(await box(page).locator('#ov-qol-website').getAttribute('tabindex'), '-1', 'the bots’ field is out of the tab order');
   await close();
 });
