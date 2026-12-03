@@ -51,6 +51,11 @@ version"; it ships here, on the preview, while heurastudios.com stays Heura Stud
 - **Logo:** Shear, the logo kit's mark (`_tools/brand/`), and "corantic" in lowercase; the icons are the kit's.
 - **Font:** Roboto Mono Light (300), the wordmark's, everywhere, and Medium (500) where a word needs weight (it was
   400 and 700). The blog's reading column stays DM Sans 400 and 700.
+- **Heavy scroll** (Dec 2, evening; Ryan: "include the heavy scrolling effect for the site"): on a computer the
+  wheel and the trackpad move every page with weight, gliding on and easing to rest in about two-thirds of a second
+  (`scroll.js`, with Lenis 1.3.27, MIT, kept as `lenis-1.3.27.min.js`; `lerp` 0.07 is the weight). Keys, the
+  scrollbar, links, touch, a box that scrolls on its own and an open dialog keep the browser's own scroll. Off on
+  phones and with Reduce Motion. `_tests/scroll.test.js`.
 - **Recordings:** `img/notebook-run*` redrawn (Dec 2) from the Nov 18 recordings: the Shear mark and "corantic" in
   the app bar, and "Arche" for "Heura Arche" everywhere the app shows it. The page uses the dark ones; the light ones
   are kept, redrawn the same way.
