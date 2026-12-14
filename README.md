@@ -95,14 +95,16 @@ its header and its footer.
 - **Links:** Request access and Request the full report open an email to ryan@heurastudios.com with a subject; Open the
   console goes to app.corantic.com; the footer has Contact, Terms of Service and Privacy Policy.
 - **Phones:** under 641px the nav's section links hide, the buttons share their row, the instrument rows stack and the
-  code window's text drops to 12px. Since Dec 14 (Ryan: "optimize the phone version ... it looks like its hella
-  oversized") everything is a size down on phones only: the headline 30px (was 34), section titles 24px (28), card
-  titles 17px (20), the result numbers 44px (56); sections start 56px apart (88) and cards pad 20px (28); the fault
-  chips 12.5px, two to a line; the agents' logos four to a row in 78px tiles (16 tiles, four even rows; were three
-  to a row at 104px); the fault types and the Works with logos smaller. The page is 8364px tall on a 390px phone
-  (was 9680). Hooks: the `@media (max-width:640px)` block at the end of the canvas's style, with classes such as
-  `.step`, `.bleed`, `.stat`, `.fault` and `.sec`; nothing changes above 640px (screenshots at 1440, 1024 and 700px
-  match the old build pixel for pixel).
+  code window's text drops to 11px. Since Dec 14 (Ryan: "optimize the phone version ... it looks like its hella
+  oversized", then "its still a bit big ... scale everything down a bit like the text") everything is two sizes down
+  on phones only: body text 14px (was 15), the headline 27px (34), section titles 21px (28), card titles 16px (20),
+  the result numbers 38px (56), every inline 12 to 19px size one step smaller; sections start 48px apart (88) and
+  cards pad 18px (28); buttons stay at least 44px tall; the fault chips 12px, two to a line; the agents' logos four
+  to a row in 72px tiles (16 tiles, four even rows; were three to a row at 104px); the fault types, the footer and
+  the Works with logos smaller. The page is 7721px tall on a 390px phone (was 9680). Hooks: the
+  `@media (max-width:640px)` block at the end of the canvas's style, with classes such as `.step`, `.bleed`,
+  `.stat`, `.fault` and `.sec`, and `[style*="font-size: 15px"]`-style rules for the inline sizes; nothing changes
+  above 640px (screenshots at 1440, 1024 and 700px match the old build pixel for pixel).
 - **Footer** (Dec 13; Ryan: "fix the bottom bar for the phone version too look a bit better", then "the computer
   version too", after Arga Labs' footer): the logo and the tagline, then Product, Developers, Company and Legal, each
   a Medium heading over its links in Light; a thin rule, then "© 2026 corantic" and app.corantic.com (a link now). On
