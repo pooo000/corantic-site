@@ -77,7 +77,9 @@ its header and its footer.
   clean run of the cobot cell passes all 10 checks; a silent failure is armed on the CNC's third `run_cycle` from the
   Faults page; the next run misses it (rust at call 22) and the Agent code page marks line 12. It plays muted on a
   loop (`img/landing/demo.mp4`, H.264, then `demo.webm`, VP9, and `demo-poster.jpg`), has a pause button, and with
-  Reduce Motion waits on its poster. How it's made: Media and icons.
+  Reduce Motion waits on its poster. How it's made: Media and icons. Since Dec 14 (Ryan: "make the recording a bit
+  larger ... but dont cover the background") it is up to 1200px wide, filling the stage inside its padding, so an
+  even band of the gradient shows all round (72px at the sides, 64px above and below, at 1440px).
 - **Step 1's terminal** has the macOS window buttons and a "zsh" title bar (they used to sit on the hero's window).
 
 - **A page of its own:** `index.html` is static HTML with no front matter, so Jekyll copies it as it is. It has its own
