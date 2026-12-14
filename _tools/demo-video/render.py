@@ -1,18 +1,27 @@
-"""Renders the home page's demo (README: Media and icons): python3 render.py <work folder> [peek].
-The short demo: the console as filmed, full frame (no camera moves), with the custom cursor and click rings."""
+"""Renders the home page's demo (README: Media and icons): python3 render.py <work folder> [peek] [--width=N] [--crf=N].
+The short demo: the console as filmed, full frame (no camera moves), with the custom cursor and click rings.
+--width sets the frame, 16:10: 1920 by default (demo.mp4, from the 2x take), 3456 for demo-2160p.mp4 (from the 2.7x
+take, so every pixel is filmed, none stretched). The cursor and its rings keep the same size on screen at any width.
+peek draws a few full-size frames to look at first."""
 import json, math, os, subprocess, sys
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cursor import sprite, paste
 
-W, H, FPS = 1920, 1200, 30
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+OPTS = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
+W = int(OPTS.get('width', 1920))
+H = W * 10 // 16
+FPS, CRF = 30, int(OPTS.get('crf', 23))
 K = W / 1280                      # output px per CSS px
-CUR_SCALE = 0.32
+S = W / 1920                      # the cursor and rings were drawn for 1920 wide
+CUR_SCALE = 0.32 * S
 RING = (196, 163, 43)             # BGR of #2BA3C4
-WORK = sys.argv[1] if len(sys.argv) > 1 else '/tmp/corantic-demo'
+WORK = ARGS[0] if ARGS else '/tmp/corantic-demo'
 EV = json.load(open(os.path.join(WORK, 'events.json')))
 SPR, TIP = sprite()
 OUT = WORK
+NAME = 'demo' if W == 1920 else f'demo-{H}p'
 
 def ease(u):
     u = min(1.0, max(0.0, u))
@@ -41,7 +50,10 @@ class Stills:
             if ts <= t + 1e-6:
                 path = p
         if path not in self.cache:
-            self.cache = {path: cv2.resize(cv2.imread(path), (W, H), interpolation=cv2.INTER_AREA)}
+            im = cv2.imread(path)
+            if im.shape[:2] != (H, W):
+                im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA)
+            self.cache = {path: im}
         return self.cache[path]
 
 def frame(sc, st, t):
@@ -53,7 +65,8 @@ def frame(sc, st, t):
         if 0 <= d <= 0.5:
             u = d / 0.5
             ov = out.copy()
-            cv2.circle(ov, (int(round(px)), int(round(py))), int(round(7 + 32 * ease(u))), RING, 3, cv2.LINE_AA)
+            r = (7 + 32 * ease(u)) * S        # 4 fractional bits: the ring stays centred on the tip at any width
+            cv2.circle(ov, (int(round(px * 16)), int(round(py * 16))), int(round(r * 16)), RING, max(1, round(3 * S)), cv2.LINE_AA, 4)
             a = 0.55 * (1 - u) ** 1.6
             cv2.addWeighted(ov, a, out, 1 - a, 0, out)
         if -0.06 <= d <= 0.16:
@@ -63,8 +76,9 @@ def frame(sc, st, t):
 
 def encode(path, frames):
     tmp = path[:-4] + '.part.mp4'
+    level = ['-level:v', '5.1'] if W > 1920 else []    # 3456 x 2160 at 30 fps fits High 5.1, which every decoder plays
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
-                           '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p',
+                           '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(CRF), *level, '-pix_fmt', 'yuv420p',
                            '-movflags', '+faststart', tmp], stdin=subprocess.PIPE)
     n = 0
     for f in frames:
@@ -78,10 +92,10 @@ def encode(path, frames):
 if __name__ == '__main__':
     A, B = EV['scenes']
     sA, sB = Stills(A['stills']), Stills(B['stills'])
-    if sys.argv[2:3] == ['peek']:
+    if ARGS[1:2] == ['peek']:
         for name, sc, st, t in [('A', A, sA, 2.2), ('A', A, sA, 4.4), ('B', B, sB, B['clicks'][1] + 0.2),
                                 ('B', B, sB, B['clicks'][4] + 0.1), ('B', B, sB, B['clicks'][5] - 0.5), ('B', B, sB, B['length'] - 0.6)]:
-            cv2.imwrite(f'{WORK}/peek-{name}-{t:.1f}.jpg', cv2.resize(frame(sc, st, t), (960, 600), interpolation=cv2.INTER_AREA))
+            cv2.imwrite(f'{WORK}/peek-{W}-{name}-{t:.1f}.jpg', frame(sc, st, t), [cv2.IMWRITE_JPEG_QUALITY, 92])
         raise SystemExit
     LA, LB = A['length'], B['length']
     XIN, XOUT = 0.3, 0.4
@@ -99,10 +113,10 @@ if __name__ == '__main__':
                 u = ease((t - (LB - XOUT)) / XOUT); f = cv2.addWeighted(first_A, u, f, 1 - u, 0)
             yield f
     os.makedirs(OUT, exist_ok=True)
-    na = encode(f'{OUT}/sceneA.mp4', scene_A())
-    nb = encode(f'{OUT}/sceneB.mp4', scene_B())
-    open(f'{OUT}/list.txt', 'w').write(f"file '{OUT}/sceneA.mp4'\nfile '{OUT}/sceneB.mp4'\n")
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f'{OUT}/list.txt', '-c', 'copy',
-                    '-movflags', '+faststart', f'{OUT}/demo.part.mp4'], check=True)
-    os.replace(f'{OUT}/demo.part.mp4', f'{OUT}/demo.mp4')
-    print('frames', na, nb, 'seconds', round((na + nb) / FPS, 2), 'bytes', os.path.getsize(f'{OUT}/demo.mp4'))
+    na = encode(f'{OUT}/{NAME}-sceneA.mp4', scene_A())
+    nb = encode(f'{OUT}/{NAME}-sceneB.mp4', scene_B())
+    open(f'{OUT}/{NAME}-list.txt', 'w').write(f"file '{OUT}/{NAME}-sceneA.mp4'\nfile '{OUT}/{NAME}-sceneB.mp4'\n")
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f'{OUT}/{NAME}-list.txt', '-c', 'copy',
+                    '-movflags', '+faststart', f'{OUT}/{NAME}.part.mp4'], check=True)
+    os.replace(f'{OUT}/{NAME}.part.mp4', f'{OUT}/{NAME}.mp4')
+    print('frames', na, nb, 'seconds', round((na + nb) / FPS, 2), 'bytes', os.path.getsize(f'{OUT}/{NAME}.mp4'), f'{W}x{H}')

@@ -69,9 +69,9 @@ simulated instruments that fail the way real ones do. It's the "Corantic landing
 its header and its footer.
 
 - **Headline and copy** (later on Dec 13; Ryan: "keep it super short ... cut the sentence in half"): "Real-world fault
-  testing for lab agents.", under it "Simulated instruments that fail like real ones. Every failure traced to its line
-  of code.", and every section's title and text about half as long as before. The tab title and the link-preview
-  card say the same.
+  testing for lab agents.", under it "Simulated instruments that fail like real ones." (one sentence since Dec 14, the
+  canvas's "subhero fix"; it went on "Every failure traced to its line of code."), and every section's title and text
+  about half as long as before. The tab title and the link-preview card say the same.
 - **The demo** (Ryan: "record the process on the app ... have a cursor do the stuff", then "dont zoom it" and "shorten
   it"): below the hero, a 17-second recording of the real console at app.corantic.com, with a custom teal cursor. A
   clean run of the cobot cell passes all 10 checks; a silent failure is armed on the CNC's third `run_cycle` from the
@@ -79,7 +79,12 @@ its header and its footer.
   loop (`img/landing/demo.mp4`, H.264, then `demo.webm`, VP9, and `demo-poster.jpg`), has a pause button, and with
   Reduce Motion waits on its poster. How it's made: Media and icons. Since Dec 14 (Ryan: "make the recording a bit
   larger ... but dont cover the background") it is up to 1200px wide, filling the stage inside its padding, so an
-  even band of the gradient shows all round (72px at the sides, 64px above and below, at 1440px).
+  even band of the gradient shows all round (72px at the sides, 64px above and below, at 1440px). Since later on
+  Dec 14 (Ryan: "enhance the recording ... make it a lot higher in res") computers, 641px wide and up, play
+  `demo-2160p.mp4`: 3456 x 2160, filmed at 2.7x so no pixel is stretched, where a 2x screen shows the demo at 2400 x
+  1500 (the 1920 x 1200 copy was stretched 25% there). It's H.264 High 5.1 (`codecs=avc1.640033`), a level desktop
+  browsers decode; the next size up, 3840 x 2400, would need 5.2 at 30 fps. Phones keep the 1920 x 1200 `demo.mp4`
+  and `demo.webm`, from the same take, and the poster is 2400 x 1500.
 - **Step 1's terminal** has the macOS window buttons and a "zsh" title bar (they used to sit on the hero's window).
 
 - **A page of its own:** `index.html` is static HTML with no front matter, so Jekyll copies it as it is. It has its own
@@ -248,17 +253,21 @@ error and the site keeps its last good version. Fix the file and commit again.
 
 ## Media and icons
 
-- **The home page's demo** (`img/landing/demo.*`, Dec 13, 2026): filmed from the hosted console with
-  `_tools/demo-video/`. `capture.py` opens a lab from an invite code (`CORANTIC_INVITE=... python3 capture.py
-  /tmp/corantic-demo`; the codes are on poospc, never in this repo, and the script writes no code or lab link to
-  disk), loads the cobot scenario without its faults, and drives Chromium at 1280 x 800 (2x, Timeline layout, motion
-  off, the agent link hidden) while `labclient.py`, a stand-in for the runner, runs `machine_tending.py` over HTTP,
-  tagging each call with the line that sent it (`x-corantic-line`, `x-corantic-via`) and posting the script to the
-  console (`/script`). It keeps a JPEG per state, after every call and click, with the cursor's moves and clicks.
-  `render.py /tmp/corantic-demo` draws the cursor (`cursor.py`, cairo) and its click rings over them at 1920 x 1200,
-  30 fps, H.264 CRF 23; `render.py ... peek` draws a few frames to look at first. Then
+- **The home page's demo** (`img/landing/demo*`, Dec 13, 2026; filmed again at 2.7x on Dec 14): filmed from the
+  hosted console with `_tools/demo-video/`. `capture.py` opens a lab from an invite code (`CORANTIC_INVITE=...
+  python3 capture.py /tmp/corantic-demo 2.7`; the codes are on poospc, never in this repo, and the script writes no
+  code or lab link to disk), loads the cobot scenario without its faults, and drives Chromium at 1280 x 800 (at the
+  scale given, 2 if none; Timeline layout, motion off, the agent link hidden) while `labclient.py`, a stand-in for the
+  runner, runs `machine_tending.py` over HTTP, tagging each call with the line that sent it (`x-corantic-line`,
+  `x-corantic-via`) and posting the script to the console (`/script`). It keeps a JPEG per state, after every call and
+  click, with the cursor's moves and clicks, and stops before keeping a picture if either lab link's token shows on
+  screen outside the hidden agent link. `render.py /tmp/corantic-demo --width=3456 --crf=20` draws the cursor
+  (`cursor.py`, cairo) and its click rings over them at 3456 x 2160 (`demo-2160p.mp4`, H.264 High 5.1), and
+  `render.py /tmp/corantic-demo` at 1920 x 1200 (`demo.mp4`, CRF 23), both 30 fps, the cursor the same size on
+  screen; `render.py ... peek` draws a few full-size frames to look at first. Then
   `ffmpeg -i demo.mp4 -c:v libvpx-vp9 -row-mt 1 -cpu-used 5 -crf 36 -b:v 0 -an demo.webm`, and the poster is the
-  frame at 14 s. Re-recording runs the scenario twice in that lab and leaves the last run there.
+  frame at 14 s, 2400 x 1500, JPEG quality 85. Re-recording runs the scenario twice in that lab; reset the lab after
+  (the console's `/reset`) to leave it as it was.
 - **Screen recording** (`img/notebook-run*`): a sample model written in its notebook's script.md, then Train v1 and
   its first run, in the real Studio, signed in as William Wu, in desktop and phone sizes, light and dark, as `.mp4`
   (H.264, for iPhones) and `.webm`, each with a `.webp` poster. 60 frames a second, at the screen's density: 2880 x

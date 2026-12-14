@@ -1,4 +1,5 @@
-"""Films the home page's demo (README: Media and icons): python3 capture.py <work folder>, with CORANTIC_INVITE set.
+"""Films the home page's demo (README: Media and icons): python3 capture.py <work folder> [scale], with CORANTIC_INVITE
+set. The window is 1280 x 800 at <scale> (2 by default; 2.7 films the 3456 x 2160 take).
 The short take: a clean run that passes, then a silent CNC fault armed from the Faults page, the run that misses it,
 and line 12 in the agent's code. No camera moves; every cursor move is stored with its start and end."""
 import json, math, os, sys, time
@@ -7,7 +8,23 @@ import labclient as L
 from playwright.sync_api import sync_playwright
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/corantic-demo'
+SCALE = float(sys.argv[2]) if len(sys.argv) > 2 else 2.0
 os.makedirs(OUT, exist_ok=True)
+# the lab links' tokens: if one ever shows on screen outside the masked #agent-url, stop before keeping that picture
+SECRETS = [u.rstrip('/').rsplit('/', 1)[-1] for u in (L.LAB['agent'], L.LAB['console'])]
+assert all(len(s) >= 8 for s in SECRETS), 'unexpected lab link shape'
+LEAKS = '''secrets => {
+  const hits = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) {
+    const el = n.parentElement;
+    if (!el || el.closest('#agent-url') || !secrets.some(s => n.nodeValue.includes(s))) continue;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && parseFloat(cs.fontSize) > 0) hits.push(el.tagName + '#' + el.id);
+  }
+  for (const f of document.querySelectorAll('input, textarea'))
+    if (secrets.some(s => (f.value || '').includes(s))) hits.push(f.tagName + '#' + f.id);
+  return hits;
+}'''
 PROTOCOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'machine_tending.py')
 URL = L.LAB['console']
 SCEN = [x for x in L.http(f'{L.CONSOLE}/scenarios') if x['name'] == 'cobot_machine_tending'][0]
@@ -26,6 +43,9 @@ class Scene:
         ev['scenes'].append(self.d)
     def shot(self, at=None):
         global n
+        hits = self.p.evaluate(LEAKS, SECRETS)
+        if hits:
+            raise SystemExit(f'a lab link shows on screen ({", ".join(hits)}): nothing kept past this point')
         n += 1
         path = f'{OUT}/s{n:04d}.jpg'
         self.p.screenshot(path=path, type='jpeg', quality=92)
@@ -71,7 +91,7 @@ def agent_run(sc, per=0.12, slow=None):
 
 with sync_playwright() as pw:
     b = pw.chromium.launch()
-    ctx = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2, color_scheme='light', reduced_motion='reduce')
+    ctx = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=SCALE, color_scheme='light', reduced_motion='reduce')
     ctx.add_init_script(f"localStorage.setItem('corantic-console', JSON.stringify({json.dumps(PREFS)}))")
     p = ctx.new_page()
     errors = []

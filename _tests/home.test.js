@@ -32,6 +32,9 @@ test('the hero: the headline, the lead, Request access and See how it works', as
   const description = await page.locator('meta[name="description"]').getAttribute('content');
   assert.match(description, /^Corantic simulates lab instruments that fail the way real hardware does\./);
   const hero = page.locator('#top');
+  // Dec 14: the line under the headline is one sentence now (the canvas's "subhero fix"), and the link preview says the same
+  assert.equal(await hero.locator('.lede').first().innerText(), 'Simulated instruments that fail like real ones.');
+  assert.equal(await page.locator('meta[property="og:description"]').getAttribute('content'), 'Simulated instruments that fail like real ones.');
   assert.equal(await hero.getByRole('link', { name: 'Request access' }).first().getAttribute('href'),
     `mailto:${EMAIL}?subject=Corantic%20access%20request`);
   assert.equal(await hero.getByRole('link', { name: 'See how it works' }).getAttribute('href'), '#how');
@@ -127,6 +130,10 @@ test('on an iPhone the header keeps the logo and Request access, and the demo fi
   assert.ok(box.x >= 0 && box.x + box.width <= 390, `inside the screen (${box.x}, ${box.width})`);
   assert.ok(Math.abs(box.width / box.height - 1.6) < 0.02, `16:10 (${box.width} x ${box.height})`);
   assert.ok(await page.locator('[data-demo-toggle]').isVisible());
+  // a phone plays the 1920 x 1200 copy, not the 3456 x 2160 one computers get
+  await page.waitForFunction(() => document.querySelector('.demo-video').readyState >= 1, null, { timeout: 8000 });
+  assert.deepEqual(await page.locator('.demo-video').evaluate(v => [new URL(v.currentSrc).pathname, v.videoWidth, v.videoHeight]),
+    ['/img/landing/demo.mp4', 1920, 1200]);
   // Dec 14 (Ryan: "optimize the phone version ... it looks like its hella oversized", then "its still a bit big ... scale
   // everything down a bit like the text"): two sizes down on phones, and the
   // agents' 16 tiles four to a row, in four even rows
@@ -144,17 +151,25 @@ test('on an iPhone the header keeps the logo and Request access, and the demo fi
 // Dec 13, 2026 (Ryan: "record the process on the app ... have a cursor do the stuff", "dont zoom it", "shorten it"):
 // the hero's example is a 17-second recording of the real console at app.corantic.com, a clean run and then a silent
 // CNC fault the agent misses, with a custom cursor. MP4 first, WebM for browsers without H.264, a poster, and a pause
-// button; with Reduce Motion it waits to be played.
+// button; with Reduce Motion it waits to be played. Dec 14 (Ryan: "enhance the recording ... make it a lot higher in
+// res"): filmed again at 2.7x, computers (641px and up) get a 3456 x 2160 copy (H.264 High 5.1, a level desktop
+// browsers decode) and phones keep a 1920 x 1200 one; the poster is 2400 x 1500, a 2x screen's size for the demo.
 test('the demo: the console recording plays muted on a loop, from the site, and the button pauses and plays it', async () => {
   const { page, errors, failed, close } = await open('/');
   const video = page.locator('.demo-video');
-  const at = await video.evaluate(v => ({ sources: [...v.querySelectorAll('source')].map(s => [s.getAttribute('src'), s.type]),
+  const at = await video.evaluate(v => ({ sources: [...v.querySelectorAll('source')].map(s => [s.getAttribute('src'), s.type, s.getAttribute('media')]),
     poster: v.getAttribute('poster'), muted: v.muted, loop: v.loop, inline: v.playsInline, auto: v.autoplay, label: v.getAttribute('aria-label') }));
-  assert.deepEqual(at.sources, [['/img/landing/demo.mp4', 'video/mp4'], ['/img/landing/demo.webm', 'video/webm']]);
+  assert.deepEqual(at.sources, [['/img/landing/demo-2160p.mp4', 'video/mp4; codecs=avc1.640033', '(min-width: 641px)'],
+    ['/img/landing/demo.mp4', 'video/mp4', null], ['/img/landing/demo.webm', 'video/webm', null]]);
   assert.equal(at.poster, '/img/landing/demo-poster.jpg');
   assert.deepEqual([at.muted, at.loop, at.inline, at.auto], [true, true, true, true]);
   assert.match(at.label, /^Demo of the corantic console\./);
   await page.waitForFunction(() => document.querySelector('.demo-video').currentTime > 0.3, null, { timeout: 8000 });
+  assert.deepEqual(await video.evaluate(v => [new URL(v.currentSrc).pathname, v.videoWidth, v.videoHeight]),
+    ['/img/landing/demo-2160p.mp4', 3456, 2160]);
+  assert.deepEqual(await page.evaluate(() => new Promise(done => {
+    const im = new Image(); im.onload = () => done([im.naturalWidth, im.naturalHeight]); im.src = '/img/landing/demo-poster.jpg';
+  })), [2400, 1500]);
   const toggle = page.locator('[data-demo-toggle]');
   assert.equal(await toggle.getAttribute('aria-label'), 'Pause the demo');
   await toggle.click();
@@ -163,7 +178,7 @@ test('the demo: the console recording plays muted on a loop, from the site, and 
   await toggle.click();
   await page.waitForFunction(() => !document.querySelector('.demo-video').paused);
   assert.equal(await toggle.getAttribute('aria-label'), 'Pause the demo');
-  for (const f of ['demo.mp4', 'demo.webm', 'demo-poster.jpg']) {
+  for (const f of ['demo-2160p.mp4', 'demo.mp4', 'demo.webm', 'demo-poster.jpg']) {
     assert.ok(fs.statSync(path.join(__dirname, '..', 'img', 'landing', f)).size > 50000, f);
   }
   assert.deepEqual(errors, []);
