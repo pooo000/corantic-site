@@ -68,6 +68,18 @@ simulated instruments that fail the way real ones do. It's the "Corantic landing
 (Tools, Datasets, the blog, the legal pages, Asteria, the OpenAI page, the waitlist) keeps the "Meet corantic" design,
 its header and its footer.
 
+- **Headline and copy** (later on Dec 13; Ryan: "keep it super short ... cut the sentence in half"): "Real-world fault
+  testing for lab agents.", under it "Simulated instruments that fail like real ones. Every failure traced to its line
+  of code.", and every section's title and text about half as long as before. The tab title and the link-preview
+  card say the same.
+- **The demo** (Ryan: "record the process on the app ... have a cursor do the stuff", then "dont zoom it" and "shorten
+  it"): below the hero, a 17-second recording of the real console at app.corantic.com, with a custom teal cursor. A
+  clean run of the cobot cell passes all 10 checks; a silent failure is armed on the CNC's third `run_cycle` from the
+  Faults page; the next run misses it (rust at call 22) and the Agent code page marks line 12. It plays muted on a
+  loop (`img/landing/demo.mp4`, H.264, then `demo.webm`, VP9, and `demo-poster.jpg`), has a pause button, and with
+  Reduce Motion waits on its poster. How it's made: Media and icons.
+- **Step 1's terminal** has the macOS window buttons and a "zsh" title bar (they used to sit on the hero's window).
+
 - **A page of its own:** `index.html` is static HTML with no front matter, so Jekyll copies it as it is. It has its own
   nav and footer, and none of the shared header, footer, QOL box, Appearance switch, backdrop or heavy scroll; light
   only. Its styles are inline, and a few lines of script at its end switch the Campaign and Runner tabs in the macOS
@@ -88,7 +100,7 @@ its header and its footer.
 - **Left in the repo:** the old home page's `home.css` and `home.js` and its recordings (`img/notebook-run*`), which no
   page uses now. Its inquiry form went with it: inquiries are email.
 - **Tests:** `_tests/home.test.js` is the new page's: its links and anchors, the tabs, the results, the images, the
-  sitemap, and no sideways scroll or small buttons from 375 to 1440px. The tests of the shared header, footer, backdrop, heavy scroll,
+  demo video and its button, the sitemap, and no sideways scroll or small buttons from 375 to 1440px. The tests of the shared header, footer, backdrop, heavy scroll,
   QOL box and share card open the other pages instead of `/`.
 
 ## Quick start
@@ -215,6 +227,17 @@ error and the site keeps its last good version. Fix the file and commit again.
 
 ## Media and icons
 
+- **The home page's demo** (`img/landing/demo.*`, Dec 13, 2026): filmed from the hosted console with
+  `_tools/demo-video/`. `capture.py` opens a lab from an invite code (`CORANTIC_INVITE=... python3 capture.py
+  /tmp/corantic-demo`; the codes are on poospc, never in this repo, and the script writes no code or lab link to
+  disk), loads the cobot scenario without its faults, and drives Chromium at 1280 x 800 (2x, Timeline layout, motion
+  off, the agent link hidden) while `labclient.py`, a stand-in for the runner, runs `machine_tending.py` over HTTP,
+  tagging each call with the line that sent it (`x-corantic-line`, `x-corantic-via`) and posting the script to the
+  console (`/script`). It keeps a JPEG per state, after every call and click, with the cursor's moves and clicks.
+  `render.py /tmp/corantic-demo` draws the cursor (`cursor.py`, cairo) and its click rings over them at 1920 x 1200,
+  30 fps, H.264 CRF 23; `render.py ... peek` draws a few frames to look at first. Then
+  `ffmpeg -i demo.mp4 -c:v libvpx-vp9 -row-mt 1 -cpu-used 5 -crf 36 -b:v 0 -an demo.webm`, and the poster is the
+  frame at 14 s. Re-recording runs the scenario twice in that lab and leaves the last run there.
 - **Screen recording** (`img/notebook-run*`): a sample model written in its notebook's script.md, then Train v1 and
   its first run, in the real Studio, signed in as William Wu, in desktop and phone sizes, light and dark, as `.mp4`
   (H.264, for iPhones) and `.webm`, each with a `.webp` poster. 60 frames a second, at the screen's density: 2880 x

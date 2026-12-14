@@ -26,8 +26,8 @@ async function open(urlPath, options = {}) {
 
 test('the hero: the headline, the lead, Request access and See how it works', async () => {
   const { page, errors, close } = await open('/');
-  assert.equal(await page.title(), 'Fault testing for AI lab agents – Corantic');
-  assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' '), 'Fault-test your lab agents before they touch real hardware.');
+  assert.equal(await page.title(), 'Real-world fault testing for lab agents – Corantic');
+  assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' '), 'Real-world fault testing for lab agents.');
   assert.equal(await page.locator('h1').count(), 1);
   const description = await page.locator('meta[name="description"]').getAttribute('content');
   assert.match(description, /^Corantic simulates lab instruments that fail the way real hardware does\./);
@@ -119,15 +119,54 @@ for (const [width, height] of [[375, 812], [390, 844], [430, 932], [768, 1024], 
   });
 }
 
-test('on an iPhone the header keeps the logo and Request access, and the run rows stack: the instrument over what it said', async () => {
+test('on an iPhone the header keeps the logo and Request access, and the demo fits the screen with its pause button', async () => {
   const { page, close } = await open('/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   assert.ok(!(await page.locator('.navlinks').isVisible()));
   assert.ok(await page.locator('nav[aria-label="Main"]').getByRole('link', { name: 'Request access' }).isVisible());
-  const row = page.locator('.row').first();
-  const [device, said] = await row.locator(':scope > *').evaluateAll(els => [els[1], els[2]].map(e => e.getBoundingClientRect().top));
-  assert.ok(said > device + 8, `the message sits under the instrument (${device} → ${said})`);
+  const box = await page.locator('.demo-video').boundingBox();
+  assert.ok(box.x >= 0 && box.x + box.width <= 390, `inside the screen (${box.x}, ${box.width})`);
+  assert.ok(Math.abs(box.width / box.height - 1.6) < 0.02, `16:10 (${box.width} x ${box.height})`);
+  assert.ok(await page.locator('[data-demo-toggle]').isVisible());
   const cols = await page.locator('.tiles').evaluate(g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
   assert.equal(cols, 3);
+  await close();
+});
+
+// Dec 13, 2026 (Ryan: "record the process on the app ... have a cursor do the stuff", "dont zoom it", "shorten it"):
+// the hero's example is a 17-second recording of the real console at app.corantic.com, a clean run and then a silent
+// CNC fault the agent misses, with a custom cursor. MP4 first, WebM for browsers without H.264, a poster, and a pause
+// button; with Reduce Motion it waits to be played.
+test('the demo: the console recording plays muted on a loop, from the site, and the button pauses and plays it', async () => {
+  const { page, errors, failed, close } = await open('/');
+  const video = page.locator('.demo-video');
+  const at = await video.evaluate(v => ({ sources: [...v.querySelectorAll('source')].map(s => [s.getAttribute('src'), s.type]),
+    poster: v.getAttribute('poster'), muted: v.muted, loop: v.loop, inline: v.playsInline, auto: v.autoplay, label: v.getAttribute('aria-label') }));
+  assert.deepEqual(at.sources, [['/img/landing/demo.mp4', 'video/mp4'], ['/img/landing/demo.webm', 'video/webm']]);
+  assert.equal(at.poster, '/img/landing/demo-poster.jpg');
+  assert.deepEqual([at.muted, at.loop, at.inline, at.auto], [true, true, true, true]);
+  assert.match(at.label, /^Demo of the corantic console\./);
+  await page.waitForFunction(() => document.querySelector('.demo-video').currentTime > 0.3, null, { timeout: 8000 });
+  const toggle = page.locator('[data-demo-toggle]');
+  assert.equal(await toggle.getAttribute('aria-label'), 'Pause the demo');
+  await toggle.click();
+  assert.equal(await video.evaluate(v => v.paused), true);
+  assert.equal(await toggle.getAttribute('aria-label'), 'Play the demo');
+  await toggle.click();
+  await page.waitForFunction(() => !document.querySelector('.demo-video').paused);
+  assert.equal(await toggle.getAttribute('aria-label'), 'Pause the demo');
+  for (const f of ['demo.mp4', 'demo.webm', 'demo-poster.jpg']) {
+    assert.ok(fs.statSync(path.join(__dirname, '..', 'img', 'landing', f)).size > 50000, f);
+  }
+  assert.deepEqual(errors, []);
+  assert.deepEqual(failed, []);
+  await close();
+});
+
+test('with Reduce Motion the demo waits on its poster until it is played', async () => {
+  const { page, close } = await open('/', { reducedMotion: 'reduce' });
+  await page.waitForTimeout(800);
+  assert.equal(await page.locator('.demo-video').evaluate(v => v.paused), true);
+  assert.equal(await page.locator('[data-demo-toggle]').getAttribute('aria-label'), 'Play the demo');
   await close();
 });
 
