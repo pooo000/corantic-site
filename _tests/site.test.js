@@ -96,8 +96,9 @@ test('"Email the founders" writes to Ryan, William, Tsun and Ethan at corantic.c
 });
 
 // Nov 8, 2026 (Ryan: "were throwing away parent company emails"): every address on the site is at corantic.com.
-// Leo stays the privacy officer, and the Terms' contact is Ryan or Leo.
-test('every email on the site is at corantic.com, and the legal pages name Ryan and Leo', async () => {
+// Since Dec 14, 2026 (Corantic's own Terms and Privacy Policy) both legal pages name Ryan alone: he is the privacy
+// officer, at ryan@heurastudios.com (Ryan's pick), and the Terms' contact.
+test('every email on the site is at corantic.com, and the legal pages name Ryan', async () => {
   const pages = ['/', '/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/privacy/', '/terms/', '/waitlist/', '/blog/',
     '/blog/why-heura-studios-fits-small-business/', '/blog/heura-eval-004/', '/blog/sleep-training/',
     '/blog/what-teams-train/'];
@@ -121,11 +122,11 @@ test('every email on the site is at corantic.com, and the legal pages name Ryan 
     return out;
   };
   const privacy = await contact('/privacy/');
-  assert.match(privacy.text, /Privacy officer: Leo, leo@heurastudios\.com\. Anything else: ryan@heurastudios\.com\./);
-  assert.deepEqual(privacy.to, ['mailto:leo@heurastudios.com', 'mailto:ryan@heurastudios.com']);
+  assert.match(privacy.text, /Privacy officer: Ryan Tian, ryan@heurastudios\.com\./);
+  assert.deepEqual(privacy.to, ['mailto:ryan@heurastudios.com']);
   const terms = await contact('/terms/');
-  assert.match(terms.text, /Email: ryan@heurastudios\.com or leo@heurastudios\.com\./);
-  assert.deepEqual(terms.to, ['mailto:ryan@heurastudios.com', 'mailto:leo@heurastudios.com']);
+  assert.match(terms.text, /Email: ryan@heurastudios\.com\./);
+  assert.deepEqual(terms.to, ['mailto:ryan@heurastudios.com']);
 });
 
 test('the waitlist page asks for a work email and a company name, nothing else', async () => {

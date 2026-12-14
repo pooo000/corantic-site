@@ -21,17 +21,23 @@ the live site (pooo000/heurastudios-site) until the rename is final.
   JSON-LD): corantic.com.
 - **Kept on purpose:** the models' name (Heura Arche, Heura Asteria, Heura Aniketos); the app's address (`app_url`,
   app.heurastudios.com) and the docs, until they move; every email address (@heurastudios.com), until mail runs on
-  corantic.com; the dated legal versions (`/terms/2026-*/`, `/privacy/2026-*/`), records of what people agreed to, whose
-  note now says Ostravanne and Heura Studios are now Corantic; the Apps Script (`_backend/`, deployed separately); the
+  corantic.com; the Apps Script (`_backend/`, deployed separately); the
   scripts in `_tools/`; the blog's URLs (one post's address still says heura-studios, so old links keep working).
 - **Pictures:** where the app's own name showed in a picture the site uses (the home page's recording and its posters,
   the Base model tool's clip, the old waitlist page's chat card, a blog screenshot), the words were redrawn as
   Corantic in the same font, size and color, frame by frame for the recordings (the Base model clip only where its
   dialog doesn't cover them). The real app still says Heura Studios: re-record these once it says Corantic (see
   Media and icons). The `img/studio-*` screens no page uses still show the old name.
-- **Before it goes live:** have the Terms and Privacy Policy checked. They name Corantic as the company and still use
-  "Heura" as its short name; both must match the registered company.
-- `_tests/brand.test.js` checks that no built page but the dated legal versions says Heura Studios.
+- **The Terms and Privacy Policy** (rewritten Dec 14, 2026; Ryan: "change the privacy policy and terms by looking at
+  previous chats and covering everything ... like now its the heurastudios one just redo it") are Corantic's own, for
+  the simulated lab: the three websites, the hosted labs at app.corantic.com (invite codes, the agent and console
+  links, labs held in memory and wiped when the server restarts, nothing used to train AI models), the forms, the
+  booking page and email. They name Corantic, Vancouver, British Columbia (Ryan's pick), with ryan@heurastudios.com to
+  write to and Ryan as privacy officer, and say the beta is free and that a passing run doesn't make a protocol safe on
+  real equipment. Effective December 14, 2026. The Heura Studios versions (October 15, November 18, November 26) were
+  deleted, the dated pages too (Ryan: "Delete them"). Before relying on them: have a lawyer check both, and make the
+  name match the registered company once there is one.
+- `_tests/brand.test.js` checks that no built page says Heura Studios.
 
 ## The "Meet corantic" redesign (Dec 2, 2026)
 
@@ -95,8 +101,18 @@ its header and its footer.
   (assets copied and sized, the code rows written out, the tabs made plain JavaScript, the links filled in). Small
   edits can go straight into `index.html`; it's readable.
 - **Brand:** Roboto Mono 300 and 500 through the site's own Google Fonts request, the kit's six-line mark in the nav
-  and the footer, "© 2026 corantic". Its palette is the canvas's: #EEF2F4 page, #25211F ink, and the slate gradient
-  (#324A57, #456377, #25211F, #C2D7E2, #A3B2B5, #6B8EA3) behind the hero, Results and the closing card.
+  and the footer, "© 2026 corantic". Its palette is the canvas's, and the slate gradient (#324A57, #456377, #25211F,
+  #C2D7E2, #A3B2B5, #6B8EA3) is behind the demo and the closing card.
+- **Dark, all black** (Dec 14, 2026; Ryan: "flip the colors too like just have it default at dark mode on the landing
+  page", "Dark only", then "make the background the entire thing dark mode the entire thing black"): the page,
+  header to footer, is #000000, with no light/dark switch (until then it was light, #EEF2F4 with #25211F ink). Cards
+  and panels are #0A0A0A with a 1px white hairline at 10%, rows and inner areas #121212, chips #1A1A1A; words are
+  #F5F5F5, secondary words #A3B2B5, and the main buttons, step numbers and line numbers are white with black text.
+  The results' bars are white (wrong plate), #6E7B81 (stopped), #8FB0C3 (caught) and #2E3438 (no effect). The logos
+  are drawn white with a CSS filter (`.works img`, the Flex card, and the one-color agent marks, `.tile[data-mono]`);
+  the colored marks (Claude, Claude Code, Codex, Gemini CLI, Kiro, Amp) keep their colors, and the Any MCP client tile
+  is the one white tile. The terminals are neutral grey, the CNC card stays light blue (the fault being shown), and
+  the two gradient stages keep their colors. `theme-color` is black and `color-scheme` dark.
 - **Links:** Request access and Request the full report open an email to ryan@heurastudios.com with a subject; Open the
   console goes to app.corantic.com; the footer has Contact, Terms of Service and Privacy Policy.
 - **Phones:** under 641px the nav's section links hide, the buttons share their row, the instrument rows stack and the
@@ -156,7 +172,7 @@ Pushing to `main` deploys (GitHub Pages, about a minute). CI runs `npm test` on 
 | `datasets/index.html` + `datasets.css` + `datasets.js` | Datasets page: the app's 100 ready-made datasets by topic, search and the topic filter, and each set's preview (three rows with their credits, its source and license) |
 | `openai-fine-tuning/` (`index.html`, `migrate.css`, `migrate.js`) | The OpenAI migration page: OpenAI's fine-tuning dates, a converter that turns an OpenAI fine-tuning file (JSONL) into the Studio's question,answer CSV in the browser (nothing is uploaded), and the steps to train it. The Studio's limits in `migrate.js` are the app's (`studio/projects.py`) |
 | `asteria/` (`index.html`, `asteria.css`, `asteria.js`) | Heura Asteria's page and waitlist, linked from the header. With an account (first in line): sign up or log in, back to the app's Asteria waitlist (`/studio#/asteria`). Without one: the form, posted to the Apps Script as a join (Came from `/asteria/`; the GPU answer and what they'd train in What they will specialize, after "Asteria waitlist") |
-| `sitemap.xml`, `robots.txt` | Every page and post for search engines (Jekyll lists them, and the sitemap adds the home page, a static file; the old waitlist page and the legal pages' dated versions are left out) |
+| `sitemap.xml`, `robots.txt` | Every page and post for search engines (Jekyll lists them, and the sitemap adds the home page, a static file; the old waitlist page is left out) |
 | `_data/datasets.json` | The sets on the Datasets page, made from the app's library by `_tools/make-datasets.py` (don't edit by hand) |
 | `_data/datasets_page.yml` | The Datasets page's featured row and each topic's icon |
 | `recording.js` | Plays a screen recording while it's on screen, in the files for the current appearance (Tools) |

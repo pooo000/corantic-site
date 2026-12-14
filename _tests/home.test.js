@@ -225,3 +225,39 @@ test('search engines still find it: the sitemap lists the home page, once', asyn
   assert.equal(sitemap.match(/<loc>https:\/\/corantic\.com\/<\/loc>/g)?.length, 1, sitemap.slice(0, 400));
   assert.match(sitemap, /<loc>https:\/\/corantic\.com\/tools\/<\/loc>/);
 });
+
+// Dec 14, 2026 (Ryan: "flip the colors too like just have it default at dark mode on the landing page", then "Dark
+// only", then "make the background the entire thing dark mode the entire thing black"): the home page is black from the
+// header to the footer. Cards are near-black with a hairline, text is light, the main buttons are white, and the logos
+// are drawn white; the two gradient stages (the demo's and the last call to action) keep their colors.
+test('the home page is dark: black from top to bottom, light words, white buttons, white logos', async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { page, errors, close } = await open('/', { viewport });
+    const got = await page.evaluate(() => {
+      const css = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+      return {
+        html: getComputedStyle(document.documentElement).backgroundColor, body: css('body', 'backgroundColor'),
+        page: getComputedStyle(document.querySelector('#top').parentElement).backgroundColor,
+        foot: css('.foot-panel', 'backgroundColor'), h1: css('h1', 'color'), lede: css('.lede', 'color'),
+        btn: [css('.b-ink', 'backgroundColor'), css('.b-ink', 'color')], nav: css('nav[aria-label="Main"]', 'backgroundColor'),
+        scheme: getComputedStyle(document.documentElement).colorScheme,
+        theme: document.querySelector('meta[name="theme-color"]').content,
+        logos: [...document.querySelectorAll('.works img')].map(i => getComputedStyle(i).filter),
+        light: [...document.querySelectorAll('section, footer, .panel:not(.stage), .step, .tile, .stat, .fault, .inst')]
+          .filter(e => { const m = getComputedStyle(e).backgroundColor.match(/\d+/g); return m && m.length >= 3 && (m.length < 4 || +m[3] > 0) && +m[0] + +m[1] + +m[2] > 120; })
+          .map(e => e.className || e.tagName),
+      };
+    });
+    assert.deepEqual([got.html, got.body, got.page, got.foot], Array(4).fill('rgb(0, 0, 0)'), `${viewport.width}: black`);
+    assert.equal(got.h1, 'rgb(245, 245, 245)');
+    assert.equal(got.lede, 'rgb(163, 178, 181)');
+    assert.deepEqual(got.btn, ['rgb(255, 255, 255)', 'rgb(0, 0, 0)']);
+    assert.equal(got.nav, 'rgb(10, 10, 10)');
+    assert.equal(got.scheme, 'dark');
+    assert.equal(got.theme, '#000000');
+    assert.ok(got.logos.length === 5 && got.logos.every(f => f === 'brightness(0) invert(1)'), got.logos.join(' | '));
+    assert.deepEqual(got.light, ['tile', 'inst'], 'only the Any MCP client tile and the CNC card (the fault being shown) are light');
+    assert.deepEqual(errors, []);
+    await close();
+  }
+});
