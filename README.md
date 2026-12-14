@@ -94,6 +94,11 @@ its header and its footer.
   console goes to app.corantic.com; the footer has Contact, Terms of Service and Privacy Policy.
 - **Phones:** under 641px the nav's section links hide, the buttons go full width, the agents' logos sit three to a
   row, the instrument rows stack and the code window's text drops to 12px.
+- **Footer** (Dec 13; Ryan: "fix the bottom bar for the phone version too look a bit better", then "the computer
+  version too", after Arga Labs' footer): the logo and the tagline, then Product, Developers, Company and Legal, each
+  a Medium heading over its links in Light; a thin rule, then "© 2026 corantic" and app.corantic.com (a link now). On
+  a phone the groups sit two by two under the logo, every link a 40px row, the last row stacked; from 641px the logo
+  is on the left with the groups two by two beside it; from 1024px the groups are one row of four.
 - **Link preview:** its own card, `img/landing/og.jpg` (1200 x 630); every other page keeps `og-image.png`.
 - **Logos:** Opentrons and the Opentrons Flex from Opentrons' GitHub, the agents' marks from `@lobehub/icons-static-svg`
   and `simple-icons`, Python, GitHub and AWS from Ryan; each is its maker's trademark.
