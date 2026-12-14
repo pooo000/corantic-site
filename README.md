@@ -98,7 +98,8 @@ its header and its footer.
   version too", after Arga Labs' footer): the logo and the tagline, then Product, Developers, Company and Legal, each
   a Medium heading over its links in Light; a thin rule, then "© 2026 corantic" and app.corantic.com (a link now). On
   a phone the groups sit two by two under the logo, every link a 40px row, the last row stacked; from 641px the logo
-  is on the left with the groups two by two beside it; from 1024px the groups are one row of four.
+  is on the left with the groups two by two beside it; from 1024px the groups are one row of four. Developers links
+  out to the docs: Docs (docs.corantic.com), MCP endpoint (its API page) and Integrations (integrations.corantic.com).
 - **Link preview:** its own card, `img/landing/og.jpg` (1200 x 630); every other page keeps `og-image.png`.
 - **Logos:** Opentrons and the Opentrons Flex from Opentrons' GitHub, the agents' marks from `@lobehub/icons-static-svg`
   and `simple-icons`, Python, GitHub and AWS from Ryan; each is its maker's trademark.
