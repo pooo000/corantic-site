@@ -127,8 +127,15 @@ test('on an iPhone the header keeps the logo and Request access, and the demo fi
   assert.ok(box.x >= 0 && box.x + box.width <= 390, `inside the screen (${box.x}, ${box.width})`);
   assert.ok(Math.abs(box.width / box.height - 1.6) < 0.02, `16:10 (${box.width} x ${box.height})`);
   assert.ok(await page.locator('[data-demo-toggle]').isVisible());
+  // Dec 14 (Ryan: "optimize the phone version ... it looks like its hella oversized"): a size down on phones, and the
+  // agents' 16 tiles four to a row, in four even rows
   const cols = await page.locator('.tiles').evaluate(g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
-  assert.equal(cols, 3);
+  assert.equal(cols, 4);
+  const px = async (sel) => page.locator(sel).first().evaluate(e => parseFloat(getComputedStyle(e).fontSize));
+  assert.equal(await px('h1'), 30, 'the headline');
+  assert.equal(await px('.h2'), 24, 'a section title');
+  assert.equal(await px('.stat-num'), 44, 'a result number');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'no sideways scroll');
   await close();
 });
 

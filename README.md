@@ -94,8 +94,15 @@ its header and its footer.
   (#324A57, #456377, #25211F, #C2D7E2, #A3B2B5, #6B8EA3) behind the hero, Results and the closing card.
 - **Links:** Request access and Request the full report open an email to ryan@heurastudios.com with a subject; Open the
   console goes to app.corantic.com; the footer has Contact, Terms of Service and Privacy Policy.
-- **Phones:** under 641px the nav's section links hide, the buttons go full width, the agents' logos sit three to a
-  row, the instrument rows stack and the code window's text drops to 12px.
+- **Phones:** under 641px the nav's section links hide, the buttons share their row, the instrument rows stack and the
+  code window's text drops to 12px. Since Dec 14 (Ryan: "optimize the phone version ... it looks like its hella
+  oversized") everything is a size down on phones only: the headline 30px (was 34), section titles 24px (28), card
+  titles 17px (20), the result numbers 44px (56); sections start 56px apart (88) and cards pad 20px (28); the fault
+  chips 12.5px, two to a line; the agents' logos four to a row in 78px tiles (16 tiles, four even rows; were three
+  to a row at 104px); the fault types and the Works with logos smaller. The page is 8364px tall on a 390px phone
+  (was 9680). Hooks: the `@media (max-width:640px)` block at the end of the canvas's style, with classes such as
+  `.step`, `.bleed`, `.stat`, `.fault` and `.sec`; nothing changes above 640px (screenshots at 1440, 1024 and 700px
+  match the old build pixel for pixel).
 - **Footer** (Dec 13; Ryan: "fix the bottom bar for the phone version too look a bit better", then "the computer
   version too", after Arga Labs' footer): the logo and the tagline, then Product, Developers, Company and Legal, each
   a Medium heading over its links in Light; a thin rule, then "© 2026 corantic" and app.corantic.com (a link now). On
