@@ -100,6 +100,10 @@ its header and its footer.
   a phone the groups sit two by two under the logo, every link a 40px row, the last row stacked; from 641px the logo
   is on the left with the groups two by two beside it; from 1024px the groups are one row of four. Developers links
   out to the docs: Docs (docs.corantic.com), MCP endpoint (its API page) and Integrations (integrations.corantic.com).
+  Since Dec 14 (Ryan: "not make the bottom thing round. Keep it square with no margins") it is a square band the
+  page's full width, down to the bottom edge; its content keeps the old inset, in line with the sections above.
+- **Wordmark** (Dec 14; Ryan: "dont bold the corantic logo text"): "corantic" in the header and the footer is Roboto
+  Mono Light (300), as the logo kit and every other page set it.
 - **Link preview:** its own card, `img/landing/og.jpg` (1200 x 630); every other page keeps `og-image.png`.
 - **Logos:** Opentrons and the Opentrons Flex from Opentrons' GitHub, the agents' marks from `@lobehub/icons-static-svg`
   and `simple-icons`, Python, GitHub and AWS from Ryan; each is its maker's trademark.
