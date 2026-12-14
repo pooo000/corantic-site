@@ -60,6 +60,37 @@ version"; it ships here, on the preview, while heurastudios.com stays Heura Stud
   the app bar, and "Arche" for "Heura Arche" everywhere the app shows it. The page uses the dark ones; the light ones
   are kept, redrawn the same way.
 
+## The lab-agent home page (Dec 13, 2026)
+
+The home page is Corantic's lab-agent product now: fault testing for AI agents that run lab instruments, against
+simulated instruments that fail the way real ones do. It's the "Corantic landing page" canvas
+(https://claude.ai/artifact/53MQP51yM9mD3xSoRJaHQR); Ryan: "Replace the corantic.com home page". Every other page
+(Tools, Datasets, the blog, the legal pages, Asteria, the OpenAI page, the waitlist) keeps the "Meet corantic" design,
+its header and its footer.
+
+- **A page of its own:** `index.html` is static HTML with no front matter, so Jekyll copies it as it is. It has its own
+  nav and footer, and none of the shared header, footer, QOL box, Appearance switch, backdrop or heavy scroll; light
+  only. Its styles are inline, and a few lines of script at its end switch the Campaign and Runner tabs in the macOS
+  window.
+- **Made from the canvas:** `index.html` and `img/landing/` are converted from the canvas's `project/Main.dc.html`
+  (assets copied and sized, the code rows written out, the tabs made plain JavaScript, the links filled in). Small
+  edits can go straight into `index.html`; it's readable.
+- **Brand:** Roboto Mono 300 and 500 through the site's own Google Fonts request, the kit's six-line mark in the nav
+  and the footer, "© 2026 corantic". Its palette is the canvas's: #EEF2F4 page, #25211F ink, and the slate gradient
+  (#324A57, #456377, #25211F, #C2D7E2, #A3B2B5, #6B8EA3) behind the hero, Results and the closing card.
+- **Links:** Request access and Request the full report open an email to ryan@heurastudios.com with a subject; Open the
+  console goes to app.corantic.com; the footer has Contact, Terms of Service and Privacy Policy.
+- **Phones:** under 641px the nav's section links hide, the buttons go full width, the agents' logos sit three to a
+  row, the instrument rows stack and the code window's text drops to 12px.
+- **Link preview:** its own card, `img/landing/og.jpg` (1200 x 630); every other page keeps `og-image.png`.
+- **Logos:** Opentrons and the Opentrons Flex from Opentrons' GitHub, the agents' marks from `@lobehub/icons-static-svg`
+  and `simple-icons`, Python, GitHub and AWS from Ryan; each is its maker's trademark.
+- **Left in the repo:** the old home page's `home.css` and `home.js` and its recordings (`img/notebook-run*`), which no
+  page uses now. Its inquiry form went with it: inquiries are email.
+- **Tests:** `_tests/home.test.js` is the new page's: its links and anchors, the tabs, the results, the images, the
+  sitemap, and no sideways scroll or small buttons from 375 to 1440px. The tests of the shared header, footer, backdrop, heavy scroll,
+  QOL box and share card open the other pages instead of `/`.
+
 ## Quick start
 
 ```sh
@@ -80,16 +111,17 @@ Pushing to `main` deploys (GitHub Pages, about a minute). CI runs `npm test` on 
 | `_includes/head.html` | Everything in `<head>`: meta and link-preview tags, the theme script, fonts, CSS and JS |
 | `_includes/header.html`, `footer.html`, `logo.html` | The shared header (the sections, then Log in, the app's, and Book a demo, the booking page), footer (with the QOL suggestions box at its bottom) and logo |
 | `_layouts/blog.html`, `post.html` | Blog wrapper and a single post |
-| `index.html` + `home.css` + `home.js` | Home page: hero (with Book a demo and Start training), screen recording, specs, the inquiry form |
+| `index.html` + `img/landing/` | Home page (since Dec 13, 2026): the lab-agent landing page, static, its styles inline (see above) |
+| `home.css` + `home.js` | The old home page's styles and script (hero, recording, specs, inquiry form), unused since Dec 13, 2026 |
 | `tools/index.html` + `tools.css` + `tools.js` | Tools page: every Studio tool, what it takes and gives, and its recording |
 | `_data/tools.yml` | The tools on the Tools page, in the Studio's groups and order (edit copy here, not in the HTML) |
 | `datasets/index.html` + `datasets.css` + `datasets.js` | Datasets page: the app's 100 ready-made datasets by topic, search and the topic filter, and each set's preview (three rows with their credits, its source and license) |
 | `openai-fine-tuning/` (`index.html`, `migrate.css`, `migrate.js`) | The OpenAI migration page: OpenAI's fine-tuning dates, a converter that turns an OpenAI fine-tuning file (JSONL) into the Studio's question,answer CSV in the browser (nothing is uploaded), and the steps to train it. The Studio's limits in `migrate.js` are the app's (`studio/projects.py`) |
 | `asteria/` (`index.html`, `asteria.css`, `asteria.js`) | Heura Asteria's page and waitlist, linked from the header. With an account (first in line): sign up or log in, back to the app's Asteria waitlist (`/studio#/asteria`). Without one: the form, posted to the Apps Script as a join (Came from `/asteria/`; the GPU answer and what they'd train in What they will specialize, after "Asteria waitlist") |
-| `sitemap.xml`, `robots.txt` | Every page and post for search engines (Jekyll lists them; the old waitlist page and the legal pages' dated versions are left out) |
+| `sitemap.xml`, `robots.txt` | Every page and post for search engines (Jekyll lists them, and the sitemap adds the home page, a static file; the old waitlist page and the legal pages' dated versions are left out) |
 | `_data/datasets.json` | The sets on the Datasets page, made from the app's library by `_tools/make-datasets.py` (don't edit by hand) |
 | `_data/datasets_page.yml` | The Datasets page's featured row and each topic's icon |
-| `recording.js` | Plays a screen recording while it's on screen, in the files for the current appearance (home and Tools) |
+| `recording.js` | Plays a screen recording while it's on screen, in the files for the current appearance (Tools) |
 | `privacy/`, `terms/` + `legal.css` | Privacy Policy and Terms of Service |
 | `waitlist/` | The old waitlist page (kept for old links) |
 | `blog/index.html`, `_posts/`, `blog.css` | Blog list and posts (Markdown) |
@@ -108,8 +140,8 @@ Folders starting with `_` are never published.
 
 - **A page's title, description or link preview:** the front matter at the top of the page (`title`,
   `description`, and optionally `og_title` / `og_description`). `_includes/head.html` lists every option.
-- **Header, footer or logo:** edit the file in `_includes/` once. Every page picks it up. The home page's header sits
-  over its photograph (`home.css`); everywhere else it's in the page's flow.
+- **Header, footer or logo:** edit the file in `_includes/` once. Every page but the home page picks it up (the home
+  page has its own nav and footer, in `index.html`).
 - **A new page:** create `something/index.html` with front matter (`layout: default`, `title`, `description`, and
   `css:` / `js:` for any page-specific files), then write the page's `<main>…</main>`.
 - **A tool on the Tools page:** edit `_data/tools.yml`. A new tool also needs its recording (`clip:`, see below).
@@ -127,10 +159,10 @@ Folders starting with `_` are never published.
 Sign-up is open to anyone (since Nov 18, 2026): Log in (the header) and Start training (the hero and the footer; it was
 Sign up until Nov 26) go to the app (`app_url`). Book a demo (the header and the hero, since Nov 26) opens the "Heura
 Studios demo" event on Ryan's Cal.com (`demo_url`; a Google Calendar booking page until Nov 27): 30 minutes on Google
-Meet. The home page's form is for inquiries, questions sent to the founders without emailing them. Every page's footer
+Meet. (The old home page's form was for inquiries; it went with that page on Dec 13, 2026.) Every page's footer
 ends with **QOL suggestions** (Nov 27): a suggestion and, if they like, an email, sent to contact@heurastudios.com.
 
-Every form posts to one Apps Script web app (`form_endpoint`). The home page's inquiry form sends `kind=inquiry`
+Every form posts to one Apps Script web app (`form_endpoint`). The old home page's inquiry form sent `kind=inquiry`
 (name, email, company, role, message); the footer's QOL suggestions box sends `kind=suggestion` (suggestion, email if
 given, and the page it was sent from); the waitlist page sends an email and a company. With JS, `form.js` posts with
 `js=1` and shows the JSON result in place. Without JS, the browser posts the form and the script answers with a plain
@@ -194,8 +226,8 @@ error and the site keeps its last good version. Fix the file and commit again.
   Heura Arche (it answers as its brief says) and its trainer (seconds a run, and a LoRA a real one's size); the
   caption says they're simulated. Last recorded Nov 18, 2026, from the app's `live` (48e2b71): Rosé Pine Dawn in
   light, Rosé Pine in dark. On Dec 2 the app bar's logo and name were redrawn as the Shear mark and "corantic", and
-  "Heura Arche" as "Arche", frame by frame; re-recording would bring back what the real app shows. The home page plays
-  the dark ones (Rosé Pine) in light and dark alike.
+  "Heura Arche" as "Arche", frame by frame; re-recording would bring back what the real app shows. The old home page
+  played the dark ones (Rosé Pine) in light and dark alike; no page plays them since Dec 13, 2026.
 - **Tool recordings** (`img/tools/<clip>*`): one short clip per tool on the Tools page (since Dec 2, 2026 the
   notebook's tools, from script.md to Pruning), light and dark (`<clip>-dark.*`): `.mp4` (H.264), `.webm` (VP9) and
   the first frame (`.webp`). Each is a 4:3 piece of the real Studio (the page at 1280 x 800, drawn at 2x) at full size.
@@ -208,7 +240,7 @@ error and the site keeps its last good version. Fix the file and commit again.
   `_tools/record-tools.py`; their clips are in the history.
 - **The backdrop and the islands:** on a computer (1024px and wider) the mountains photograph is the background of
   every page but the home page and stays still while the page scrolls (`body::before` in `site.css`, fixed); each
-  section is an island on it. The home page's photograph is its hero's; its islands float on a light grey.
+  section is an island on it. The home page has none.
 - **Pipeline wires** (`_includes/wires.html`): decoration that makes a box a node on a pipeline, wires running in
   from the screen's left edge and out past its right edge, beside each legal page's title (from 1100px, `legal.css`).
 - **Logo and icons** (`favicon.*`, `icon-512.png`, `apple-touch-icon.png`): the logo kit's Shear mark

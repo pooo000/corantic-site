@@ -9,7 +9,8 @@ const assert = require('node:assert/strict');
 const { startServer, launch } = require('./helpers');
 
 const SCRIPT = 'https://script.google.com/macros/s/AKfycbzZfe89ETbdFbdA9Yvv-BJn_RDsXYpnbazX_mfaa4_vJPWOwQsnIa13JanuQATVI6C8/exec';
-const PAGES = ['/', '/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/waitlist/', '/privacy/', '/terms/',
+// (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header, footer, backdrop or scroll; home.test.js)
+const PAGES = ['/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/waitlist/', '/privacy/', '/terms/',
   '/blog/', '/blog/what-teams-train/'];
 
 let server, browser;
@@ -119,7 +120,7 @@ test('without an email it goes too, and the thanks says nothing about writing ba
 });
 
 test('Send another brings the box back, empty and ready, the suggestion focused; the next one posts as the first did', async () => {
-  const { page, close } = await open('/');
+  const { page, close } = await open('/tools/');
   const sent = await standIn(page);
   await field(page, 'Suggestion').fill('First');
   await field(page, 'Email (optional)').fill('ann@acme.co');
@@ -136,13 +137,13 @@ test('Send another brings the box back, empty and ready, the suggestion focused;
   await send(page);
   await box(page).locator('#ov-qol-done').waitFor();
   assert.equal(await box(page).locator('#ov-qol-done-text').innerText(), 'Thanks. The team reads every one.');
-  assert.deepEqual(sent.map(s => [s.suggestion, s.email, s.from, s.kind]), [['First', 'ann@acme.co', '/', 'suggestion'],
-    ['Second', '', '/', 'suggestion']]);
+  assert.deepEqual(sent.map(s => [s.suggestion, s.email, s.from, s.kind]), [['First', 'ann@acme.co', '/tools/', 'suggestion'],
+    ['Second', '', '/tools/', 'suggestion']]);
   await close();
 });
 
 test('an empty suggestion, or an email that is not one, is caught before anything is sent', async () => {
-  const { page, close } = await open('/');
+  const { page, close } = await open('/tools/');
   const sent = await standIn(page);
   const error = page.locator('#ov-qol-error');
   // in the accessibility tree before there's anything to say, so the first message is announced like the rest
@@ -172,7 +173,7 @@ test('an empty suggestion, or an email that is not one, is caught before anythin
 
 for (const [what, reply, status] of [['the script is down', { ok: true }, 500], ['the script is busy', { ok: false, error: 'busy' }, 200]]) {
   test(`when ${what}, the box stays, keeps what was typed and says to try again`, async () => {
-    const { page, close } = await open('/');
+    const { page, close } = await open('/tools/');
     await standIn(page, reply, status);
     await field(page, 'Suggestion').fill('A bigger run log');
     await send(page);
@@ -186,7 +187,7 @@ for (const [what, reply, status] of [['the script is down', { ok: true }, 500], 
 
 for (const [error, id, said] of [['suggestion', 'ov-qol-text', /up to 2,000 characters/], ['email', 'ov-qol-email', /Fix it, or leave it empty/]]) {
   test(`the script refusing the ${error} points at that field`, async () => {
-    const { page, close } = await open('/');
+    const { page, close } = await open('/tools/');
     await standIn(page, { ok: false, error });
     await field(page, 'Suggestion').fill('Hi');
     await field(page, 'Email (optional)').fill('ann@acme.co');
@@ -199,7 +200,7 @@ for (const [error, id, said] of [['suggestion', 'ov-qol-text', /up to 2,000 char
 }
 
 test('the suggestion grows as it’s typed, up to its cap, and then scrolls; it’s back to one line for the next one', async () => {
-  const { page, close } = await open('/');
+  const { page, close } = await open('/tools/');
   await standIn(page);
   const text = field(page, 'Suggestion');
   const size = () => text.evaluate(t => ({ h: t.getBoundingClientRect().height, scroll: t.scrollHeight, client: t.clientHeight }));
@@ -265,7 +266,7 @@ test('on a computer or a tablet it’s one row under a rule: the suggestion, the
 
 test('on a phone the suggestion has the row to itself, the email and Send under it (one under the other, if there’s no room)', async () => {
   for (const width of [320, 390, 600]) {
-    const { page, close } = await open('/', { viewport: { width, height: 900 } });
+    const { page, close } = await open('/tools/', { viewport: { width, height: 900 } });
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     const q = await qolRow(page);
     const at = `${width}px`;
@@ -282,7 +283,7 @@ test('on a phone the suggestion has the row to itself, the email and Send under 
 
 for (const scheme of ['light', 'dark']) {
   test(`its words read at 4.5:1 or more and its fields’ edges at 3:1, on the footer’s dark canvas (${scheme})`, async () => {
-    const { page, close } = await open('/', { colorScheme: scheme });
+    const { page, close } = await open('/tools/', { colorScheme: scheme });
     const colors = await page.evaluate(() => {
       const node = document.querySelector('.ov-qol'), bg = getComputedStyle(document.querySelector('.ov-foot')).backgroundColor;
       const css = (sel, prop = 'color') => getComputedStyle(node.querySelector(sel))[prop];
@@ -302,7 +303,7 @@ for (const scheme of ['light', 'dark']) {
 }
 
 test('it never says "we", nor anything with an exclamation mark, before or after sending; nothing in it is under 11px', async () => {
-  const { page, close } = await open('/', { viewport: { width: 390, height: 844 } });
+  const { page, close } = await open('/tools/', { viewport: { width: 390, height: 844 } });
   await standIn(page);
   const check = async (when) => {
     const words = await box(page).evaluate(n => n.innerText);
@@ -323,7 +324,7 @@ test('it never says "we", nor anything with an exclamation mark, before or after
 });
 
 test('its form is named for it, its fields are big enough to type in on a phone, and its decoration is hidden from screen readers', async () => {
-  const { page, close } = await open('/', { viewport: { width: 390, height: 844 } });
+  const { page, close } = await open('/tools/', { viewport: { width: 390, height: 844 } });
   assert.equal(await page.getByRole('form', { name: 'QOL suggestions' }).count(), 1);
   // 16px or more: an iPhone zooms the page into a field with smaller text
   for (const sel of ['textarea', 'input[type="email"]']) {
@@ -336,23 +337,5 @@ test('its form is named for it, its fields are big enough to type in on a phone,
   assert.equal(await box(page).locator('.ov-qol-trap').evaluateAll(
     els => els.filter(e => e.getAttribute('aria-hidden') !== 'true').length), 0, 'the bots’ field is hidden from screen readers');
   assert.equal(await box(page).locator('#ov-qol-website').getAttribute('tabindex'), '-1', 'the bots’ field is out of the tab order');
-  await close();
-});
-
-test('on the home page the inquiry form and the box each send only their own fields', async () => {
-  const { page, errors, close } = await open('/');
-  const sent = await standIn(page);
-  const inquiry = page.locator('#hm-form');
-  for (const [label, value] of [['Name', 'Ann'], ['Email', 'ann@acme.co'], ['Question', 'What does it cost?']]) {
-    await inquiry.getByLabel(label, { exact: true }).fill(value);
-  }
-  await field(page, 'Suggestion').fill('Bigger buttons');
-  await page.getByRole('button', { name: 'Send inquiry' }).click();
-  await page.locator('#hm-done').waitFor();
-  await send(page);
-  await box(page).locator('#ov-qol-done').waitFor();
-  assert.deepEqual(sent.map(s => [s.kind, s.message, s.suggestion]), [['inquiry', 'What does it cost?', undefined],
-    ['suggestion', undefined, 'Bigger buttons']]);
-  assert.deepEqual(errors, []);
   await close();
 });

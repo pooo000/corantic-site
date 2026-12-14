@@ -7,6 +7,11 @@ layout: null
 {%- endcomment -%}
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- comment -%} the home page is a static file since Dec 13, 2026 (no front matter), so Jekyll doesn't list it {%- endcomment -%}
+{%- assign home = site.html_pages | where: 'url', '/' | first %}
+{%- unless home %}
+  <url><loc>{{ site.url }}/</loc></url>
+{%- endunless %}
 {%- for p in site.html_pages %}
 {%- unless p.url == '/waitlist/' or p.url contains '/20' or p.url contains '404' or p.sitemap == false %}
   <url><loc>{{ site.url }}{{ p.url }}</loc></url>

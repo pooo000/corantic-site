@@ -36,8 +36,9 @@ async function settle(page) {   // until the page has stopped moving, and a few 
   await page.waitForTimeout(100);
 }
 
+// (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header, footer, backdrop or scroll; home.test.js)
 test('on a computer a wheel notch moves the page with weight: it glides on and eases to rest where the wheel sent it', async () => {
-  for (const path of ['/', '/tools/', '/datasets/', '/blog/', '/privacy/']) {
+  for (const path of ['/tools/', '/datasets/', '/blog/', '/privacy/']) {
     const { page, errors, close } = await open(path);
     await page.waitForFunction(() => !!window.ovLenis);
     assert.ok(await on(page), `${path}: on`);
@@ -60,7 +61,7 @@ test('on a computer a wheel notch moves the page with weight: it glides on and e
 });
 
 test('it picks up from wherever the keyboard, a jump or the scrollbar left the page', async () => {
-  const { page, close } = await open('/');
+  const { page, close } = await open('/tools/');
   await page.waitForFunction(() => !!window.ovLenis);
   await page.mouse.move(640, 430);
   const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
@@ -82,7 +83,7 @@ test('it picks up from wherever the keyboard, a jump or the scrollbar left the p
 test('a phone, Reduce Motion and no JavaScript keep the browser’s own scroll; turning Reduce Motion on and off turns it off and on', async () => {
   for (const [what, options] of [['a phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }],
     ['Reduce Motion', { ...COMPUTER, reducedMotion: 'reduce' }], ['no JavaScript', { ...COMPUTER, javaScriptEnabled: false }]]) {
-    const { page, errors, close } = await open('/', options);
+    const { page, errors, close } = await open('/tools/', options);
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains('lenis')), false, what);
     if (what !== 'no JavaScript') assert.equal(await page.evaluate(() => !!window.ovLenis), false, what);
@@ -101,7 +102,7 @@ test('a phone, Reduce Motion and no JavaScript keep the browser’s own scroll; 
 });
 
 test('a box that can still scroll takes the wheel itself, the page holding still: the suggestion once it has grown', async () => {
-  const { page, close } = await open('/');
+  const { page, close } = await open('/tools/');
   await page.waitForFunction(() => !!window.ovLenis);
   const text = page.locator('#ov-qol-text');
   await text.fill(Array.from({ length: 40 }, (_, i) => `line ${i + 1}`).join('\n'));
@@ -145,7 +146,7 @@ test('while a dataset’s preview is open the heavy scroll rests: the wheel scro
 });
 
 test('the heavy scroll is Lenis 1.3.27, kept in the repo, loaded on every page after the site’s own script', async () => {
-  for (const path of ['/', '/tools/', '/datasets/', '/blog/', '/blog/arche-in-hardware-fpv-drones/', '/privacy/', '/terms/', '/waitlist/', '/asteria/']) {
+  for (const path of ['/tools/', '/datasets/', '/blog/', '/blog/arche-in-hardware-fpv-drones/', '/privacy/', '/terms/', '/waitlist/', '/asteria/']) {
     const { page, close } = await open(path);
     const srcs = await page.locator('head script[src]').evaluateAll((ss) => ss.map((s) => [s.getAttribute('src'), s.defer]));
     const at = (src) => srcs.findIndex(([s]) => s === src);

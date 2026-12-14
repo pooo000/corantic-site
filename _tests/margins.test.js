@@ -27,9 +27,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, launch, readPng } = require('./helpers');
 
-const PAGES = ['/', '/tools/', '/datasets/', '/waitlist/', '/privacy/', '/terms/'];
-const OTHER = PAGES.filter(p => p !== '/');   // every page but the home page, whose picture is its hero's
-const HOME = { light: 243, dark: 12 };     // the home page's own color on a computer, #f3f3f3 and #0c0c0c, a channel
+// (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header, footer, backdrop or scroll; home.test.js)
+const PAGES = ['/tools/', '/datasets/', '/waitlist/', '/privacy/', '/terms/'];
 const LEGAL = ['/privacy/', '/terms/'];
 const COLUMN = 1184;   // what .ov-wrap leaves for the words and panels on a wide screen: 1280px less 48px each side
 const ISLAND = 1280;   // an island at its widest (a reading page's: 880)
@@ -106,7 +105,7 @@ test('on a computer the backdrop photograph is the whole page’s background, fr
   for (const width of [1024, 1600]) {
     const q = Math.round(width / 4);
     for (const scheme of ['light', 'dark']) {
-      for (const path of OTHER) {
+      for (const path of PAGES) {
         const { page, close } = await bare(path, width, scheme, 1000, 'body > *');
         const shot = await band(page, { x: 0, y: 120, width, height: 360 });
         const at = `${path} at ${width}px (${scheme})`;
@@ -116,19 +115,6 @@ test('on a computer the backdrop photograph is the whole page’s background, fr
         }
         await close();
       }
-    }
-  }
-});
-
-test('on a computer the home page has no backdrop: its own grey (dark: near black), the photograph only in its hero', async () => {
-  for (const width of [1024, 1600]) {
-    for (const scheme of ['light', 'dark']) {
-      const { page, close } = await bare('/', width, scheme, 1000, 'body > *');
-      const at = `/ at ${width}px (${scheme})`;
-      assert.equal(await page.evaluate(() => getComputedStyle(document.body, '::before').content), 'none', `${at}: no backdrop`);
-      const shot = await band(page, { x: 0, y: 120, width, height: 360 });
-      assert.equal(farthest(shot, 0, width - 1, HOME[scheme]), 0, `${at}: the page's own color`);
-      await close();
     }
   }
 });
@@ -145,38 +131,21 @@ test('on a computer the words sit on islands: the page’s color, rounded, the p
   const width = 1600, r = 32;   // (an island's corners at this width)
   for (const scheme of ['light', 'dark']) {
     const color = [PAGE[scheme], PAGE[scheme], PAGE[scheme]].join();
-    for (const [path, wide] of [['/', ISLAND], ['/tools/', ISLAND], ['/datasets/', ISLAND], ['/privacy/', 880]]) {
-      const home = path === '/';   // (the home page's first island is its second section, after the hero)
+    for (const [path, wide] of [['/tools/', ISLAND], ['/datasets/', ISLAND], ['/privacy/', 880]]) {
       const { page, close } = await bare(path, width, scheme, 1000, 'main > * *');
-      if (home) await page.evaluate(() => scrollTo(0, document.querySelector('#specs').offsetTop - 100));
-      const isle = await island(page, home ? 1 : 0);
+      const isle = await island(page);
       const at = `${path} (${scheme})`;
       assert.ok(Math.abs(isle.w - wide) < 1 && Math.abs(isle.x - (width - wide) / 2) < 1, `${at}: ${wide}px wide, in the middle (${isle.x}, ${isle.w})`);
       const left = Math.round(isle.x), right = Math.round(isle.x + isle.w) - 1;
       const shot = await band(page, { x: 0, y: Math.round(isle.y) + r, width, height: 200 });
       assert.equal(farthest(shot, left, right, PAGE[scheme]), 0, `${at}: the island is the page's color`);
-      if (home) {
-        assert.equal(farthest(shot, 0, left - 40, HOME[scheme]), 0, `${at}: the page's grey beside it`);
-      } else {
-        assert.ok(share(shot, 30, PAGE[scheme]) < 0.05 && share(shot, width - 31, PAGE[scheme]) < 0.05, `${at}: the picture beside it`);
-        assert.ok(levels(shot, 0, left - 10) > 12, `${at}: a photograph's tones there`);
-      }
+      assert.ok(share(shot, 30, PAGE[scheme]) < 0.05 && share(shot, width - 31, PAGE[scheme]) < 0.05, `${at}: the picture beside it`);
+      assert.ok(levels(shot, 0, left - 10) > 12, `${at}: a photograph's tones there`);
       if (scheme === 'dark') assert.equal(share(shot, left - 1, EDGE.dark), 1, `${at}: its outline, the page's rule`);
       // its corners rounded: the picture at the very corner, the island a radius in
       const corner = await band(page, { x: left, y: Math.round(isle.y), width: r, height: r });
       assert.notEqual(corner.rgb(1, 1).join(), color, `${at}: a rounded corner`);
       assert.equal(corner.rgb(r - 1, r - 1).join(), color, `${at}: the island inside it`);
-      if (home) {   // the grey between the first island and the next (scrolled to the middle of the screen)
-        await page.evaluate((y) => scrollBy(0, y), Math.round(isle.y + isle.h) - 500);
-        await page.waitForTimeout(100);
-        const first = await island(page, 1), next = await island(page, 2);
-        const top = Math.round(first.y + first.h) + 2, gap = Math.round(next.y) - 2 - top;
-        assert.ok(gap >= 20, `${at}: a gap between them (${gap}px)`);
-        const between = await band(page, { x: 0, y: top, width, height: gap });
-        // (in light, the islands' shadow falls on it)
-        assert.ok(farthest(between, 0, width - 1, HOME[scheme]) <= (scheme === 'light' ? 60 : 0), `${at}: the page's grey between two islands`);
-        assert.ok(share(between, width / 2, PAGE[scheme]) < 0.05, `${at}: not an island's color`);
-      }
       await close();
     }
   }
@@ -203,18 +172,16 @@ test('the backdrop is the mountains, on every page and every visit, the only pic
     page.on('request', (r) => { if (r.url().includes('/img/backdrops/')) fetched.push(new URL(r.url()).pathname); });
     for (const path of PAGES) {
       await page.goto(server.url + path);
-      const shown = await page.evaluate((home) => getComputedStyle(home ? document.querySelector('.hm-photo') : document.body,
-        home ? null : '::before').backgroundImage, path === '/');
+      const shown = await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage);
       assert.ok(shown.endsWith('/img/backdrops/mountains.webp")'), `${path}: ${shown}`);
       assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-backdrop')), false, `${path}: nothing picked`);
     }
     assert.deepEqual([...new Set(fetched)], ['/img/backdrops/mountains.webp'], `visit ${visit}: only the mountains fetched`);
     await page.close();
   }
-  // a 2560 x 1440 photograph, asked for by the head on a computer, before the styles do (the home page's at every size:
-  // it's the hero's)
+  // a 2560 x 1440 photograph, asked for by the head on a computer, before the styles do
   const page = await ctx.newPage();
-  for (const [path, media] of [['/tools/', '(min-width: 1024px)'], ['/', null]]) {
+  for (const [path, media] of [['/tools/', '(min-width: 1024px)']]) {
     await page.goto(server.url + path);
     const preload = page.locator('link[rel="preload"][as="image"]');
     assert.equal(await preload.getAttribute('href'), '/img/backdrops/mountains.webp', path);
@@ -227,7 +194,7 @@ test('the backdrop is the mountains, on every page and every visit, the only pic
   await ctx.close();
 });
 
-test('a phone or a tablet (under 1024px) gets no backdrop and no islands; it fetches the photograph for the footer (and the home page’s hero), nothing else', async () => {
+test('a phone or a tablet (under 1024px) gets no backdrop and no islands; it fetches the photograph for the footer, nothing else', async () => {
   for (const [width, height] of [[390, 844], [768, 1024], [1000, 800]]) {
     for (const path of PAGES) {
       const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
@@ -237,10 +204,8 @@ test('a phone or a tablet (under 1024px) gets no backdrop and no islands; it fet
       await page.goto(server.url + path);
       await page.addStyleTag({ content: 'main * { visibility: hidden !important; }' });
       await page.waitForTimeout(150);
-      if (path !== '/') {   // (the home page's hero is the photograph: hm-hero, in home.test.js)
-        const shot = await band(page, { x: 0, y: 120, width, height: 360 });
-        assert.equal(farthest(shot, 0, width - 1, PAGE.light), 0, `${path} at ${width}px`);
-      }
+      const shot = await band(page, { x: 0, y: 120, width, height: 360 });
+      assert.equal(farthest(shot, 0, width - 1, PAGE.light), 0, `${path} at ${width}px`);
       assert.equal(await page.evaluate(() => getComputedStyle(document.body, '::before').content), 'none', `${path} at ${width}px: no backdrop`);
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(150);
@@ -313,7 +278,7 @@ test('on a computer, pulled down past its top, the page shows the picture above 
 // deeper than a bounce goes.)
 test('pulled up past its end: more footer, not the page color, at every size', async () => {
   const FOOT = 10;   // the footer's color under it, #0a0a0a
-  for (const path of ['/', '/tools/']) {
+  for (const path of ['/tools/']) {
     for (const [width, height] of [[1600, 1000], [1280, 900], [1024, 768], [768, 1024], [390, 844]]) {
       for (const scheme of ['light', 'dark']) {
         const { page, close } = await bare(path, width, scheme, height);
@@ -452,7 +417,7 @@ test('on a phone the footer’s parts stack, its links wrap into rows, and nothi
   for (const width of [320, 390, 768]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto(server.url + '/');
+    await page.goto(server.url + '/tools/');
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     const at = `${width}px`;
     const [brand, links, qol, bottom] = await page.evaluate(() => ['.ov-foot-brand', '.ov-foot-links', '.ov-qol', '.ov-foot-bottom']

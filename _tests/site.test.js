@@ -45,7 +45,8 @@ async function fill(page, email, company) {
 const APP = 'https://app.heurastudios.com';
 const DEMO = 'https://cal.com/ryan-tian-12q9bf/heura-studios-demo';
 test('Book a demo in the header, Start training in the footer, Log in beside Book a demo, and nothing says Request access', async () => {
-  for (const path of ['/', '/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/privacy/', '/terms/', '/waitlist/', '/blog/', '/blog/what-teams-train/']) {
+  // (not '/': since Dec 13, 2026 the home page is a page of its own, with its own buttons; home.test.js)
+  for (const path of ['/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/privacy/', '/terms/', '/waitlist/', '/blog/', '/blog/what-teams-train/']) {
     const { page, errors, close } = await open(path);
     assert.equal(await page.locator('header').getByRole('link', { name: 'Book a demo', exact: true }).getAttribute('href'), DEMO, `${path}: Book a demo`);
     assert.equal(await page.locator('footer').getByRole('link', { name: 'Start training', exact: true }).getAttribute('href'), `${APP}/signup`, `${path}: Start training`);
@@ -63,7 +64,6 @@ test('Book a demo in the header, Start training in the footer, Log in beside Boo
     for (const old of ['Get started', 'Launch an agent', 'Sign in', 'Request access']) {
       assert.equal(await page.getByRole('link', { name: old }).count(), 0, `${path}: no ${old}`);
     }
-    if (path === '/') assert.doesNotMatch(text, /early access|store/i, path);   // the home page's copy; the legal text says both
     assert.deepEqual(errors, [], path);
     await close();
   }
@@ -72,7 +72,8 @@ test('Book a demo in the header, Start training in the footer, Log in beside Boo
 // Every page shares one card (og-image.png: the headline beside a frame of the recording), so every page describes
 // that card, not the one before it (Oct 24, 2026).
 test('every page describes the share card it shows: the headline and a model’s pipeline', async () => {
-  for (const path of ['/', '/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/privacy/', '/terms/', '/waitlist/']) {
+  // (the home page has its own card since Dec 13, 2026: img/landing/og.jpg, in home.test.js)
+  for (const path of ['/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/privacy/', '/terms/', '/waitlist/']) {
     const { page, errors, close } = await open(path);
     assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://corantic.com/og-image.png', path);
     assert.equal(await page.locator('meta[property="og:image:alt"]').getAttribute('content'),
@@ -82,8 +83,8 @@ test('every page describes the share card it shows: the headline and a model’s
   }
 });
 
-test('"Email the founders" writes to Ryan, William, Tsun and Ethan at corantic.com, on both pages', async () => {
-  for (const path of ['/', '/waitlist/']) {
+test('"Email the founders" writes to Ryan, William, Tsun and Ethan at corantic.com, on the waitlist page', async () => {
+  for (const path of ['/waitlist/']) {
     const { page, errors, close } = await open(path);
     const link = page.getByRole('link', { name: 'Email the founders' });
     assert.equal(await link.count(), 1, path);
@@ -215,11 +216,11 @@ test('without JavaScript the form still posts straight to the waitlist script', 
   await close();
 });
 
-test('an appearance chosen on the waitlist page carries over to the home page', async () => {
+test('an appearance chosen on the waitlist page carries over to the other pages', async () => {
   const { page, close } = await open('/waitlist/', { colorScheme: 'dark' });
   await page.getByRole('radiogroup', { name: 'Appearance' }).getByRole('radio', { name: 'Light' }).check();
   assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'light');
-  await page.goto(server.url + '/');
+  await page.goto(server.url + '/tools/');
   assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'light');
   assert.equal(await page.getByRole('radiogroup', { name: 'Appearance' }).getByRole('radio', { name: 'Light' }).isChecked(), true);
   await close();

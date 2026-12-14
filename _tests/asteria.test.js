@@ -168,7 +168,8 @@ test('without JavaScript the whole report shows, and the form still posts to the
 
 // (Dec 2, the "Meet corantic" redesign: the header's sections show from 861px, as in the design; under that, none)
 test('the header: Asteria waitlist on every page, the fourth section; hidden with the others under 861px', async () => {
-  for (const path of ['/', '/tools/', '/openai-fine-tuning/', '/asteria/']) {
+  // (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header and footer; home.test.js)
+  for (const path of ['/tools/', '/openai-fine-tuning/', '/asteria/']) {
     const { page, close } = await open(path);
     const link = page.locator('header nav').getByRole('link', { name: 'Asteria waitlist' });
     assert.equal(await link.getAttribute('href'), '/asteria/', path);

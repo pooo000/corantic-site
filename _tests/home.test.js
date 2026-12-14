@@ -1,579 +1,164 @@
-// The home page (Oct 24, 2026: the post-training positioning; Dec 2: the "Meet corantic" redesign, from the "Corantic
-// redesign" canvas). The hero over the mountains photograph (the news pill, "Meet corantic", the tagline, and since
-// Nov 26 Book a demo and Start training, after Arga Labs' hero), a looping recording of one run in corantic with a
-// Pause button (on a phone, a recording of the Studio at a phone's size; the Studio's dark theme in light and dark
-// alike, as in the design), Specifications, and the inquiry form (Ryan, Nov 18: "if you want to ask a question, you
-// don't have to email the founder itself ... you just inquire"; until then the form was Request access). Quiet on
-// purpose: the recording is the one thing that moves, and it stops with Pause, with Reduce Motion, and off screen. No
-// text under 11px, no "we".
+// The home page (Dec 13, 2026: fault testing for AI lab agents, from the "Corantic landing page" canvas,
+// https://claude.ai/artifact/53MQP51yM9mD3xSoRJaHQR, turned into a plain index.html). A page of its
+// own: no Jekyll layout, its own header and footer, Roboto Mono, and the colorway Ryan picked (#324A57, #456377,
+// #25211F, #C2D7E2, #A3B2B5, #6B8EA3). The old post-training home page is in git history (before this date).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, launch } = require('./helpers');
+const fs = require('node:fs');
+const path = require('node:path');
+const { startServer, launch, buildSite } = require('./helpers');
 
-const SCRIPT = 'https://script.google.com/macros/s/AKfycbzZfe89ETbdFbdA9Yvv-BJn_RDsXYpnbazX_mfaa4_vJPWOwQsnIa13JanuQATVI6C8/exec';
-
+const EMAIL = 'ryan@heurastudios.com';
 let server, browser;
 test.before(async () => { server = await startServer(); browser = await launch(); });
 test.after(async () => { await browser.close(); await server.close(); });
 
-async function open(path, options = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, ...options });
+async function open(urlPath, options = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   const page = await ctx.newPage();
   const errors = [];
+  const failed = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(server.url + path);
-  return { page, errors, ctx, close: () => ctx.close() };
+  page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(server.url)) failed.push(`${r.status()} ${r.url()}`); });
+  await page.goto(server.url + urlPath, { waitUntil: 'load' });
+  return { page, errors, failed, close: () => ctx.close() };
 }
 
-// A computed color: rgb()/rgba() in 0 to 255, or color(srgb …) in 0 to 1 (what color-mix() computes to).
-function luminance(css) {
-  const scale = /^color\(srgb/.test(css) ? 1 : 255;
-  const [r, g, b] = css.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => v / scale)
-    .map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
-
-// The script behind the form, stood in for: answers what reply says and keeps what it was sent.
-async function standIn(page, reply = { ok: true }, status = 200) {
-  const sent = [];
-  await page.route(SCRIPT, route => {
-    sent.push(new URLSearchParams(route.request().postData() || ''));
-    return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(reply) });
-  });
-  return sent;
-}
-
-async function fill(page, values) {
-  const form = page.locator('#hm-form');
-  for (const [label, value] of Object.entries(values)) await form.getByLabel(label, { exact: true }).fill(value);
-}
-
-// The hero (Dec 2, the "Meet corantic" redesign): the news pill (the FPV post), "Meet corantic" (Ryan, 09:47), the
-// tagline (Ryan, 11:13: "a post training platform for non machine learning specialists."), and the ways in (Ryan, Nov
-// 26: "have book a demo and like start training for the sign up thing but have them in the top text thing"): Book a
-// demo (the booking page) and Start training (the app's sign-up); the header has Log in and Book a demo.
-const DEMO = 'https://cal.com/ryan-tian-12q9bf/heura-studios-demo';
-test('the hero: the news, the headline, the tagline, Book a demo and Start training; the header has Log in and Book a demo', async () => {
+test('the hero: the headline, the lead, Request access and See how it works', async () => {
   const { page, errors, close } = await open('/');
-  assert.equal(await page.title(), 'Post-training for AI-native companies – Corantic');
-  assert.equal(await page.locator('h1').innerText(), 'Meet corantic');
-  assert.equal((await page.locator('.hm-hero .hm-lead').innerText()).replace(/\s+/g, ' '),
-    'A post-training platform for non-machine learning specialists');
-  assert.equal(await page.locator('.hm-hero .hm-lead br').count(), 1, 'two lines');
-  const news = page.locator('.hm-news');
-  assert.equal((await news.innerText()).replace(/\s+/g, ' ').trim(), 'New Arche flies an FPV drone at 120 km/h');
-  assert.equal(await news.getAttribute('href'), '/blog/arche-in-hardware-fpv-drones/');
-  assert.deepEqual(await page.locator('.hm-hero .ov-btn').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href'), a.classList.contains('ov-btn-primary')])),
-    [['Book a demo', DEMO, true], ['Start training', 'https://app.heurastudios.com/signup', false]]);
-  const [h1, lead, pill] = await Promise.all(['h1', '.hm-hero .hm-lead', '.hm-news'].map(s => page.locator(s).boundingBox()));
-  assert.ok(pill.y + pill.height <= h1.y && lead.y >= h1.y + h1.height, 'the news, the headline, then the tagline');
-  assert.equal(await page.locator('header').getByRole('link', { name: 'Book a demo', exact: true }).count(), 1);
-  assert.equal(await page.getByRole('link', { name: 'Sign up', exact: true }).count(), 0, 'no Sign up on the home page');
-  assert.equal(await page.locator('header').getByRole('link', { name: 'Log in', exact: true }).count(), 1);
+  assert.equal(await page.title(), 'Fault testing for AI lab agents – Corantic');
+  assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' '), 'Fault-test your lab agents before they touch real hardware.');
+  assert.equal(await page.locator('h1').count(), 1);
   const description = await page.locator('meta[name="description"]').getAttribute('content');
-  assert.match(description, /^Post-training for AI-native companies\. Fine-tune the base on your team’s examples\. Test every version on your eval set\./);
-  assert.doesNotMatch(description, /Grounding/);
+  assert.match(description, /^Corantic simulates lab instruments that fail the way real hardware does\./);
+  const hero = page.locator('#top');
+  assert.equal(await hero.getByRole('link', { name: 'Request access' }).first().getAttribute('href'),
+    `mailto:${EMAIL}?subject=Corantic%20access%20request`);
+  assert.equal(await hero.getByRole('link', { name: 'See how it works' }).getAttribute('href'), '#how');
   assert.deepEqual(errors, []);
   await close();
 });
 
-// As in the design: the words centred over the photograph, the buttons side by side under the tagline (one over the
-// other on a phone), the header over the photograph, the photograph fading out behind the top of the recording.
-test('the hero: centred, its buttons under the tagline, inside the margins, 44px to tap; the header and the hero over the photograph', async () => {
-  for (const width of [320, 375, 390, 600, 834, 900, 1024, 1280, 1600]) {
-    const { page, close } = await open('/', { viewport: { width, height: 860 }, reducedMotion: 'reduce' });
-    const where = `${width}px`;
-    const [h1, lead, demo, start] = await Promise.all(['h1', '.hm-hero .hm-lead', '.hm-hero-acts .ov-btn-primary', '.hm-hero-acts .hm-btn-glass']
-      .map(s => page.locator(s).boundingBox()));
-    const wrap = await page.locator('.hm-hero-body').evaluate(e => {
-      const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-      return [r.left + parseFloat(cs.paddingLeft), r.right - parseFloat(cs.paddingRight)];
-    });
-    const middle = (wrap[0] + wrap[1]) / 2;
-    for (const [name, b] of [['the headline', h1], ['the tagline', lead]]) {
-      assert.ok(Math.abs(b.x + b.width / 2 - middle) <= 2, `${where}: ${name} centred`);
-    }
-    for (const [name, b] of [['Book a demo', demo], ['Start training', start]]) {
-      assert.ok(b.x >= wrap[0] - 0.5 && b.x + b.width <= wrap[1] + 0.5, `${where}: ${name} inside the margins`);
-      assert.ok(b.height >= 44, `${where}: ${name} is a tap target`);
-      assert.ok(b.y >= lead.y + lead.height, `${where}: ${name} under the tagline`);
-    }
-    if (Math.abs(demo.y - start.y) <= 1) {   // side by side: the pair centred, Book a demo first
-      assert.ok(demo.x + demo.width <= start.x, `${where}: Book a demo, then Start training`);
-      assert.ok(Math.abs((demo.x + start.x + start.width) / 2 - middle) <= 2, `${where}: the pair centred`);
-    } else {   // one over the other, each centred
-      assert.ok(start.y >= demo.y + demo.height && width < 600, `${where}: Start training under Book a demo, only on a phone`);
-      for (const b of [demo, start]) assert.ok(Math.abs(b.x + b.width / 2 - middle) <= 2, `${where}: centred`);
-    }
-    const look = await page.evaluate(() => {
-      const photo = document.querySelector('.hm-photo').getBoundingClientRect(), header = document.querySelector('header').getBoundingClientRect();
-      const frame = document.querySelector('.hm-frame').getBoundingClientRect();
-      return { photo: [photo.top + scrollY, photo.bottom + scrollY], header: [header.top + scrollY, header.bottom + scrollY],
-        frame: [frame.top + scrollY, frame.bottom + scrollY], image: getComputedStyle(document.querySelector('.hm-photo')).backgroundImage };
-    });
-    assert.match(look.image, /\/img\/backdrops\/mountains\.webp/, where);
-    assert.ok(look.photo[0] === 0 && look.header[0] === 0 && look.header[1] <= look.photo[1], `${where}: the header over the photograph, at the top`);
-    assert.ok(look.photo[1] > look.frame[0] && look.photo[1] < look.frame[1], `${where}: the photograph runs behind the top of the recording`);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${where}: nothing scrolls sideways`);
-    await close();
-  }
-});
-
-test('the header and the footer go to sections that exist', async () => {
+test('every button goes somewhere real: email for access and contact, the app for the console, Terms and Privacy', async () => {
   const { page, close } = await open('/');
-  const header = await page.locator('header a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
-  // (Oct 29: Tools is a page of its own, /tools/, each tool with its recording; Nov 18: Log in and Sign up, the app's)
-  assert.deepEqual(header, [['corantic', '/'], ['Tools', '/tools/'], ['Datasets', '/datasets/'], ['Blog', '/blog/'],
-    ['Asteria waitlist', '/asteria/'], ['Log in', 'https://app.heurastudios.com/login'], ['Book a demo', DEMO]]);
-  assert.deepEqual(await page.locator('footer nav').first().locator('a').allTextContents(),
-    ['Tools', 'Datasets', 'Start training', 'Blog']);
-  assert.equal(await page.locator('footer nav').first().getByRole('link', { name: 'Tools' }).getAttribute('href'), '/tools/');
-  assert.equal(await page.locator('footer nav').first().getByRole('link', { name: 'Start training' }).getAttribute('href'),
-    'https://app.heurastudios.com/signup');
-  assert.equal(await page.locator('main #inquire').count(), 1);
-  assert.equal(await page.locator('main #tools').count(), 0, 'the tools are on their own page now');
-  assert.equal(await page.getByRole('link', { name: 'Get started' }).count(), 0);
+  const links = await page.locator('a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
+  for (const [text, href] of links) {
+    if (text === 'Request access') assert.equal(href, `mailto:${EMAIL}?subject=Corantic%20access%20request`, text);
+  }
+  const map = Object.fromEntries(links);
+  assert.equal(map['Open the console'], 'https://app.corantic.com');
+  assert.equal(map['Request the full report'], `mailto:${EMAIL}?subject=Corantic%20report%20request`);
+  assert.equal(map['Contact us'], `mailto:${EMAIL}`);
+  assert.equal(map['Terms of Service'], '/terms/');
+  assert.equal(map['Privacy Policy'], '/privacy/');
+  assert.ok(!links.some(([, href]) => href === '#start' || href === '#'), 'no button left pointing at nothing');
   await close();
 });
 
-test('Log in is in the header, once: not in the hero, the inquiry form or the footer', async () => {
+test('every link inside the page lands on a section that exists', async () => {
   const { page, close } = await open('/');
-  const logins = page.locator('a[href^="https://app.heurastudios.com/login"]');
-  assert.equal(await logins.count(), 1);
-  assert.equal(await page.locator('header').getByRole('link', { name: 'Log in', exact: true }).count(), 1);
-  for (const where of ['.hm-hero', '#inquire', 'footer']) {
-    assert.equal(await page.locator(where).getByRole('link', { name: /log in|sign in/i }).count(), 0, where);
+  const targets = await page.locator('a[href^="#"]').evaluateAll(as => [...new Set(as.map(a => a.getAttribute('href').slice(1)))]);
+  assert.ok(targets.length >= 6, targets.join(', '));
+  for (const id of targets) assert.equal(await page.locator(`[id="${id}"]`).count(), 1, `#${id}`);
+  await close();
+});
+
+test('every logo and picture loads, from the site itself, with its own size set', async () => {
+  const { page, failed, close } = await open('/');
+  await page.evaluate(async () => {
+    for (const img of document.images) { img.loading = 'eager'; if (!img.complete) await new Promise(r => { img.onload = img.onerror = r; }); }
+  });
+  const imgs = await page.locator('img').evaluateAll(list => list.map(i => ({ src: i.getAttribute('src'), ok: i.naturalWidth > 0, w: i.getAttribute('width'), h: i.getAttribute('height') })));
+  assert.ok(imgs.length >= 20, `${imgs.length} images`);
+  for (const i of imgs) {
+    assert.ok(i.ok, `${i.src} loads`);
+    assert.match(i.src, /^\/img\/landing\//, i.src);
+    assert.ok(i.w && i.h, `${i.src} has width and height`);
+  }
+  assert.deepEqual(failed, []);
+  await close();
+});
+
+test('the code window: Campaign and Runner swap the output and the title, and say which one is showing', async () => {
+  const { page, close } = await open('/');
+  const campaign = page.locator('[data-tab="campaign"]');
+  const runner = page.locator('[data-tab="runner"]');
+  assert.equal(await campaign.getAttribute('aria-pressed'), 'true');
+  assert.ok(await page.locator('[data-panel="campaign"]').isVisible());
+  assert.ok(!(await page.locator('[data-panel="runner"]').isVisible()));
+  assert.equal(await page.locator('#win-title').innerText(), 'corantic — campaign.py');
+  await runner.click();
+  assert.equal(await runner.getAttribute('aria-pressed'), 'true');
+  assert.equal(await campaign.getAttribute('aria-pressed'), 'false');
+  assert.ok(await page.locator('[data-panel="runner"]').isVisible());
+  assert.ok(!(await page.locator('[data-panel="campaign"]').isVisible()));
+  assert.equal(await page.locator('#win-title').innerText(), 'corantic — flex_live.py');
+  await campaign.click();
+  assert.ok(await page.locator('[data-panel="campaign"]').isVisible());
+  await close();
+});
+
+test('the campaign numbers are the real ones: 48 and 24 wrong plates of 120, lines 56, 40 and 50 first', async () => {
+  const { page, close } = await open('/');
+  const text = await page.locator('#results').innerText();
+  for (const s of ['40%', '20%', '48', '24', '13 of 53 became wrong plates', '9 of 18 became wrong plates', '2 of 2 became wrong plates']) {
+    assert.ok(text.includes(s), s);
   }
   await close();
 });
 
-// Links to the old Request access form (/#request: old emails, old posts) still land on the form that took its place.
-test('an old link to /#request lands on the inquiry form, 32px under the top of the screen', async () => {
-  const { page, close } = await open('/#request');
-  // the page scrolls there smoothly, and stops with the heading 32px under the top (the header scrolls away since Dec 2)
-  await page.waitForFunction(() => Math.abs(document.getElementById('hm-inquire-title').getBoundingClientRect().top - 32) <= 2,
-    null, { timeout: 5000 });
-  const [form, header] = await Promise.all(['#hm-inquire-title', '.ov-top'].map(sel => page.locator(sel).boundingBox()));
-  assert.ok(header.y + header.height <= 0 && form.y + form.height <= 860, `the heading in view (${form.y}), the header gone`);
-  assert.equal(await page.locator('#request').evaluate(el => el.closest('section').id), 'inquire');
-  await close();
-});
-
-test('the recording plays muted and looping, without controls, and Pause stops it', async () => {
-  const { page, errors, close } = await open('/');
-  const video = page.locator('.hm-video');
-  await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-  assert.deepEqual(await video.evaluate(v => [v.muted, v.loop, v.controls, v.playsInline]), [true, true, false, true]);
-  assert.match(await video.evaluate(v => v.currentSrc), /\/img\/notebook-run-dark\.(webm|mp4)$/);
-  assert.equal(await page.locator('#' + await video.getAttribute('aria-describedby')).innerText(),
-    'A sample model in corantic: its script.md, then Train v1, checked on its six test questions before and after, and live on a tie. Arche’s answers and its training are simulated here, so the run takes seconds.');
-  const toggle = page.getByRole('button', { name: 'Pause the recording' });
-  await toggle.click();
-  assert.equal(await video.evaluate(v => v.paused), true);
-  await page.getByRole('button', { name: 'Play the recording' }).click();
-  await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-  assert.deepEqual(errors, []);
-  await close();
-});
-
-test('the recording rests off screen and plays again when it comes back', async () => {
-  const { page, close } = await open('/');
-  await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-  await page.locator('#inquire').scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector('.hm-video').paused);
-  await page.locator('.hm-video').scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-  await close();
-});
-
-// The Studio's dark theme (Rosé Pine) in light and dark alike, as in the design: changing the appearance leaves the
-// recording as it is, and nothing loads again.
-test('in light and dark it plays the dark recording, and changing the appearance leaves it playing', async () => {
-  for (const scheme of ['light', 'dark']) {
-    const { page, close } = await open('/', { colorScheme: scheme });
-    const src = () => page.locator('.hm-video').evaluate(v => v.currentSrc);
-    await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-    assert.match(await src(), /notebook-run-dark\.(webm|mp4)$/, scheme);
-    assert.match(await page.locator('.hm-video').getAttribute('poster'), /notebook-run-dark\.webp$/, scheme);
-    const before = await src();
-    await page.getByRole('radiogroup', { name: 'Appearance' }).getByRole('radio', { name: scheme === 'dark' ? 'Light' : 'Dark' }).check();
-    await page.waitForTimeout(300);
-    assert.equal(await src(), before, `${scheme}: the same recording`);
-    await page.locator('.hm-video').scrollIntoViewIfNeeded();   // (the setting is in the footer: the recording rested)
-    await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
+for (const [width, height] of [[375, 812], [390, 844], [430, 932], [768, 1024], [1280, 860], [1440, 900]]) {
+  test(`at ${width}px nothing scrolls sideways, and every button is at least 44px tall`, async () => {
+    const { page, close } = await open('/', { viewport: { width, height } });
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(over <= 0, `${over}px too wide`);
+    const short = await page.locator('a.btn, button').evaluateAll(els => els
+      .filter(e => e.offsetParent !== null).map(e => [e.textContent.trim(), e.getBoundingClientRect().height]).filter(([, h]) => h < 43.5));
+    assert.deepEqual(short, []);
     await close();
+  });
+}
+
+test('on an iPhone the header keeps the logo and Request access, and the run rows stack: the instrument over what it said', async () => {
+  const { page, close } = await open('/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  assert.ok(!(await page.locator('.navlinks').isVisible()));
+  assert.ok(await page.locator('nav[aria-label="Main"]').getByRole('link', { name: 'Request access' }).isVisible());
+  const row = page.locator('.row').first();
+  const [device, said] = await row.locator(':scope > *').evaluateAll(els => [els[1], els[2]].map(e => e.getBoundingClientRect().top));
+  assert.ok(said > device + 8, `the message sits under the instrument (${device} → ${said})`);
+  const cols = await page.locator('.tiles').evaluate(g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
+  assert.equal(cols, 3);
+  await close();
+});
+
+test('the link preview is the new card: 1200 by 630, served from the site', async () => {
+  const { page, close } = await open('/');
+  const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+  assert.equal(og, 'https://corantic.com/img/landing/og.jpg');
+  assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'), og);
+  const file = path.join(buildSite(), 'img', 'landing', 'og.jpg');
+  const buf = fs.readFileSync(file);
+  // JPEG: find the SOF0/SOF2 marker for the size
+  let i = 2, size = null;
+  while (i < buf.length) {
+    const marker = buf.readUInt16BE(i);
+    const len = buf.readUInt16BE(i + 2);
+    if (marker === 0xffc0 || marker === 0xffc2) { size = [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)]; break; }
+    i += 2 + len;
   }
-});
-
-// The page's appearance is known before it paints (the head script), and either way it's the dark recording: the frame
-// shows its poster from the first paint, nothing else is fetched, and it loads once.
-for (const scheme of ['light', 'dark']) {
-  test(`a ${scheme} page fetches only the dark recording and poster, and loads it once`, async () => {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, colorScheme: scheme });
-    const page = await ctx.newPage();
-    const fetched = [];
-    page.on('request', r => { if (/\/img\/notebook-run/.test(r.url())) fetched.push(new URL(r.url()).pathname); });
-    await page.addInitScript(() => {
-      window.loads = 0;
-      const load = HTMLMediaElement.prototype.load;
-      HTMLMediaElement.prototype.load = function () { window.loads++; return load.call(this); };
-    });
-    await page.goto(server.url + '/');
-    await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-    assert.ok(fetched.length > 0);
-    for (const path of fetched) assert.match(path, /\/notebook-run-dark\./, `${scheme}: fetched ${path}`);
-    assert.match(await page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage), /notebook-run-dark\.webp/);
-    assert.equal(await page.evaluate(() => window.loads), 0, 'load() never: nothing to change');
-    await ctx.close();
-  });
-}
-
-// Ryan, Oct 24, 13:54: "like even the iphone thing too". On a phone the desktop recording was a stamp: phones get a
-// recording of the Studio at a phone's size (taps, drawn at 3x), in a frame of its shape. The .mp4 comes
-// first: every iPhone decodes H.264 itself, and it's the smaller file.
-const PHONE = { width: 390, height: 844 };
-for (const scheme of ['light', 'dark']) {
-  test(`on a phone (${scheme}) it plays the phone recording, in a frame of its shape, and fetches nothing else`, async () => {
-    const ctx = await browser.newContext({ viewport: PHONE, colorScheme: scheme, isMobile: true, hasTouch: true });
-    const page = await ctx.newPage();
-    const fetched = [];
-    page.on('request', r => { if (/\/img\/notebook-run/.test(r.url())) fetched.push(new URL(r.url()).pathname); });
-    await page.goto(server.url + '/');
-    await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-    const own = /\/img\/notebook-run-phone-dark\./;
-    assert.match(await page.locator('.hm-video').evaluate(v => v.currentSrc), own);
-    assert.match(await page.locator('.hm-video').getAttribute('poster'), own);
-    assert.match(await page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage), own);
-    const [w, h] = await page.locator('.hm-frame').evaluate(f => [f.clientWidth, f.clientHeight]);
-    assert.ok(Math.abs(w / h - 390 / 600) < 0.01, `the frame has the phone recording's shape (${w} x ${h})`);
-    assert.ok(fetched.length > 0);
-    for (const path of fetched) assert.match(path, own, `${scheme}: fetched ${path}`);
-    await ctx.close();
-  });
-}
-
-test('the recording is offered as an .mp4 first, the phone one to phones, even without JavaScript', async () => {
-  const { page, close } = await open('/', { javaScriptEnabled: false });
-  const sources = await page.locator('.hm-video source').evaluateAll(ss => ss.map(s => [s.getAttribute('media'), s.type,
-    s.getAttribute('src')]));
-  assert.deepEqual(sources, [
-    ['(max-width: 599px)', 'video/mp4', '/img/notebook-run-phone-dark.mp4'],
-    ['(max-width: 599px)', 'video/webm', '/img/notebook-run-phone-dark.webm'],
-    [null, 'video/mp4', '/img/notebook-run-dark.mp4'],
-    [null, 'video/webm', '/img/notebook-run-dark.webm'],
-  ]);
-  await close();
-  for (const scheme of ['light', 'dark']) {   // and the frame shows the phone poster on a phone
-    const phone = await open('/', { javaScriptEnabled: false, colorScheme: scheme, viewport: PHONE });
-    assert.match(await phone.page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage),
-      /notebook-run-phone-dark\.webp/, scheme);
-    await phone.close();
-  }
-});
-
-test('turning a phone to a wider screen changes to the desktop recording, and back', async () => {
-  const ctx = await browser.newContext({ viewport: PHONE, isMobile: true, hasTouch: true });
-  const page = await ctx.newPage();
-  await page.goto(server.url + '/');
-  await page.waitForFunction(() => /notebook-run-phone-dark\./.test(document.querySelector('.hm-video').currentSrc));
-  await page.setViewportSize({ width: 1024, height: 700 });
-  await page.waitForFunction(() => /\/notebook-run-dark\.(mp4|webm)$/.test(document.querySelector('.hm-video').currentSrc));
-  assert.match(await page.locator('.hm-video').getAttribute('poster'), /\/notebook-run-dark\.webp$/);
-  await page.setViewportSize(PHONE);
-  await page.waitForFunction(() => /notebook-run-phone-dark\./.test(document.querySelector('.hm-video').currentSrc));
-  await ctx.close();
-});
-
-test('without JavaScript the frame still shows the poster, in either appearance', async () => {
-  for (const scheme of ['light', 'dark']) {
-    const { page, close } = await open('/', { javaScriptEnabled: false, colorScheme: scheme });
-    assert.match(await page.locator('.hm-frame').evaluate(f => getComputedStyle(f).backgroundImage), /notebook-run-dark\.webp/, scheme);
-    await close();
-  }
-});
-
-test('Pause sits beside the caption, or below it on a phone, and is never part of the caption', async () => {
-  for (const width of [360, 390, 1280]) {
-    const { page, close } = await open('/', { viewport: { width, height: 860 } });
-    const caption = page.locator('figure.hm-film > figcaption');
-    assert.equal(await caption.count(), 1, `${width}: the figure's caption`);
-    assert.equal(await caption.locator('button').count(), 0, `${width}: Pause isn't in it`);
-    const [cap, pause, frame] = await page.evaluate(() => ['figure.hm-film > figcaption', '.hm-toggle', '.hm-frame']
-      .map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
-    if (width < 600) {
-      assert.ok(cap.width >= frame.width - 1, `${width}: the caption is as wide as the recording (${cap.width} of ${frame.width})`);
-      assert.ok(pause.top >= cap.bottom, `${width}: Pause below the caption`);
-    } else {
-      assert.ok(pause.left >= cap.right && pause.top < cap.bottom, `${width}: Pause beside the caption`);
-    }
-    await close();
-  }
-});
-
-test('with Reduce Motion the recording waits on its first frame until Play', async () => {
-  const { page, close } = await open('/', { reducedMotion: 'reduce' });
-  await page.waitForTimeout(800);
-  const video = page.locator('.hm-video');
-  assert.equal(await video.evaluate(v => v.paused), true);
-  assert.equal(await video.evaluate(v => v.currentTime), 0);
-  await page.getByRole('button', { name: 'Play the recording' }).click();
-  await page.waitForFunction(() => !document.querySelector('.hm-video').paused);
-  await page.getByRole('button', { name: 'Pause the recording' }).click();
-  assert.equal(await video.evaluate(v => v.paused), true);
+  assert.deepEqual(size, [1200, 630]);
   await close();
 });
 
-test('without JavaScript the recording shows its first frame with the browser’s controls, and nothing plays', async () => {
-  const { page, close } = await open('/', { javaScriptEnabled: false });
-  const video = page.locator('.hm-video');
-  assert.deepEqual(await video.evaluate(v => [v.controls, v.autoplay, v.paused, v.preload]), [true, false, true, 'none']);
-  assert.equal(await page.locator('.hm-toggle').isVisible(), false);
-  await close();
+test('the page is copied as it is: no front matter, so Jekyll leaves it alone', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(src.startsWith('<!doctype html>'), 'no front matter');
+  assert.equal(fs.readFileSync(path.join(buildSite(), 'index.html'), 'utf8'), src);
 });
 
-// The Tools section (Ryan, Oct 24) is the Tools page now (Oct 29): _tests/tools.test.js.
-
-// Ryan, 11:06: "remove the title what it does and what it doesnt like make it sound better". A spec sheet in its place:
-// one row per part, saying exactly what each is (supervised fine-tuning, 2B, OpenAI-compatible), so nothing it can't do
-// is claimed and nothing needs a "doesn't" list.
-test('Specifications: one row per part, in place of what it does and doesn’t', async () => {
-  const { page, close } = await open('/');
-  const specs = page.locator('#specs');
-  assert.equal(await specs.locator('h2').innerText(), 'Specifications');
-  assert.deepEqual(await specs.locator('dt').allInnerTexts(),
-    ['Base model', 'Training', 'Training data', 'Evaluation', 'Promotion', 'Serving', 'Export', 'Access']);
-  const row = async (term) => (await specs.locator('dl > div', { has: page.locator('dt', { hasText: new RegExp(`^${term}$`) }) })
-    .locator('dd').innerText()).replace(/\s+/g, ' ');
-  // (Ryan, Dec 2: "THE RECORDINGS LOGO AND HEURA ARCHE": the model is Arche here)
-  assert.match(await row('Base model'), /^Arche, 2B, built on Qwen3-VL-2B-Instruct\. Or a model you bring: Claude, GPT, Gemini, or any model behind an OpenAI-compatible server\.$/);
-  assert.match(await row('Training'), /^Supervised fine-tuning: LoRA adapters on Arche, or OpenAI’s fine-tuning API for its fine-tunable models\.$/);
-  assert.match(await row('Training data'), /plus a replay mix of Arche’s own data so the base keeps its general skills\. Answers written by Claude, GPT or Gemini never enter a training set\.$/);
-  assert.doesNotMatch(await page.locator('main').innerText(), /Heura/, 'no Heura on the page');
-  assert.match(await row('Evaluation'), /^Every run is scored on the eval set before and after it trains\.$/);
-  assert.match(await row('Promotion'), /^A checkpoint that scores lower than the live one is held back\. Only the owner can promote it by hand\.$/);
-  assert.match(await row('Serving'), /\/v1\/chat\/completions and \/v1\/models/);
-  assert.match(await row('Export'), /Apache-2\.0 licence and a NOTICE for Qwen\.$/);
-  assert.match(await row('Access'), /^The owner keeps the base model, the eval set, promotion, keys and exports\.$/);
-  const text = await page.evaluate(() => document.body.innerText);
-  for (const gone of ['What it does', 'It doesn’t', 'doesn’t yet']) assert.ok(!text.includes(gone), gone);
-  assert.ok(!text.includes('Operators bring the signal.'), 'said where the tools are: the Tools page (tools.test.js)');
-  // (Ryan, Oct 26: the line under Request access was "just yap"; the inquiry form keeps it that way: the heading alone)
-  assert.equal(await page.locator('#inquire .ov-section-lead').count(), 0);
-  for (const gone of ['contract with Ostravanne', 'A founder checks every request']) assert.ok(!text.includes(gone), gone);
-  await close();
-});
-
-test('Inquiries asks for a name, an email and a question, and a company and a role if they like', async () => {
-  const { page, close } = await open('/');
-  assert.equal(await page.locator('#inquire h2').innerText(), 'Inquiries');
-  const form = page.locator('#hm-form');
-  assert.equal(await form.getAttribute('action'), SCRIPT);
-  assert.equal(await form.getAttribute('method'), 'post');
-  for (const [label, required] of [['Name', true], ['Email', true], ['Company', false], ['Role', false], ['Question', true]]) {
-    assert.equal(await form.getByLabel(label, { exact: true }).evaluate(i => i.required), required, label);
-  }
-  assert.equal(await form.getByLabel('Question', { exact: true }).evaluate(t => [t.tagName, t.maxLength].join(' ')), 'TEXTAREA 2000');
-  assert.equal(await form.locator('input[name="kind"]').inputValue(), 'inquiry');
-  assert.equal(await form.getByRole('button').innerText(), 'Send inquiry');
-  assert.match(await form.locator('.hm-fine').innerText(), /^A founder replies by email\. These details are used only to reply to you\./);
-  // under the heading, nothing (no Log in: it's in the header now)
-  assert.deepEqual(await page.locator('#inquire .ov-head > *').evaluateAll(es => es.map(e => e.className || e.tagName)),
-    ['ov-h2']);
-  await close();
-});
-
-test('sending an inquiry posts every field and says a founder will reply', async () => {
-  const { page, errors, close } = await open('/');
-  const sent = await standIn(page);
-  await fill(page, { 'Name': ' Ann Lee ', 'Email': 'ann@acme.co', 'Company': 'Acme', 'Role': 'Head of ML',
-    'Question': 'Can we train on our own support tickets?\nAnd export the result?' });
-  await page.getByRole('button', { name: 'Send inquiry' }).click();
-  const done = page.locator('#hm-done');
-  await done.waitFor();
-  assert.match(await done.innerText(), /Inquiry sent\s+A founder will reply to ann@acme\.co\./);
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'hm-done');
-  assert.equal(await page.locator('#hm-form').isVisible(), false);
-  const got = Object.fromEntries(sent[0]);
-  assert.deepEqual([got.name, got.email, got.company, got.role, got.message, got.kind, got.from, got.js, got.website],
-    ['Ann Lee', 'ann@acme.co', 'Acme', 'Head of ML', 'Can we train on our own support tickets?\nAnd export the result?',
-      'inquiry', '/', '1', '']);
-  assert.doesNotMatch(await done.innerText(), /\bwe\b/i, 'the page never says "we", and nor does what it says after sending');
-  assert.deepEqual(errors, []);
-  await close();
-});
-
-test('an inquiry without a company or a role goes too', async () => {
-  const { page, close } = await open('/');
-  const sent = await standIn(page);
-  await fill(page, { 'Name': 'Bo', 'Email': 'bo@example.com', 'Question': 'What does the Studio plan include?' });
-  await page.getByRole('button', { name: 'Send inquiry' }).click();
-  await page.locator('#hm-done').waitFor();
-  const got = Object.fromEntries(sent[0]);
-  assert.deepEqual([got.company, got.role], ['', '']);
-  await close();
-});
-
-test('an inquiry says where the person came from: the page’s utm tags, like the waitlist’s joins', async () => {
-  const { page, close } = await open('/?utm_source=launch&utm_medium=email');
-  const sent = await standIn(page);
-  await fill(page, { 'Name': 'Ann', 'Email': 'ann@acme.co', 'Question': 'Hi' });
-  await page.getByRole('button', { name: 'Send inquiry' }).click();
-  await page.locator('#hm-done').waitFor();
-  assert.equal(Object.fromEntries(sent[0]).from, '/?utm_source=launch&utm_medium=email');
-  await close();
-});
-
-test('a missing name, an email that does not look like one, or a missing question is caught before anything is sent', async () => {
-  const { page, close } = await open('/');
-  const sent = await standIn(page);
-  const send = () => page.getByRole('button', { name: 'Send inquiry' }).click();
-  const form = page.locator('#hm-form');
-  await send();
-  assert.equal(await page.locator('#hm-error').innerText(), 'Enter your name.');
-  assert.equal(await form.getByLabel('Name', { exact: true }).getAttribute('aria-invalid'), 'true');
-  await fill(page, { 'Name': 'Ann', 'Email': 'ann@acme' });
-  await send();
-  assert.equal(await page.locator('#hm-error').innerText(), 'Enter your email, like you@company.com.');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'hm-email');
-  await fill(page, { 'Email': 'ann@acme.co', 'Question': '   ' });
-  await send();
-  assert.equal(await page.locator('#hm-error').innerText(), 'Write your question.');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'hm-message');
-  assert.equal(sent.length, 0);
-  await close();
-});
-
-test('an error is announced and tied to its field, which keeps its red edge while focused', async () => {
-  const { page, close } = await open('/');
-  const sent = await standIn(page);
-  const error = page.locator('#hm-error');
-  // in the accessibility tree before there's anything to say, so the first message is announced like the rest
-  assert.notEqual(await error.evaluate(e => getComputedStyle(e).display), 'none');
-  assert.equal(await error.getAttribute('role'), 'alert');
-  await fill(page, { 'Name': 'Ann', 'Email': 'ann@acme.co' });
-  const send = () => page.getByRole('button', { name: 'Send inquiry' }).click();
-  await send();
-  const question = page.locator('#hm-message');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'hm-message');
-  assert.equal(await question.getAttribute('aria-invalid'), 'true');
-  assert.equal(await question.getAttribute('aria-describedby'), 'hm-error');
-  await page.waitForFunction(() => getComputedStyle(document.activeElement).borderTopColor === 'rgb(180, 35, 24)',
-    null, { timeout: 2000 });   // red while focused (after the border's short transition)
-  await fill(page, { 'Question': 'Hi', 'Email': 'ann' });   // now the email is the one to fix
-  await send();
-  assert.equal(await question.getAttribute('aria-describedby'), null);
-  assert.equal(await question.getAttribute('aria-invalid'), null);
-  assert.equal(await page.locator('#hm-email').getAttribute('aria-describedby'), 'hm-error');
-  assert.equal(sent.length, 0);
-  await close();
-});
-
-for (const [what, reply, status] of [['the script is down', { ok: true }, 500], ['the script is busy', { ok: false, error: 'busy' }, 200]]) {
-  test(`when ${what}, the form stays, keeps what was typed and says to try again`, async () => {
-    const { page, close } = await open('/');
-    await standIn(page, reply, status);
-    await fill(page, { 'Name': 'Ann', 'Email': 'ann@acme.co', 'Question': 'What does it cost?' });
-    const button = page.getByRole('button', { name: 'Send inquiry' });
-    await button.click();
-    await page.waitForFunction(() => /try again/i.test(document.getElementById('hm-error').textContent));
-    assert.equal(await page.locator('#hm-form').isVisible(), true);
-    assert.equal(await button.isEnabled(), true);
-    assert.equal(await page.locator('#hm-message').inputValue(), 'What does it cost?');
-    await close();
-  });
-}
-
-for (const [error, field, said] of [['company', 'hm-company', /company’s name/], ['message', 'hm-message', /up to 2,000 characters/],
-  ['email', 'hm-email', /email address/]]) {
-  test(`the script refusing the ${error} points at that field`, async () => {
-    const { page, close } = await open('/');
-    await standIn(page, { ok: false, error });
-    await fill(page, { 'Name': 'Ann', 'Email': 'ann@acme.co', 'Company': 'Acme', 'Question': 'Hi' });
-    await page.getByRole('button', { name: 'Send inquiry' }).click();
-    await page.waitForFunction(() => document.getElementById('hm-error').textContent !== '');
-    assert.equal(await page.evaluate(() => document.activeElement.id), field);
-    assert.match(await page.locator('#hm-error').innerText(), said);
-    await close();
-  });
-}
-
-for (const width of [320, 390, 1440]) {
-  test(`at ${width}px nothing scrolls sideways and no text is smaller than 11px`, async () => {
-    const { page, close } = await open('/', { viewport: { width, height: 800 } });
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
-    const tooSmall = await page.evaluate(() => {
-      const out = [];
-      for (const el of document.querySelectorAll('body *')) {
-        const text = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('');
-        if (!text) continue;
-        const shown = el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true });
-        if (shown && parseFloat(getComputedStyle(el).fontSize) < 11) out.push(text);
-      }
-      return out;
-    });
-    assert.deepEqual(tooSmall, []);
-    await close();
-  });
-}
-
-for (const width of [1280, 834, 375]) {
-  test(`at ${width}px the headline is centred on the page, and every section heading starts on the page’s left edge`, async () => {
-    const { page, close } = await open('/', { viewport: { width, height: 860 } });
-    const got = await page.evaluate(() => {
-      const box = el => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
-      const h1 = box(document.querySelector('h1'));
-      const wrap = document.querySelector('.hm-hero-body'), cs = getComputedStyle(wrap), r = wrap.getBoundingClientRect();
-      return { middle: h1.left + h1.width / 2, page: (r.left + parseFloat(cs.paddingLeft) + r.right - parseFloat(cs.paddingRight)) / 2,
-        lefts: [...document.querySelectorAll('main h2')].map(h => Math.round(box(h).left)) };
-    });
-    assert.ok(Math.abs(got.middle - got.page) <= 2, `the headline centred (${got.middle} vs ${got.page})`);
-    for (const x of got.lefts) assert.ok(Math.abs(x - got.lefts[0]) <= 4, `${got.lefts}`);
-    await close();
-  });
-}
-
-for (const scheme of ['light', 'dark']) {
-  test(`secondary text reads at 4.5:1 or more (${scheme})`, async () => {
-    const { page, close } = await open('/', { colorScheme: scheme });
-    const pairs = await page.evaluate(() => ['.hm-caption', '.hm-specs dd', '.hm-fine', '.ov-top-login'].map(sel => {
-      const el = document.querySelector(sel);
-      let bg = 'rgba(0, 0, 0, 0)';
-      for (let e = el; e && /rgba\(.*, 0\)$/.test(bg); e = e.parentElement) bg = getComputedStyle(e).backgroundColor;
-      return [sel, getComputedStyle(el).color, /rgba\(.*, 0\)$/.test(bg) ? getComputedStyle(document.documentElement).backgroundColor : bg];
-    }));
-    for (const [sel, fg, bg] of pairs) assert.ok(ratio(fg, bg) >= 4.5, `${sel}: ${fg} on ${bg}`);
-    await close();
-  });
-}
-
-test('the appearance setting offers System, Light and Dark; Dark sticks across pages, System gives it back', async () => {
-  const { page, ctx, close } = await open('/', { colorScheme: 'light' });
-  const group = page.getByRole('radiogroup', { name: 'Appearance' });
-  assert.deepEqual(await group.getByRole('radio').evaluateAll(rs => rs.map(r => r.labels[0].textContent.trim())), ['System', 'Light', 'Dark']);
-  await group.getByRole('radio', { name: 'Dark' }).check();
-  assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'dark');
-  const other = await ctx.newPage();
-  await other.goto(server.url + '/waitlist/');
-  assert.equal(await other.evaluate(() => document.documentElement.getAttribute('data-theme')), 'dark');
-  await group.getByRole('radio', { name: 'System' }).check();
-  assert.equal(await page.evaluate(() => localStorage.getItem('ov-theme')), null);
-  assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'light');
-  await close();
-});
-
-test('the page never says "we", nor the words the voice leaves out', async () => {
-  const { page, close } = await open('/');
-  const text = await page.evaluate(() => document.body.innerText);
-  assert.doesNotMatch(text, /\bwe\b|\bwe'll\b|\bwe're\b|\bwe’ll\b|\bwe’re\b/i);
-  assert.doesNotMatch(text, /no code|build your own AI|cheaper than|AI-powered|seamless|unlock|supercharge|!/i);
-  await close();
-});
-
-test('nothing but the recording moves, and nothing rises into place', async () => {
-  const { page, close } = await open('/');
-  await page.waitForTimeout(1200);
-  assert.deepEqual(await page.evaluate(() => document.getAnimations().map(a => a.animationName || a.transitionProperty || 'x')), []);
-  assert.equal(await page.locator('[data-reveal], [data-parallax]').count(), 0);
-  await close();
+test('search engines still find it: the sitemap lists the home page, once', async () => {
+  // (a static file isn't one of Jekyll's pages, so sitemap.xml adds it itself)
+  const sitemap = await (await fetch(server.url + '/sitemap.xml')).text();
+  assert.equal(sitemap.match(/<loc>https:\/\/corantic\.com\/<\/loc>/g)?.length, 1, sitemap.slice(0, 400));
+  assert.match(sitemap, /<loc>https:\/\/corantic\.com\/tools\/<\/loc>/);
 });

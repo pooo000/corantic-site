@@ -86,7 +86,8 @@ function isPicture(shot, alone, x, y0, y1) {
 }
 
 test('pulled on past its end: more footer all the way across; on a computer, the picture (the home page: more footer)', async () => {
-  for (const path of ['/', '/tools/']) {
+  // (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header and footer; home.test.js)
+  for (const path of ['/tools/']) {
     for (const [width, height] of [[1600, 1000], [1280, 900], [768, 1024], [390, 844]]) {
       const picture = width >= 1024 && path !== '/';   // (the backdrop)
       for (const scheme of ['light', 'dark']) {
@@ -103,7 +104,8 @@ test('pulled on past its end: more footer all the way across; on a computer, the
 });
 
 test('pulled on past its top: on a phone or a tablet, the page’s own color; on a computer, the picture (the home page: its own grey)', async () => {
-  for (const path of ['/', '/tools/']) {
+  // (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header and footer; home.test.js)
+  for (const path of ['/tools/']) {
     for (const [width, height] of [[1600, 1000], [1024, 768], [390, 844]]) {
       const computer = width >= 1024;
       for (const scheme of ['light', 'dark']) {

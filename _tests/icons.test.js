@@ -102,7 +102,8 @@ test('each icon is the logo: its lines in white on a black tile, and favicon.svg
 });
 
 test('every page shares as Corantic: the site name, the card with its size and words, a large card on X', async () => {
-  for (const p of PAGES) {
+  // (the home page has its own card since Dec 13, 2026: img/landing/og.jpg, in home.test.js)
+  for (const p of PAGES.filter(p => p !== '/')) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await page.goto(server.url + p);
