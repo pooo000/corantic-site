@@ -14,6 +14,10 @@ const FAMILY = 'Roboto Mono:ital,wght@0,300;0,500;1,300;1,500';
 // the blog's reading column is DM Sans (Ryan, Dec 1, 2026: "something more readable ... round and nice but also formal
 // enough"); the header and footer around it, and code in a post, stay as they were
 const READ = 'DM Sans:ital,wght@0,400;0,700;1,400;1,700';
+// the home page is a page of its own (Dec 15, 2026, the "monster" landing page Ryan said to ship): Roboto Mono headings,
+// DM Sans text and an Instrument Serif italic accent, as its canvas has them
+const HOME = ['DM Sans:wght@400;500;600', 'Instrument Serif:ital@1', 'Roboto Mono:wght@300;400;500'];
+const HOME_WORDS = { 'Roboto Mono': ['300', '400', '500'], 'DM Sans': ['400', '500', '600'], 'Instrument Serif': ['400'] };
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 // the repo's files that make the site: pages, layouts, posts, styles, scripts and the config (not these tests)
@@ -48,7 +52,7 @@ test('every page and layout asks Google Fonts for Roboto Mono at 300 and 500 and
     const links = [...html.matchAll(/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/[^"]*)">/g)]
       .map(m => new URL(m[1]));
     assert.equal(links.length, 1, `${f}: one Google Fonts stylesheet`);
-    assert.deepEqual(links[0].searchParams.getAll('family'), [FAMILY, READ], f);
+    assert.deepEqual(links[0].searchParams.getAll('family'), f === 'index.html' ? HOME : [FAMILY, READ], f);
     assert.equal(links[0].searchParams.get('display'), 'swap', `${f}: the words show while the font loads`);
     assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">/, f);
     assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>/, f);
@@ -93,7 +97,7 @@ async function checkWords(url, p) {
   try {
     const page = await ctx.newPage();
     await page.goto(url + p);
-    const words = await page.evaluate(() => [...document.querySelectorAll('body *')]
+    const words = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => !el.matches('script, style, template'))
       .filter(el => el.matches('input:not([type=hidden])') || [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
       .map(el => {
         const s = getComputedStyle(el);
@@ -102,6 +106,16 @@ async function checkWords(url, p) {
           blog: Boolean(el.closest('.bl-main')) };
       }));
     assert.ok(words.length > 20, `${p}: words found`);
+    if (p === '/') {
+      for (const w of words) {
+        if (w.code) { assert.match(w.family, /monospace$/, `${p}: ${w.what}`); continue; }
+        const family = Object.keys(HOME_WORDS).find(name => w.family.startsWith(`${name}, `));
+        assert.ok(family, `${p}: ${w.what} in ${w.family}`);
+        assert.ok(HOME_WORDS[family].includes(w.weight), `${p}: ${w.what} at ${w.weight}`);
+        if (family === 'Instrument Serif') assert.equal(w.style, 'italic', `${p}: ${w.what}`);
+      }
+      return words;
+    }
     for (const w of words) {
       if (w.code) { assert.match(w.family, /monospace$/, `${p}: ${w.what}`); continue; }
       assert.match(w.family, w.blog ? /^DM Sans, / : /^Roboto Mono, /, `${p}: ${w.what}`);
@@ -113,7 +127,7 @@ async function checkWords(url, p) {
   }
 }
 
-test('every word on every page is set in Roboto Mono, Light or Medium (300 or 500)', async () => {
+test('every word on every page is set in Roboto Mono, Light or Medium (300 or 500); the home page in the fonts it loads', async () => {
   for (const p of ['/', '/tools/', '/datasets/', '/waitlist/', '/privacy/', '/terms/']) await checkWords(server.url, p);
 });
 
