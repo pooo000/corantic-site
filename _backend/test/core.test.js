@@ -144,7 +144,7 @@ function withMail(rows = [], opts = {}) {
 }
 
 test('the founders are the four new heurastudios.com addresses', () => {
-  assert.deepEqual(FOUNDERS, ['ryan@heurastudios.com', 'william@heurastudios.com', 'tsun@heurastudios.com',
+  assert.deepEqual(FOUNDERS, ['ryan@corantic.com', 'william@heurastudios.com', 'tsun@heurastudios.com',
     'ethan@heurastudios.com']);
 });
 
@@ -155,7 +155,7 @@ test('a new request for access emails the four founders, with a reply-to of the 
   assert.deepEqual(r, { ok: true });
   assert.equal(sent.length, 1);
   const m = sent[0];
-  assert.equal(m.to, 'ryan@heurastudios.com,william@heurastudios.com,tsun@heurastudios.com,ethan@heurastudios.com');
+  assert.equal(m.to, 'ryan@corantic.com,william@heurastudios.com,tsun@heurastudios.com,ethan@heurastudios.com');
   assert.equal(m.replyTo, 'ann@acme.co');
   assert.equal(m.subject, 'Request for access: Ann Lee, Acme');
   for (const line of ['Name: Ann Lee', 'Work email: ann@acme.co', 'Company: Acme', 'Role: Head of ML',
@@ -266,7 +266,7 @@ test('an inquiry emails the four founders, with the person who asked as the repl
   handleInquiry({ ...ASK, message: 'Two things:\r\n\r\n\r\n1. Pricing\n2.   Exports  ' }, deps);
   assert.equal(sent.length, 1);
   const m = sent[0];
-  assert.equal(m.to, 'ryan@heurastudios.com,william@heurastudios.com,tsun@heurastudios.com,ethan@heurastudios.com');
+  assert.equal(m.to, 'ryan@corantic.com,william@heurastudios.com,tsun@heurastudios.com,ethan@heurastudios.com');
   assert.equal(m.replyTo, 'ann@acme.co');
   assert.equal(m.subject, 'Inquiry: Ann Lee, Acme');
   for (const line of ['Ann Lee sent an inquiry from heurastudios.com.', 'Name: Ann Lee', 'Email: ann@acme.co',

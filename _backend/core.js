@@ -8,7 +8,7 @@ var LIMITS = { email: 254, company: 100, from: 200, name: 100, role: 100, use: 1
 var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Every new request for access and every inquiry emails these four (Ryan, Nov 8, 2026), with the person who wrote as
 // the reply-to.
-var FOUNDERS = ['ryan@heurastudios.com', 'william@heurastudios.com', 'tsun@heurastudios.com', 'ethan@heurastudios.com'];
+var FOUNDERS = ['ryan@corantic.com', 'william@heurastudios.com', 'tsun@heurastudios.com', 'ethan@heurastudios.com'];
 
 // One line of plain text: control characters and runs of whitespace become single spaces.
 function oneLine_(v) {

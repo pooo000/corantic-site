@@ -1,7 +1,7 @@
 // corantic.com: the Privacy Policy (/privacy/) and the Terms of Service (/terms/), linked from every page's footer and
 // from the waitlist form's fine print. Since Dec 14, 2026 they are Corantic's own (Ryan: "change the privacy policy and
 // terms ... like now its the heurastudios one just redo it"): for the simulated lab at app.corantic.com and the three
-// websites, naming Corantic, Vancouver BC, with ryan@heurastudios.com to write to. The Heura Studios versions, dated
+// websites, naming Corantic, Vancouver BC, with ryan@corantic.com to write to. The Heura Studios versions, dated
 // pages until then, were deleted (Ryan: "Delete them").
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -73,7 +73,7 @@ test('the Terms are Corantic’s, for a simulated lab in private beta, and say w
   for (const said of [
     'These Terms are between you and Corantic (“we”, “us”), based in Vancouver, British Columbia, Canada.',
     'They cover our websites (corantic.com, docs.corantic.com and integrations.corantic.com), the hosted labs at app.corantic.com, and any Corantic software we give you',
-    'These Terms take effect on December 14, 2026.',
+    'These Terms take effect on December 16, 2026.',
     'A run that passes in Corantic does not mean a protocol, program or agent is safe, correct or ready for real equipment.',
     'The Services don’t connect to or control real instruments.',
     'Corantic is in private beta. You need an invite code from us',
@@ -85,10 +85,10 @@ test('the Terms are Corantic’s, for a simulated lab in private beta, and say w
     'or for any harm to people, equipment, samples or property that comes from using real equipment',
     'the greater of the fees you paid us in the 12 months before the claim or CAD $100',
     'These Terms are governed by the laws of British Columbia',
-    'Corantic, Vancouver, British Columbia, Canada. Email: ryan@heurastudios.com.']) {
+    'Corantic, Vancouver, British Columbia, Canada. Email: ryan@corantic.com.']) {
     assert.ok(all.includes(said), said);
   }
-  assert.equal(await page.locator('section[aria-labelledby="contact"] a').getAttribute('href'), 'mailto:ryan@heurastudios.com');
+  assert.equal(await page.locator('section[aria-labelledby="contact"] a').getAttribute('href'), 'mailto:ryan@corantic.com');
   assert.equal(await page.locator('meta[name="description"]').getAttribute('content'),
     'The terms between you and Corantic for corantic.com, its docs and the hosted labs at app.corantic.com.');
   assert.deepEqual(errors, []);
@@ -103,7 +103,7 @@ test('the Privacy Policy says what Corantic collects, that labs don’t last, an
     'Lab content', 'Settings in your browser', 'Technical data']);
   for (const said of [
     'Corantic (“we”, “us”) is based in Vancouver, British Columbia, Canada.',
-    'It takes effect on December 14, 2026.',
+    'It takes effect on December 16, 2026.',
     'The Services have no accounts or passwords, and we don’t use analytics or advertising.',
     'we do not use your lab content to train AI models',
     'Labs are held in the server’s memory, not saved to disk. When the server restarts, every lab and everything in it is deleted for good',
@@ -116,7 +116,7 @@ test('the Privacy Policy says what Corantic collects, that labs don’t last, an
     'Cal.com, Inc. (United States) runs our booking page.',
     'the labs run on hardware Corantic operates in Canada',
     'the Office of the Information and Privacy Commissioner for British Columbia',
-    'Privacy officer: Ryan Tian, ryan@heurastudios.com.']) {
+    'Privacy officer: Ryan Tian, ryan@corantic.com.']) {
     assert.ok(all.includes(said), said);
   }
   assert.equal(await page.locator('meta[name="description"]').getAttribute('content'),

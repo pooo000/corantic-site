@@ -168,7 +168,7 @@ test('a request for access emails the founders from Heura Studios, with a link t
   assert.deepEqual(JSON.parse(out.text), { ok: true });
   assert.equal(mails.length, 1);
   const m = mails[0];
-  assert.equal(m.to, 'ryan@heurastudios.com,william@heurastudios.com,tsun@heurastudios.com,ethan@heurastudios.com');
+  assert.equal(m.to, 'ryan@corantic.com,william@heurastudios.com,tsun@heurastudios.com,ethan@heurastudios.com');
   assert.equal(m.replyTo, 'ann@acme.co');
   assert.equal(m.name, 'Heura Studios');
   assert.equal(m.subject, 'Request for access: Ann Lee, Acme');

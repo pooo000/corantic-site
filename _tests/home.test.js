@@ -11,7 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { startServer, launch, buildSite } = require('./helpers');
 
-const EMAIL = 'ryan@heurastudios.com';
+const EMAIL = 'ryan@corantic.com';
 const ACCESS = `mailto:${EMAIL}?subject=Corantic%20access%20request`;
 let server, browser;
 test.before(async () => { server = await startServer(); browser = await launch(); });

@@ -89,16 +89,18 @@ test('"Email the founders" writes to Ryan, William, Tsun and Ethan at corantic.c
     const link = page.getByRole('link', { name: 'Email the founders' });
     assert.equal(await link.count(), 1, path);
     assert.equal(await link.getAttribute('href'),
-      'mailto:ryan@heurastudios.com,william@heurastudios.com,tsun@heurastudios.com,ethan@heurastudios.com', path);
+      'mailto:ryan@corantic.com,william@heurastudios.com,tsun@heurastudios.com,ethan@heurastudios.com', path);
     assert.deepEqual(errors, []);
     await close();
   }
 });
 
-// Nov 8, 2026 (Ryan: "were throwing away parent company emails"): every address on the site is at corantic.com.
+// Nov 8, 2026 (Ryan: "were throwing away parent company emails"): no parent-company addresses; every address on the site
+// is the team's own. Since Dec 16, 2026 (Ryan: "my email is ryan@corantic.com have that for everything now") Ryan's is
+// ryan@corantic.com; William's, Tsun's and Ethan's are still at heurastudios.com.
 // Since Dec 14, 2026 (Corantic's own Terms and Privacy Policy) both legal pages name Ryan alone: he is the privacy
-// officer, at ryan@heurastudios.com (Ryan's pick), and the Terms' contact.
-test('every email on the site is at corantic.com, and the legal pages name Ryan', async () => {
+// officer, at ryan@corantic.com (Ryan's pick), and the Terms' contact.
+test('every email on the site is at corantic.com or heurastudios.com, and the legal pages name Ryan', async () => {
   const pages = ['/', '/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/privacy/', '/terms/', '/waitlist/', '/blog/',
     '/blog/why-heura-studios-fits-small-business/', '/blog/heura-eval-004/', '/blog/sleep-training/',
     '/blog/what-teams-train/'];
@@ -107,7 +109,7 @@ test('every email on the site is at corantic.com, and the legal pages name Ryan'
     assert.doesNotMatch(await page.content(), /ostravanne\.com/i, path);
     for (const href of await page.locator('a[href^="mailto:"]').evaluateAll(as => as.map(a => a.getAttribute('href')))) {
       for (const to of href.slice('mailto:'.length).split('?')[0].split(',')) {
-        assert.match(to, /^[a-z]+@heurastudios\.com$/, `${path}: ${to}`);
+        assert.match(to, /^[a-z]+@(corantic|heurastudios)\.com$/, `${path}: ${to}`);
       }
     }
     assert.deepEqual(errors, [], path);
@@ -122,11 +124,11 @@ test('every email on the site is at corantic.com, and the legal pages name Ryan'
     return out;
   };
   const privacy = await contact('/privacy/');
-  assert.match(privacy.text, /Privacy officer: Ryan Tian, ryan@heurastudios\.com\./);
-  assert.deepEqual(privacy.to, ['mailto:ryan@heurastudios.com']);
+  assert.match(privacy.text, /Privacy officer: Ryan Tian, ryan@corantic\.com\./);
+  assert.deepEqual(privacy.to, ['mailto:ryan@corantic.com']);
   const terms = await contact('/terms/');
-  assert.match(terms.text, /Email: ryan@heurastudios\.com\./);
-  assert.deepEqual(terms.to, ['mailto:ryan@heurastudios.com']);
+  assert.match(terms.text, /Email: ryan@corantic\.com\./);
+  assert.deepEqual(terms.to, ['mailto:ryan@corantic.com']);
 });
 
 test('the waitlist page asks for a work email and a company name, nothing else', async () => {

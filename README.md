@@ -32,11 +32,12 @@ the live site (pooo000/heurastudios-site) until the rename is final.
   previous chats and covering everything ... like now its the heurastudios one just redo it") are Corantic's own, for
   the simulated lab: the three websites, the hosted labs at app.corantic.com (invite codes, the agent and console
   links, labs held in memory and wiped when the server restarts, nothing used to train AI models), the forms, the
-  booking page and email. They name Corantic, Vancouver, British Columbia (Ryan's pick), with ryan@heurastudios.com to
+  booking page and email. They name Corantic, Vancouver, British Columbia (Ryan's pick), with ryan@corantic.com to
   write to and Ryan as privacy officer, and say the beta is free and that a passing run doesn't make a protocol safe on
-  real equipment. Effective December 14, 2026. The Heura Studios versions (October 15, November 18, November 26) were
-  deleted, the dated pages too (Ryan: "Delete them"). Before relying on them: have a lawyer check both, and make the
-  name match the registered company once there is one.
+  real equipment. Effective December 16, 2026 (the December 14 text, with the contact moved to ryan@corantic.com, Ryan:
+  "my email is ryan@corantic.com have that for everything now"). The Heura Studios versions (October 15, November 18,
+  November 26) were deleted, the dated pages too (Ryan: "Delete them"). Before relying on them: have a lawyer check
+  both, and make the name match the registered company once there is one.
 - `_tests/brand.test.js` checks that no built page says Heura Studios.
 
 ## The "Meet corantic" redesign (Dec 2, 2026)
@@ -113,7 +114,7 @@ its header and its footer.
   the colored marks (Claude, Claude Code, Codex, Gemini CLI, Kiro, Amp) keep their colors, and the Any MCP client tile
   is the one white tile. The terminals are neutral grey, the CNC card stays light blue (the fault being shown), and
   the two gradient stages keep their colors. `theme-color` is black and `color-scheme` dark.
-- **Links:** Request access and Request the full report open an email to ryan@heurastudios.com with a subject; Open the
+- **Links:** Request access and Request the full report open an email to ryan@corantic.com with a subject; Open the
   console goes to app.corantic.com; the footer has Contact, Terms of Service and Privacy Policy.
 - **Phones:** under 641px the nav's section links hide, the buttons share their row, the instrument rows stack and the
   code window's text drops to 11px. Since Dec 14 (Ryan: "optimize the phone version ... it looks like its hella
@@ -223,7 +224,8 @@ given, and the page it was sent from); the waitlist page sends an email and a co
 page.
 
 The sheet ("Heura waitlist") and its bound Apps Script project of the same name are in ryan@heurastudios.com's
-Google Drive, since Nov 8, 2026; they run as that account. Every inquiry is emailed to ryan@, william@, tsun@ and
+Google Drive, since Nov 8, 2026; they run as that account. Every inquiry is emailed to ryan@corantic.com (since
+Dec 16, 2026; the deployed script keeps ryan@heurastudios.com until it is redeployed), william@, tsun@ and
 ethan@heurastudios.com (`FOUNDERS` in `_backend/core.js`), with the person who asked as the reply-to, however many
 times the same email writes; so is each new request for access from the old form (`kind=request`, still taken). Every
 QOL suggestion is emailed to contact@heurastudios.com (`CONTACT` in `_backend/core.js`), its subject the suggestion's
