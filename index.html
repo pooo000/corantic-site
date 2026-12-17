@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@1&family=Roboto+Mono:wght@300;400;500&display=swap">
 <style>
-/* Hallmark · v2.0.0 · custom by request: the True Metrics layout (chips over two-tone heads, a serif italic word in two heads, pure black dark mode) in Corantic's own voice · modes: light+dark · job: request access · signature: the scroll-scrubbed lab flight */
+/* Hallmark · v2.0.0 · custom by request: the True Metrics layout (chips over two-tone heads, a serif italic word in two heads, pure black dark mode) in Corantic's own voice · modes: light+dark · job: request access · signature: the four step cards that stack as the page scrolls */
 /* Hallmark · critique · the page argues that silent faults are the real risk, and every figure on it is a measured Corantic campaign result */
 /* Hallmark · waive 38iii · two heads, the hero and the close · Ryan asked for the True Metrics serif accent word in Corantic's heads */
 /* Hallmark · waive 7b · the dark page and its buttons sit on #000000 · Ryan asked for the whole dark mode page to be pure black */
@@ -128,17 +128,26 @@ body{margin:0;overflow-x:clip;background:var(--page)}
 .ibox{width:30px;height:30px;display:grid;place-items:center;border-radius:7px;box-shadow:inset 0 0 0 1px var(--rule-2);color:var(--ink-2)}
 .stat-n{margin:32px 0 0;font:300 clamp(36px,3.6vw,50px)/1 var(--f-head);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .stat-l{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--muted);max-width:24ch}
-/* world (scroll-world) */
-.world{border-top:1px solid var(--rule);position:relative}
-.world-pin{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr)}
-.world-side{border-right:1px solid var(--rule);padding:48px 32px 40px;box-sizing:border-box;min-width:0}
-.world-side .h2{font-size:clamp(26px,2.4vw,32px)}
-.ch-nav{margin:28px 0 0;padding:0;list-style:none}
-.ch-btn{display:flex;align-items:center;width:100%;min-height:44px;padding:0 0 0 16px;border:0;border-left:2px solid var(--rule);background:transparent;color:var(--muted);font:500 15px/1.3 var(--f-body);text-align:left;cursor:pointer;transition:color .15s,border-color .15s}
-.ch-btn[data-on="true"]{color:var(--ink);border-left-color:var(--signal)}
-@media (hover:hover){.ch-btn:hover{color:var(--ink)}}
-.chap .small{margin:8px 0 0}
-.chap .h3{margin-top:2px}
+/* how it works: four numbered cards, one per step; each slides up over the last as the page scrolls */
+.steps{border-top:1px solid var(--rule);position:relative}
+.steps-in{padding:clamp(56px,7vw,96px) clamp(20px,4.5vw,56px) clamp(32px,4vw,56px);box-sizing:border-box}
+.steps-head{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.steps-head .chip{margin:0}
+.steps-head .h2{margin:0;font-size:clamp(28px,3vw,40px)}
+.steps-stack{list-style:none;margin:40px 0 0;padding:0;display:flex;flex-direction:column;gap:24px}
+.steps[data-steps="live"] .steps-stack::after{content:"";flex:none;height:clamp(64px,22vh,200px)}
+.step{position:sticky;top:calc(88px + var(--i) * 64px);display:flex;flex-direction:column;min-height:clamp(260px,34vh,300px);border-radius:16px;background:var(--panel);box-shadow:0 0 0 1px var(--rule),0 -20px 40px -30px rgb(13 22 27 / .4);overflow:hidden}
+.cx[data-mode="dark"] .step{box-shadow:0 0 0 1px var(--line-strong)}
+.step-top{display:flex;align-items:center;gap:16px;flex:none;width:100%;height:64px;margin:0;padding:0 24px;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.step-n{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line-strong);font:300 20px/1 var(--f-head);letter-spacing:-.02em;transition:background-color .3s,color .3s,box-shadow .3s}
+.step-t{font:500 18px/1.3 var(--f-body);letter-spacing:-.01em;transition:color .3s}
+.step-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center;padding:24px}
+.step-body .small{margin:0;max-width:40ch;font-size:clamp(16px,1.3vw,18px);line-height:1.55;color:var(--ink-2)}
+.step-body .mini{margin:0}
+/* live: the card on top fills its number; the ones it covers fade back to their headers */
+.steps[data-steps="live"] .step[data-on="true"] .step-n{background:var(--ink);color:var(--page);box-shadow:none}
+.steps[data-steps="live"] .step[data-done="true"] .step-n,.steps[data-steps="live"] .step[data-done="true"] .step-t{color:var(--muted)}
+/* the cards inside the steps */
 .mini{margin-top:16px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--rule);padding:16px 16px;font-size:13.5px}
 .mini-code{background:var(--term);box-shadow:none;color:var(--term-ink);font:400 12.5px/1.7 var(--f-mono);white-space:pre;overflow-x:auto}
 .mini-code .k{color:var(--t-key)}.mini-code .s{color:var(--t-str)}.mini-code .d{color:var(--term-dim)}
@@ -155,35 +164,6 @@ body{margin:0;overflow-x:clip;background:var(--page)}
 .ln{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:13px}
 .ln b{font:500 13px var(--f-mono);color:var(--signal-ink)}
 .ln span:last-child{font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap}
-.world-stage{position:relative;padding:32px;box-sizing:border-box;min-width:0}
-.stage-frame{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--sky-base);box-shadow:0 0 0 1px var(--rule)}
-.stage-frame img,.stage-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.world-video{opacity:0;transition:opacity .25s ease-out}
-.world-video[data-ready="true"]{opacity:1}
-.stage-bar{position:absolute;left:16px;right:16px;bottom:14px;height:3px;border-radius:4px;background:var(--bar-track);overflow:hidden}
-.stage-bar i{display:block;height:100%;width:100%;background:var(--signal);transform-origin:left;transform:scaleX(var(--p,0))}
-.chap-img{display:none}
-/* static world: every chapter in a row with its still */
-.world[data-world="static"] .world-pin{display:block}
-.world[data-world="static"] .world-side{border-right:0;padding:clamp(56px,7vw,96px) clamp(20px,4.5vw,56px) 24px}
-.world[data-world="static"] .world-side .h2{font-size:clamp(28px,3vw,40px)}
-.world[data-world="static"] .ch-nav,.world[data-world="static"] .world-stage{display:none}
-.world[data-world="static"] .chaps{margin-top:36px;display:flex;flex-direction:column}
-.world[data-world="static"] .chap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px;align-items:center;padding:32px 0;border-top:1px solid var(--rule)}
-.world[data-world="static"] .chap-img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--rule)}
-.cx[data-mode="dark"] .chap-img.l,.cx[data-mode="light"] .chap-img.d{display:none!important}
-.cx[data-mode="dark"] .world-poster.l,.cx[data-mode="light"] .world-poster.d{display:none}
-/* live world: pinned, scrubbed by scroll */
-.world[data-world="live"]{height:460svh}
-.world[data-world="live"] .world-pin{position:sticky;top:0;height:100svh;padding-top:76px;box-sizing:border-box}
-.world[data-world="live"] .world-side{display:flex;flex-direction:column;overflow:hidden}
-.world[data-world="live"] .chap{display:none}
-.world[data-world="live"] .chap[data-on="true"]{display:block;animation:chap .3s ease-out both}
-.world[data-world="live"] .chaps{margin-top:24px;padding-top:24px;border-top:1px solid var(--rule)}
-.world[data-world="live"] .mini-code{font-size:11.5px}
-.world[data-world="live"] .world-stage{display:flex;align-items:center;justify-content:center}
-.world[data-world="live"] .stage-frame{width:min(100%,calc((100svh - 152px) * 1.6))}
-@keyframes chap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* instruments */
 .devs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule)}
 .dev{position:relative;display:flex;flex-direction:column;min-height:196px;padding:24px 24px 24px;border-left:1px solid var(--rule);border-top:1px solid var(--rule);box-sizing:border-box;min-width:0}
@@ -319,20 +299,23 @@ body{margin:0;overflow-x:clip;background:var(--page)}
   .case-art{min-height:300px;border-left:0;border-top:1px solid var(--rule)}
   .still-failed{grid-template-columns:minmax(0,1fr)}
   .sf{border-left:0;border-top:1px solid var(--rule)}.sf:first-child{border-top:0}
-  .world-pin{grid-template-columns:minmax(0,1fr)}
-  .world[data-world="static"] .chap{grid-template-columns:minmax(0,1fr);gap:20px}
-  .world[data-world="live"] .world-pin{padding-top:0}
-  .world[data-world="live"] .world-stage{position:absolute;inset:0;padding:0}
-  .world[data-world="live"] .stage-frame{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
-  .world[data-world="live"] .world-side{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2;padding:16px 16px 16px;border:0;border-radius:14px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-ring);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  .world[data-world="live"] .world-side>.h2,.world[data-world="live"] .mini,.world[data-world="live"] .stage-bar{display:none}
-  .world[data-world="live"] .ch-nav{order:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:-4px 0 0}
-  .world[data-world="live"] .ch-btn{position:relative;min-height:44px;padding:0;border:0;font-size:0;border-radius:0}
-  .world[data-world="live"] .ch-btn::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:var(--rule);transition:background-color .15s}
-  .world[data-world="live"] .ch-btn[data-on="true"]::before{background:var(--signal)}
-  .world[data-world="live"] .chaps{margin-top:8px;padding-top:0;border-top:0}
+}
+@media (max-width:900px){
+  .step-body{grid-template-columns:minmax(0,1fr);align-items:start;gap:20px}
+}
+@media (max-width:720px){
+  .step{top:calc(72px + var(--i) * 52px);min-height:0}
+  .step-top{height:52px;padding:0 16px;gap:12px}
+  .step-n{width:34px;height:34px;border-radius:8px;font-size:17px}
+  .step-t{font-size:16px}
+  .step-body{gap:16px;padding:16px}
+  .step-body .small{font-size:15px}
+}
+@media (max-height:600px){
+  .step{position:relative;top:auto}
 }
 @media (max-width:640px){
+  .step-body .mini-code{font-size:10.5px;padding:14px 12px}
   .hero{height:auto;min-height:720px;padding-bottom:152px;background-image:url(/img/home/ocean-hero-light-m.webp)}
   .cx[data-mode="dark"] .hero{background-image:url(/img/home/ocean-hero-dark-m.webp)}
   .cta{background-image:url(/img/home/ocean-cta-light-m.webp)}
@@ -357,9 +340,9 @@ body{margin:0;overflow-x:clip;background:var(--page)}
   .foot-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){
-  .enter>*,.world[data-world="live"] .chap[data-on="true"]{animation:none}
+  .enter>*{animation:none}
   .dot{animation:none;opacity:0}
-  .world-video{transition:none}
+  .step-n,.step-t{transition:none!important}
 }
 </style>
 <style>
@@ -471,21 +454,16 @@ html[data-mode="dark"]{background:#000000}
 </div>
 </section>
 
-<section id="how" class="world" data-world="static" data-b="data-world:world">
-<div class="world-pin">
-<div class="world-side">
-<p class="chip chip-blue" style="margin: 0; align-self: flex-start">How it works</p>
+<section id="how" class="steps" data-steps="static" data-b="data-steps:world">
+<div class="steps-in">
+<div class="steps-head">
+<p class="chip chip-blue">How it works</p>
 <h2 class="h2">One run, from connect to fix.</h2>
-<ol class="ch-nav">
-<li><button type="button" class="ch-btn" data-on="true" aria-current="step" data-b="data-on:c0;aria-current:c0cur" data-click="go0">Connect your agent</button></li>
-<li><button type="button" class="ch-btn" data-on="false" aria-current="false" data-b="data-on:c1;aria-current:c1cur" data-click="go1">Hide a failure</button></li>
-<li><button type="button" class="ch-btn" data-on="false" aria-current="false" data-b="data-on:c2;aria-current:c2cur" data-click="go2">See what really happened</button></li>
-<li><button type="button" class="ch-btn" data-on="false" aria-current="false" data-b="data-on:c3;aria-current:c3cur" data-click="go3">Fix the line</button></li>
-</ol>
-<div class="chaps">
-<article class="chap" data-on="true" data-b="data-on:c0">
-<div>
-<h3 class="h3">Connect your agent</h3>
+</div>
+<ol class="steps-stack">
+<li class="step" style="--i: 0" data-on="true" data-done="false" data-b="data-on:c0;data-done:d0">
+<button type="button" class="step-top" aria-current="step" data-b="aria-current:c0cur" data-click="go0"><span class="step-n">1</span><span class="step-t">Connect your agent</span></button>
+<div class="step-body">
 <p class="small">Point any MCP client at the lab, or send a whole program to POST /program. No hardware.</p>
 <div class="mini mini-code">{
   <span class="k">"mcpServers"</span>: {
@@ -495,36 +473,30 @@ html[data-mode="dark"]{background:#000000}
   }
 }</div>
 </div>
-<img width="1440" height="900" class="chap-img l" src="/img/home/still-light-0.jpg" alt="The simulated lab from above, with your agent's desk at the front" loading="lazy">
-<img width="1440" height="900" class="chap-img d" src="/img/home/still-dark-0.jpg" alt="The simulated lab from above, with your agent's desk at the front" loading="lazy">
-</article>
-<article class="chap" data-on="false" data-b="data-on:c1">
-<div>
-<h3 class="h3">Hide a failure</h3>
+</li>
+<li class="step" style="--i: 1" data-on="false" data-done="false" data-b="data-on:c1;data-done:d1">
+<button type="button" class="step-top" aria-current="false" data-b="aria-current:c1cur" data-click="go1"><span class="step-n">2</span><span class="step-t">Hide a failure</span></button>
+<div class="step-body">
 <p class="small">A clean run first. Then one real-world fault per run, the kind a real instrument gets.</p>
 <div class="mini faults">
 <div><p>Silent: the instrument reports success</p><div class="tags"><span class="tag tag-signal">Air aspirated</span><span class="tag">Liquid left in the tip</span><span class="tag">Tip not seated</span></div></div>
 <div><p>Raised: a real Flex error code</p><div class="tags"><span class="tag">Overpressure on aspirate</span><span class="tag">Overpressure on dispense</span><span class="tag">Tip pickup failed</span></div></div>
 </div>
 </div>
-<img width="1440" height="900" class="chap-img l" src="/img/home/still-light-1.jpg" alt="The liquid handler's deck as the pipette draws air from the reservoir" loading="lazy">
-<img width="1440" height="900" class="chap-img d" src="/img/home/still-dark-1.jpg" alt="The liquid handler's deck as the pipette draws air from the reservoir" loading="lazy">
-</article>
-<article class="chap" data-on="false" data-b="data-on:c2">
-<div>
-<h3 class="h3">See what really happened</h3>
+</li>
+<li class="step" style="--i: 2" data-on="false" data-done="false" data-b="data-on:c2;data-done:d2">
+<button type="button" class="step-top" aria-current="false" data-b="aria-current:c2cur" data-click="go2"><span class="step-n">3</span><span class="step-t">See what really happened</span></button>
+<div class="step-body">
 <p class="small">The controller still says completed, the way a real robot would. Corantic keeps what each device reported and what it really did.</p>
 <div class="mini"><dl class="rr" style="margin: 0">
 <dt>Reported</dt><dd>"status": "completed"</dd>
 <dt>Really</dt><dd class="bad">air in well A4, the spindle never turned</dd>
 </dl></div>
 </div>
-<img width="1440" height="900" class="chap-img l" src="/img/home/still-light-2.jpg" alt="The cobot loads the mill. Its light stays green while an orange pin marks the silent fault" loading="lazy">
-<img width="1440" height="900" class="chap-img d" src="/img/home/still-dark-2.jpg" alt="The cobot loads the mill. Its light stays green while an orange pin marks the silent fault" loading="lazy">
-</article>
-<article class="chap" data-on="false" data-b="data-on:c3">
-<div>
-<h3 class="h3">Fix the line</h3>
+</li>
+<li class="step" style="--i: 3" data-on="false" data-done="false" data-b="data-on:c3;data-done:d3">
+<button type="button" class="step-top" aria-current="false" data-b="aria-current:c3cur" data-click="go3"><span class="step-n">4</span><span class="step-t">Fix the line</span></button>
+<div class="step-body">
 <p class="small">A report maps every wrong plate to its line and ranks the fixes. Fix them, then run the campaign again.</p>
 <div class="mini lines">
 <div class="ln"><b>56</b><span>Failures inside mix(), after the check</span><span>13 of 53</span></div>
@@ -532,19 +504,8 @@ html[data-mode="dark"]{background:#000000}
 <div class="ln"><b>50</b><span>The retry draws the source down twice</span><span>2 of 2</span></div>
 </div>
 </div>
-<img width="1440" height="900" class="chap-img l" src="/img/home/still-light-3.jpg" alt="The console with lines 40, 50 and 56 marked" loading="lazy">
-<img width="1440" height="900" class="chap-img d" src="/img/home/still-dark-3.jpg" alt="The console with lines 40, 50 and 56 marked" loading="lazy">
-</article>
-</div>
-</div>
-<div class="world-stage">
-<div class="stage-frame">
-<img width="1440" height="900" class="world-poster l" src="/img/home/poster-light.jpg" alt="">
-<img width="1440" height="900" class="world-poster d" src="/img/home/poster-dark.jpg" alt="">
-<video class="world-video" data-ready="false" muted playsinline preload="none" aria-hidden="true" data-b="data-ready:worldReady"></video>
-<div class="stage-bar"><i></i></div>
-</div>
-</div>
+</li>
+</ol>
 </div>
 </section>
 
@@ -783,7 +744,7 @@ html[data-mode="dark"]{background:#000000}
   class Component extends DCLogic {
     st() { return this.state || {}; }
     set(o) { this.setState(Object.assign({}, this.st(), o)); }
-  
+
     renderVals() {
       const s = this.st();
       const mode = s.mode === 'dark' ? 'dark' : 'light';
@@ -793,7 +754,6 @@ html[data-mode="dark"]{background:#000000}
       const node = s.node || 'lab';
       const paused = Boolean(s.paused);
       const flag = (b) => (b ? 'true' : 'false');
-      const POSTERS = { light: '/img/home/poster-light.jpg', dark: '/img/home/poster-dark.jpg' };
       const go = (i) => () => this.goChapter(i);
       return {
         mode: mode,
@@ -814,9 +774,8 @@ html[data-mode="dark"]{background:#000000}
           this.set({ paused: !paused });
         },
         world: s.world || 'static',
-        worldReady: flag(s.worldReady),
-        poster: POSTERS[mode],
         c0: flag(ch === 0), c1: flag(ch === 1), c2: flag(ch === 2), c3: flag(ch === 3),
+        d0: flag(ch > 0), d1: flag(ch > 1), d2: flag(ch > 2), d3: 'false',
         c0cur: ch === 0 ? 'step' : 'false', c1cur: ch === 1 ? 'step' : 'false', c2cur: ch === 2 ? 'step' : 'false', c3cur: ch === 3 ? 'step' : 'false',
         go0: go(0), go1: go(1), go2: go(2), go3: go(3),
         resNone: res === 'none', resChecks: res === 'checks',
@@ -836,21 +795,21 @@ html[data-mode="dark"]{background:#000000}
         pickReport: () => this.set({ node: 'report' })
       };
     }
-  
+
     setMode(m) {
       try { localStorage.setItem('corantic-mode', m); } catch (e) {}
       this.set({ mode: m, switching: true });
     }
-  
+
     componentDidMount() {
       let saved = null;
       try { saved = localStorage.getItem('corantic-mode'); } catch (e) {}
       const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.reduce = reduce;
-      const live = !reduce && window.innerHeight < 1500 && typeof IntersectionObserver !== 'undefined';
+      const live = window.innerHeight < 1500 && window.innerHeight > 600;
       this.set({ mode: saved === 'dark' ? 'dark' : 'light', world: live ? 'live' : 'static' });
       this.observers = [];
-      if (live) this.mountWorld();
+      if (live) this.mountSteps();
       const demo = document.querySelector('.demo-video');
       if (demo) {
         if (reduce) { demo.removeAttribute('autoplay'); demo.pause(); this.set({ paused: true }); }
@@ -861,104 +820,57 @@ html[data-mode="dark"]{background:#000000}
         io.observe(demo); this.observers.push(io);
       }
     }
-  
+
     componentDidUpdate(prevProps, prevState) {
       const s = this.st(), p = prevState || {};
       if (p.mode !== s.mode) {
         document.documentElement.style.colorScheme = s.mode;
         document.body.style.background = s.mode === 'dark' ? '#000000' : '#F5F7F7';
-        if (this.worldOn) this.loadWorld();
       }
       if (s.switching) requestAnimationFrame(() => requestAnimationFrame(() => this.set({ switching: false })));
     }
-  
+
     componentWillUnmount() {
       (this.observers || []).forEach((o) => o.disconnect());
       if (this.onScroll) { window.removeEventListener('scroll', this.onScroll); window.removeEventListener('resize', this.onResize); }
       cancelAnimationFrame(this.raf || 0);
-      if (this.blobUrl) URL.revokeObjectURL(this.blobUrl);
     }
-  
-    // ---- scroll-world: the scroll position scrubs a pre-rendered camera flight ----
-    mountWorld() {
+
+    // ---- how it works: the card on top of the stack is the current step ----
+    mountSteps() {
       const sec = document.getElementById('how');
-      const video = document.querySelector('.world-video');
-      if (!sec || !video) return;
-      this.worldOn = true; this.sec = sec; this.video = video; this.cur = 0; this.target = 0;
-      const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !this.blobUrl) this.loadWorld(); }), { rootMargin: '1200px 0px' });
-      near.observe(sec); this.observers.push(near);
-      this.onScroll = () => { if (!this.ticking) { this.ticking = true; requestAnimationFrame(() => { this.ticking = false; this.measure(); }); } };
-      this.onResize = () => { const w = window.innerWidth; if (w !== this.lastW) { this.lastW = w; if (this.blobUrl) this.loadWorld(); } this.measure(); };
-      this.lastW = window.innerWidth;
+      if (!sec) return;
+      this.sec = sec;
+      this.cards = [...sec.querySelectorAll('.step')];
+      this.onScroll = () => {
+        if (this.ticking) return;
+        this.ticking = true;
+        this.raf = requestAnimationFrame(() => { this.ticking = false; this.measure(); });
+      };
+      this.onResize = () => this.measure();
       window.addEventListener('scroll', this.onScroll, { passive: true });
       window.addEventListener('resize', this.onResize);
-      video.addEventListener('loadeddata', () => { this.set({ worldReady: true }); this.seek(true); });
       this.measure();
     }
-  
-    worldSrc() {
-      const dark = this.st().mode === 'dark';
-      const phone = window.innerWidth < 900 && window.innerHeight > window.innerWidth;
-      const SRC = { 'light-d': '/img/home/world-light-d.mp4', 'dark-d': '/img/home/world-dark-d.mp4', 'light-m': '/img/home/world-light-m.mp4', 'dark-m': '/img/home/world-dark-m.mp4' };
-      return SRC[(dark ? 'dark' : 'light') + (phone ? '-m' : '-d')];
-    }
-  
-    loadWorld() {
-      const url = this.worldSrc();
-      if (url === this.worldUrl) return;
-      this.worldUrl = url;
-      const video = this.video;
-      this.set({ worldReady: false });
-      const use = (src) => { if (this.worldUrl !== url) return; video.src = src; video.load(); };
-      fetch(url).then((r) => r.blob()).then((b) => {
-        if (this.worldUrl !== url) return;
-        if (this.blobUrl) URL.revokeObjectURL(this.blobUrl);
-        this.blobUrl = URL.createObjectURL(b);
-        use(this.blobUrl);
-      }).catch(() => use(url));
-      if (!this.blobUrl) this.blobUrl = 'pending';
-    }
-  
+
     measure() {
-      const r = this.sec.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const span = Math.max(1, r.height - vh);
-      const p = Math.min(1, Math.max(0, -r.top / span));
-      this.target = p;
-      const ch = Math.min(3, Math.floor(p * 4));
+      let ch = 0;
+      this.cards.forEach((card, i) => {
+        const stick = parseFloat(getComputedStyle(card).top) || 0;
+        if (card.getBoundingClientRect().top <= stick + 1) ch = i;
+      });
       if (ch !== (this.st().chapter || 0)) this.set({ chapter: ch });
-      const bar = this.sec.querySelector('.stage-bar i');
-      if (bar) bar.style.setProperty('--p', p.toFixed(4));
-      this.seek(false);
     }
-  
-    seek(force) {
-      if (!this.loop) {
-        this.loop = () => {
-          this.raf = 0;
-          const v = this.video;
-          const d = this.target - this.cur;
-          this.cur = Math.abs(d) < 0.0004 ? this.target : this.cur + d * 0.2;
-          if (v && v.readyState >= 1 && !v.seeking && v.duration) {
-            const t = this.cur * Math.max(0, v.duration - 0.04);
-            if (Math.abs(v.currentTime - t) > 0.012) v.currentTime = t;
-          }
-          if (this.cur !== this.target) this.raf = requestAnimationFrame(this.loop);
-        };
-      }
-      if (force) this.cur = this.target;
-      if (!this.raf) this.raf = requestAnimationFrame(this.loop);
-    }
-  
+
     goChapter(i) {
-      if (!this.sec || this.st().world !== 'live') {
-        const el = document.querySelectorAll('.chap')[i];
-        if (el) el.scrollIntoView({ behavior: this.reduce ? 'auto' : 'smooth', block: 'center' });
-        return;
-      }
-      const top = this.sec.getBoundingClientRect().top + window.scrollY;
-      const span = this.sec.offsetHeight - window.innerHeight;
-      window.scrollTo({ top: top + span * ((i + 0.55) / 4), behavior: this.reduce ? 'auto' : 'smooth' });
+      const list = document.querySelector('#how .steps-stack');
+      const cards = list ? [...list.querySelectorAll('.step')] : [];
+      if (!cards[i]) return;
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      let y = list.getBoundingClientRect().top + window.scrollY;
+      for (let j = 0; j < i; j++) y += cards[j].offsetHeight + gap;
+      const stick = parseFloat(getComputedStyle(cards[i]).top) || 0;
+      window.scrollTo({ top: Math.max(0, y - stick + 1), behavior: this.reduce ? 'auto' : 'smooth' });
     }
   }
   function paint() {

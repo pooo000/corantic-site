@@ -195,22 +195,47 @@ test('the diagram: each box says what it does when picked', async () => {
   await close();
 });
 
-// How it works is the scroll-world: on a computer the scroll scrubs a rendered flight through the simulated lab, in four
-// chapters; with Reduce Motion it is four still pictures.
-test('how it works: the scroll drives the flight, the chapter buttons jump to their part, Reduce Motion gets stills', async () => {
-  const { page, errors, close } = await open('/');
-  assert.equal(await page.locator('#how').getAttribute('data-world'), 'live');
-  await page.locator('#how').scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => { const v = document.querySelector('.world-video'); return v && v.readyState >= 2; }, null, { timeout: 15000 });
-  await page.locator('.ch-btn').nth(2).click();
-  await page.waitForFunction(() => document.querySelectorAll('.ch-btn')[2].dataset.on === 'true', null, { timeout: 8000 });
-  await page.waitForFunction(() => document.querySelector('.world-video').currentTime > 2, null, { timeout: 8000 });
+// How it works is four numbered cards (Dec 15, Ryan: "replace the 3d part thing with just text ... the boxes and like the
+// 1,2,3 etc and like still keep the scrolling", then "keep the scroll and split them apart"): each card sticks over the
+// last as the page scrolls, leaving the earlier cards' headers stacked above it; the card on top fills its number, and
+// each header jumps to its step. Screens 600px tall or less get the cards one under another, without sticking.
+test('how it works: four cards stack as the page scrolls, the top one is the step, and each header jumps to it', async () => {
+  const { page, errors, failed, close } = await open('/');
+  const how = page.locator('#how');
+  assert.equal(await how.getAttribute('data-steps'), 'live');
+  assert.deepEqual(await how.locator('.step-n').allInnerTexts(), ['1', '2', '3', '4']);
+  assert.deepEqual(await how.locator('.step-t').allInnerTexts(),
+    ['Connect your agent', 'Hide a failure', 'See what really happened', 'Fix the line']);
+  assert.deepEqual(await how.locator('.step').evaluateAll(l => l.map(e => getComputedStyle(e).position)),
+    ['sticky', 'sticky', 'sticky', 'sticky']);
+  assert.equal(await how.locator('video, img').count(), 0, 'no flight and no stills any more');
+  const on = () => how.locator('.step').evaluateAll(l => l.map(e => [e.dataset.on, e.dataset.done]));
+  await how.locator('.step-top').nth(2).click();
+  await page.waitForFunction(() => document.querySelectorAll('#how .step')[2].dataset.on === 'true', null, { timeout: 8000 });
+  await page.waitForTimeout(900);   // let the smooth scroll settle
+  assert.deepEqual(await on(), [['false', 'true'], ['false', 'true'], ['true', 'false'], ['false', 'false']]);
+  assert.equal(await how.locator('.step-top').nth(2).getAttribute('aria-current'), 'step');
+  // the card on top is where it sticks, with the two before it reduced to their headers above it
+  const tops = await how.locator('.step').evaluateAll(l => l.map(e => Math.round(e.getBoundingClientRect().top)));
+  assert.deepEqual(tops.slice(0, 3), [88, 152, 216]);
+  // scrolling on brings up the last card; scrolling back up to the start makes the first one current again
+  await how.locator('.step-top').nth(3).click();
+  await page.waitForFunction(() => document.querySelectorAll('#how .step')[3].dataset.on === 'true', null, { timeout: 8000 });
+  await page.evaluate(() => window.scrollTo(0, document.getElementById('how').offsetTop - 200));
+  await page.waitForFunction(() => document.querySelectorAll('#how .step')[0].dataset.on === 'true', null, { timeout: 8000 });
   assert.deepEqual(errors, []);
+  assert.deepEqual(failed, []);
   await close();
+
+  const short = await open('/', { viewport: { width: 1280, height: 560 } });
+  assert.equal(await short.page.locator('#how').getAttribute('data-steps'), 'static');
+  assert.equal(await short.page.locator('#how .step').first().evaluate(e => getComputedStyle(e).position), 'relative');
+  await short.close();
+
   const still = await open('/', { reducedMotion: 'reduce' });
-  assert.equal(await still.page.locator('#how').getAttribute('data-world'), 'static');
-  const pics = await still.page.locator('#how img').evaluateAll(list => list.filter(i => i.offsetParent !== null).length);
-  assert.ok(pics >= 4, `${pics} stills`);
+  await still.page.locator('#how .step-top').nth(1).click();
+  await still.page.waitForFunction(() => document.querySelectorAll('#how .step')[1].dataset.on === 'true', null, { timeout: 8000 });
+  assert.equal(await still.page.locator('#how .step-n').first().evaluate(e => getComputedStyle(e).transitionDuration), '0s');
   await still.close();
 });
 
