@@ -3,8 +3,8 @@
 // the site's name and a picture. All of them are the Corantic logo and name. The logo since Dec 2, 2026: Shear (the
 // logo kit, _tools/brand/: streamlines parted round two cores), black and white only; the icons are the kit's, drawn
 // by _tools/brand/make-icons.py, the same as the docs'. favicon.svg is the bare four-line cut (white in dark mode); the
-// other icons are the mark in white on a black tile, so they show on light and dark tab bars alike. (The link-preview
-// card, og-image.png, still has the mark before it.)
+// other icons are the mark in white on a black tile, so they show on light and dark tab bars alike. The link-preview
+// card is the home page's ocean hero on every page since Dec 16, 2026 (img/home/og.jpg; its size is in home.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,7 +12,7 @@ const path = require('node:path');
 const { startServer, launch, ROOT } = require('./helpers');
 
 const PAGES = ['/', '/tools/', '/datasets/', '/waitlist/', '/privacy/', '/terms/'];
-const CARD = 'https://corantic.com/og-image.png';
+const CARD = 'https://corantic.com/img/home/og.jpg';
 
 function pngSize(file) {
   const b = fs.readFileSync(path.join(ROOT, file));
@@ -42,7 +42,7 @@ test('every page links the same icons: the ICO, the SVG, two PNGs and the Apple 
   }
 });
 
-test('the icon files have the sizes their links promise, and the card is 1200 x 630', () => {
+test('the icon files have the sizes their links promise', () => {
   const ico = fs.readFileSync(path.join(ROOT, 'favicon.ico'));
   assert.equal(ico.readUInt16LE(2), 1, 'an icon file');
   const sizes = [];
@@ -51,7 +51,6 @@ test('the icon files have the sizes their links promise, and the card is 1200 x 
   assert.deepEqual(pngSize('favicon-32.png'), [32, 32]);
   assert.deepEqual(pngSize('icon-512.png'), [512, 512]);
   assert.deepEqual(pngSize('apple-touch-icon.png'), [180, 180]);
-  assert.deepEqual(pngSize('og-image.png'), [1200, 630]);
   assert.match(fs.readFileSync(path.join(ROOT, 'favicon.svg'), 'utf8'), /^<svg [^>]*viewBox="15\.8 15\.8 88\.4 88\.4"/);
 });
 
@@ -102,7 +101,7 @@ test('each icon is the logo: its lines in white on a black tile, and favicon.svg
 });
 
 test('every page shares as Corantic: the site name, the card with its size and words, a large card on X', async () => {
-  // (the home page has its own card since Dec 13, 2026: img/landing/og.jpg, in home.test.js)
+  // (the home page's own tags are in home.test.js)
   for (const p of PAGES.filter(p => p !== '/')) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();

@@ -385,7 +385,7 @@ test('the footer: the logo and the tagline, Product, Legal and Contact beside th
           pad: parseFloat(getComputedStyle(document.querySelector('.ov-foot > .ov-wrap')).paddingRight),
         };
       });
-      assert.equal(f.tagline, 'A post-training platform for non-machine learning specialists.', at);
+      assert.equal(f.tagline, 'Fault testing for AI lab agents. Simulated instruments, real failures, the exact line.', at);
       assert.deepEqual(f.cols.map(c => [c.head, c.links]), [['Product', ['Tools', 'Datasets', 'Start training', 'Blog']],
         ['Legal', ['Privacy Policy', 'Terms of Service']], ['Contact', ['Email the founders']]], at);
       for (let i = 1; i < 3; i++) assert.ok(f.cols[i].left >= f.cols[i - 1].right + 30 && Math.abs(f.cols[i].top - f.cols[0].top) < 1, `${at}: ${f.cols[i].head} beside ${f.cols[i - 1].head}`);

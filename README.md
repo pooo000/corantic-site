@@ -137,7 +137,9 @@ its header and its footer.
   page's full width, down to the bottom edge; its content keeps the old inset, in line with the sections above.
 - **Wordmark** (Dec 14; Ryan: "dont bold the corantic logo text"): "corantic" in the header and the footer is Roboto
   Mono Light (300), as the logo kit and every other page set it.
-- **Link preview:** its own card, `img/landing/og.jpg` (1200 x 630); every other page keeps `og-image.png`.
+- **Link preview:** its own card, `img/home/og.jpg` (1200 x 630, the ocean hero). Since Dec 16 every other page shares
+  it too, and their footer line is the home page's ("Fault testing for AI lab agents. ..."); the old post-training
+  card (`og-image.png`) is gone.
 - **Logos:** Opentrons and the Opentrons Flex from Opentrons' GitHub, the agents' marks from `@lobehub/icons-static-svg`
   and `simple-icons`, Python, GitHub and AWS from Ryan; each is its maker's trademark.
 - **Left in the repo:** the old home page's `home.css` and `home.js` and its recordings (`img/notebook-run*`), which no
@@ -318,4 +320,4 @@ error and the site keeps its last good version. Fix the file and commit again.
   (`_tools/brand/`: the full mark, the six-line cut for 24 to 63 px, the four-line cut for 16 to 23 px). Run
   `python3 _tools/brand/make-icons.py` to draw the icons again (the same script as the docs', so they match). The header
   and the footer draw the six-line cut inline (`_includes/logo.html`); `_tests/logo.test.js` checks it's the kit's.
-  The link-preview card (`og-image.png`) still has the old mark and headline.
+  Every page's link-preview card is the home page's ocean hero, `img/home/og.jpg`.

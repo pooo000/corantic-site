@@ -69,15 +69,14 @@ test('Book a demo in the header, Start training in the footer, Log in beside Boo
   }
 });
 
-// Every page shares one card (og-image.png: the headline beside a frame of the recording), so every page describes
-// that card, not the one before it (Oct 24, 2026).
-test('every page describes the share card it shows: the headline and a model’s pipeline', async () => {
-  // (the home page has its own card since Dec 13, 2026: img/landing/og.jpg, in home.test.js)
+// Every page shares one card, so every page describes that card, not the one before it (Oct 24, 2026). Since Dec 16,
+// 2026 it is the home page's card, the ocean hero (img/home/og.jpg), in place of the post-training card (og-image.png).
+test('every page describes the share card it shows: the ocean hero and the headline', async () => {
   for (const path of ['/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/privacy/', '/terms/', '/waitlist/']) {
     const { page, errors, close } = await open(path);
-    assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://corantic.com/og-image.png', path);
+    assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://corantic.com/img/home/og.jpg', path);
     assert.equal(await page.locator('meta[property="og:image:alt"]').getAttribute('content'),
-      'Corantic. Training agents without Machine Learning specialists. Beside it, a model’s pipeline in Corantic.', path);
+      'Corantic. Real-world fault testing for lab agents.', path);
     assert.deepEqual(errors, [], path);
     await close();
   }
