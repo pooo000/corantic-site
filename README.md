@@ -38,6 +38,14 @@ the live site (pooo000/heurastudios-site) until the rename is final.
   "my email is ryan@corantic.com have that for everything now"). The Heura Studios versions (October 15, November 18,
   November 26) were deleted, the dated pages too (Ryan: "Delete them"). Before relying on them: have a lawyer check
   both, and make the name match the registered company once there is one.
+  Since Dec 18, 2026 (Ryan: "redo the privacy and policy and tos using your design skills ... make it the same style
+  as the normal landing page") both wear the home page's look: its styles (only the rules they use), logo, nav and
+  footer, the ocean behind the title, light first with the moon button, plus a contents list that marks the section
+  being read (a fold-out list on phones), a Terms / Privacy switch, the effective date taken from the text, and print
+  styles. The words live in `_tools/legal/terms.html` and `privacy.html`: edit those and run
+  `python3 _tools/legal/build.py`, which writes `terms/index.html` and `privacy/index.html` (and again after the home
+  page's styles change). legal.test.js checks that the pages match their sources. `legal.css` and the title wires
+  (`_includes/wires.html`) went with the old design.
 - `_tests/brand.test.js` checks that no built page says Heura Studios.
 
 ## The "Meet corantic" redesign (Dec 2, 2026)
@@ -72,8 +80,8 @@ version"; it ships here, on the preview, while heurastudios.com stays Heura Stud
 The home page is Corantic's lab-agent product now: fault testing for AI agents that run lab instruments, against
 simulated instruments that fail the way real ones do. It's the "Corantic landing page" canvas
 (https://claude.ai/artifact/53MQP51yM9mD3xSoRJaHQR); Ryan: "Replace the corantic.com home page". Every other page
-(Tools, Datasets, the blog, the legal pages, Asteria, the OpenAI page, the waitlist) keeps the "Meet corantic" design,
-its header and its footer.
+(Tools, Datasets, the blog, Asteria, the OpenAI page, the waitlist) keeps the "Meet corantic" design, its header and
+its footer; the legal pages (since Dec 18) and `/vision/` wear the home page's look.
 
 - **Headline and copy** (later on Dec 13; Ryan: "keep it super short ... cut the sentence in half"): "Real-world fault
   testing for lab agents.", under it "Simulated instruments that fail like real ones." (one sentence since Dec 14, the

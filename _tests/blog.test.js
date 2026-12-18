@@ -302,7 +302,8 @@ test('the report PDF is served as it is', async () => {
 
 test('every page links to the blog from its header and its footer', async () => {
   // (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header and footer; home.test.js)
-  for (const p of ['/privacy/', '/terms/', '/waitlist/', '/blog/', POST, SMB, SLEEP, TEAMS]) {
+  // (not the legal pages: since Dec 18, 2026 they wear the home page's look, with its nav and footer; legal.test.js)
+  for (const p of ['/waitlist/', '/blog/', POST, SMB, SLEEP, TEAMS]) {
     const { page, close } = await open(p);
     const header = await page.locator('header nav a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
     assert.ok(header.some(([t, h]) => t === 'Blog' && h === '/blog/'), `${p} header`);   // (Nov 24: Asteria waitlist comes after it)

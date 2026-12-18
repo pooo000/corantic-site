@@ -46,7 +46,8 @@ const APP = 'https://app.heurastudios.com';
 const DEMO = 'https://cal.com/ryan-tian-12q9bf/heura-studios-demo';
 test('Book a demo in the header, Start training in the footer, Log in beside Book a demo, and nothing says Request access', async () => {
   // (not '/': since Dec 13, 2026 the home page is a page of its own, with its own buttons; home.test.js)
-  for (const path of ['/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/privacy/', '/terms/', '/waitlist/', '/blog/', '/blog/what-teams-train/']) {
+  // (not the legal pages: since Dec 18, 2026 they wear the home page's look, with its nav and footer; legal.test.js)
+  for (const path of ['/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/waitlist/', '/blog/', '/blog/what-teams-train/']) {
     const { page, errors, close } = await open(path);
     assert.equal(await page.locator('header').getByRole('link', { name: 'Book a demo', exact: true }).getAttribute('href'), DEMO, `${path}: Book a demo`);
     assert.equal(await page.locator('footer').getByRole('link', { name: 'Start training', exact: true }).getAttribute('href'), `${APP}/signup`, `${path}: Start training`);

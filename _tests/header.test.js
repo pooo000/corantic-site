@@ -39,7 +39,8 @@ test('no prices on the public pages: the plans are in Corantic, after logging in
 const APP = 'https://app.heurastudios.com';
 const DEMO = 'https://cal.com/ryan-tian-12q9bf/heura-studios-demo';
 // (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header and footer; home.test.js)
-for (const path of ['/tools/', '/datasets/', '/blog/', '/privacy/', '/terms/', '/waitlist/']) {
+// (not the legal pages: since Dec 18, 2026 they wear the home page's look, with its nav and footer; legal.test.js)
+for (const path of ['/tools/', '/datasets/', '/blog/', '/waitlist/']) {
   test(`${path}: the header fits from 320px to 1440px, on one row, Log in and then Book a demo at the right`, async () => {
     for (const width of [320, 359, 360, 375, 390, 414, 479, 480, 549, 550, 600, 760, 834, 860, 861, 880, 960, 1024, 1280, 1440]) {
       const { page, close } = await open(path, { viewport: { width, height: 700 } });

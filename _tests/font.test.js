@@ -15,9 +15,10 @@ const FAMILY = 'Roboto Mono:ital,wght@0,300;0,500;1,300;1,500';
 // enough"); the header and footer around it, and code in a post, stay as they were
 const READ = 'DM Sans:ital,wght@0,400;0,700;1,400;1,700';
 // the home page is a page of its own (Dec 15, 2026, the "monster" landing page Ryan said to ship): Roboto Mono headings,
-// DM Sans text and an Instrument Serif italic accent, as its canvas has them. The vision page (Dec 18) wears the same.
+// DM Sans text and an Instrument Serif italic accent, as its canvas has them. The vision page and the legal pages (Dec 18)
+// wear the same.
 const HOME = ['DM Sans:wght@400;500;600', 'Instrument Serif:ital@1', 'Roboto Mono:wght@300;400;500'];
-const HOME_LOOK = ['index.html', path.join('vision', 'index.html')];
+const HOME_LOOK = ['index.html', path.join('vision', 'index.html'), path.join('terms', 'index.html'), path.join('privacy', 'index.html')];
 const HOME_WORDS = { 'Roboto Mono': ['300', '400', '500'], 'DM Sans': ['400', '500', '600'], 'Instrument Serif': ['400'] };
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
@@ -107,7 +108,7 @@ async function checkWords(url, p) {
           blog: Boolean(el.closest('.bl-main')) };
       }));
     assert.ok(words.length > 20, `${p}: words found`);
-    if (p === '/') {
+    if (['/', '/privacy/', '/terms/'].includes(p)) {
       for (const w of words) {
         if (w.code) { assert.match(w.family, /monospace$/, `${p}: ${w.what}`); continue; }
         const family = Object.keys(HOME_WORDS).find(name => w.family.startsWith(`${name}, `));

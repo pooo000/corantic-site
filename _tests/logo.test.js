@@ -95,7 +95,7 @@ test('the mark is the ink, light or dark, level with the name: 26px in the heade
 test('black and white only: no orange in any served page, style or script', () => {
   const files = ['index.html', 'waitlist/index.html', 'privacy/index.html', 'terms/index.html', '_layouts/default.html',
     '_layouts/blog.html', '_layouts/post.html', '_includes/head.html', '_includes/header.html',
-    '_includes/footer.html', '_includes/logo.html', 'home.css', 'form.js', 'blog/index.html', 'site.css', 'blog.css', 'legal.css', 'waitlist/waitlist.css', 'site.js',
+    '_includes/footer.html', '_includes/logo.html', 'home.css', 'form.js', 'blog/index.html', 'site.css', 'blog.css', 'waitlist/waitlist.css', 'site.js',
     'home.js', 'waitlist/waitlist.js', 'qol.js', 'favicon.svg'];
   for (const file of files) {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8');

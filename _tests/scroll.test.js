@@ -38,7 +38,8 @@ async function settle(page) {   // until the page has stopped moving, and a few 
 
 // (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header, footer, backdrop or scroll; home.test.js)
 test('on a computer a wheel notch moves the page with weight: it glides on and eases to rest where the wheel sent it', async () => {
-  for (const path of ['/tools/', '/datasets/', '/blog/', '/privacy/']) {
+  // (not the legal pages: since Dec 18, 2026 they wear the home page's look, without the heavy scroll; legal.test.js)
+  for (const path of ['/tools/', '/datasets/', '/blog/', '/blog/what-teams-train/']) {
     const { page, errors, close } = await open(path);
     await page.waitForFunction(() => !!window.ovLenis);
     assert.ok(await on(page), `${path}: on`);
@@ -146,7 +147,8 @@ test('while a dataset’s preview is open the heavy scroll rests: the wheel scro
 });
 
 test('the heavy scroll is Lenis 1.3.27, kept in the repo, loaded on every page after the site’s own script', async () => {
-  for (const path of ['/tools/', '/datasets/', '/blog/', '/blog/arche-in-hardware-fpv-drones/', '/privacy/', '/terms/', '/waitlist/', '/asteria/']) {
+  // (not the legal pages: since Dec 18, 2026 they wear the home page's look, with its nav and footer; legal.test.js)
+  for (const path of ['/tools/', '/datasets/', '/blog/', '/blog/arche-in-hardware-fpv-drones/', '/waitlist/', '/asteria/']) {
     const { page, close } = await open(path);
     const srcs = await page.locator('head script[src]').evaluateAll((ss) => ss.map((s) => [s.getAttribute('src'), s.defer]));
     const at = (src) => srcs.findIndex(([s]) => s === src);

@@ -10,7 +10,8 @@ const { startServer, launch } = require('./helpers');
 
 const SCRIPT = 'https://script.google.com/macros/s/AKfycbzZfe89ETbdFbdA9Yvv-BJn_RDsXYpnbazX_mfaa4_vJPWOwQsnIa13JanuQATVI6C8/exec';
 // (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header, footer, backdrop or scroll; home.test.js)
-const PAGES = ['/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/waitlist/', '/privacy/', '/terms/',
+// (not the legal pages: since Dec 18, 2026 they wear the home page's look, with its nav and footer; legal.test.js)
+const PAGES = ['/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/waitlist/',
   '/blog/', '/blog/what-teams-train/'];
 
 let server, browser;
@@ -248,7 +249,7 @@ async function qolRow(page) {
 
 test('on a computer or a tablet it’s one row under a rule: the suggestion, the email beside it, then Send at the right, their bottoms level', async () => {
   for (const width of [1600, 1100, 900, 768]) {
-    const { page, close } = await open('/terms/', { viewport: { width, height: 1000 } });
+    const { page, close } = await open('/tools/', { viewport: { width, height: 1000 } });
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     const q = await qolRow(page);
     const at = `${width}px`;

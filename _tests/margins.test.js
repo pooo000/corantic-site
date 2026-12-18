@@ -28,8 +28,8 @@ const assert = require('node:assert/strict');
 const { startServer, launch, readPng } = require('./helpers');
 
 // (not '/': since Dec 13, 2026 the home page is a page of its own, without the site's header, footer, backdrop or scroll; home.test.js)
-const PAGES = ['/tools/', '/datasets/', '/waitlist/', '/privacy/', '/terms/'];
-const LEGAL = ['/privacy/', '/terms/'];
+// (not the legal pages: since Dec 18, 2026 they wear the home page's look, with its nav and footer; legal.test.js)
+const PAGES = ['/tools/', '/datasets/', '/waitlist/'];
 const COLUMN = 1184;   // what .ov-wrap leaves for the words and panels on a wide screen: 1280px less 48px each side
 const ISLAND = 1280;   // an island at its widest (a reading page's: 880)
 const PAGE = { light: 255, dark: 0 };     // the page's own color, a channel
@@ -131,7 +131,7 @@ test('on a computer the words sit on islands: the page’s color, rounded, the p
   const width = 1600, r = 32;   // (an island's corners at this width)
   for (const scheme of ['light', 'dark']) {
     const color = [PAGE[scheme], PAGE[scheme], PAGE[scheme]].join();
-    for (const [path, wide] of [['/tools/', ISLAND], ['/datasets/', ISLAND], ['/privacy/', 880]]) {
+    for (const [path, wide] of [['/tools/', ISLAND], ['/datasets/', ISLAND]]) {
       const { page, close } = await bare(path, width, scheme, 1000, 'main > * *');
       const isle = await island(page);
       const at = `${path} (${scheme})`;
@@ -344,25 +344,6 @@ function wired(shot, box, x0, x1, from, at, top = null) {
   if (x0 > 2) assert.equal(wire(shot, 0, x0 - 3, from) + wire(shot, x1 + 3, shot.width - 1, from), 0, `${at}: nothing past the edges`);
 }
 
-test('the Privacy Policy and the Terms: wires run in to the title and out, never over the words; on a computer from its island’s left edge to its right edge', async () => {
-  for (const path of LEGAL) {
-    for (const scheme of ['light', 'dark']) {
-      for (const width of [1600, 1180]) {
-        const ctx = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: scheme, reducedMotion: 'reduce' });
-        const page = await ctx.newPage();
-        await page.goto(server.url + path);
-        await page.addStyleTag({ content: '.lg-title h1, .lg-main section { visibility: hidden !important; } body::before { background: none !important; }' });
-        const title = await page.locator('.lg-title').boundingBox();
-        const isle = await page.locator('main > .lg-wrap').boundingBox();
-        const middle = Math.round(title.y + title.height / 2);
-        const shot = await band(page, { x: 0, y: middle - 80, width, height: 160 });
-        wired(shot, title, Math.round(isle.x), Math.round(isle.x + isle.width) - 1, PAGE[scheme], `${path} at ${width}px (${scheme})`, middle - 80);
-        await ctx.close();
-      }
-    }
-  }
-});
-
 // The footer (Dec 2, the "Meet corantic" redesign; it was a pipeline of nodes and wires from Nov 15): the logo and the
 // tagline, then Product, Legal and Contact, each a heading and its links; QOL suggestions in a row under a rule
 // (qol.test.js has its form); then the copyright and the Appearance setting.
@@ -404,11 +385,11 @@ test('the footer: the logo and the tagline, Product, Legal and Contact beside th
 test('the footer’s links are named for screen readers, and the page you are on says so', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
   const page = await ctx.newPage();
-  await page.goto(server.url + '/terms/');
+  await page.goto(server.url + '/tools/');
   const foot = page.locator('footer');
   assert.deepEqual(await foot.getByRole('navigation').evaluateAll(ns => ns.map(n => n.getAttribute('aria-label'))), ['Product', 'Legal']);
-  assert.equal(await foot.getByRole('link', { name: 'Terms of Service' }).getAttribute('aria-current'), 'page');
-  assert.equal(await foot.getByRole('link', { name: 'Privacy Policy' }).getAttribute('aria-current'), null);
+  assert.equal(await foot.getByRole('link', { name: 'Tools' }).getAttribute('aria-current'), 'page');
+  assert.equal(await foot.getByRole('link', { name: 'Terms of Service' }).getAttribute('aria-current'), null);
   assert.equal(await foot.locator('.ov-logo svg').getAttribute('aria-hidden'), 'true', 'the mark is drawn, not read');
   await ctx.close();
 });
@@ -429,17 +410,14 @@ test('on a phone the footer’s parts stack, its links wrap into rows, and nothi
   }
 });
 
-test('no title wires where there is no room (under 1100px), none on the other pages; nothing scrolls sideways', async () => {
-  // (the drawing itself: the box the wires meet is a line, 0px tall)
-  const shown = async (page, sel) => page.locator(sel).first().isVisible();
+test('no title wires on any page (the legal pages had them until Dec 18, 2026); nothing scrolls sideways', async () => {
   for (const width of [390, 1024, 1100, 1280, 1600, 2560]) {
     for (const path of [...PAGES, '/blog/']) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 } });
       const page = await ctx.newPage();
       await page.goto(server.url + path);
       const at = `${path} at ${width}px`;
-      if (LEGAL.includes(path)) assert.equal(await shown(page, '.lg-title .ov-wires-in'), width >= 1100, `${at}: the title's`);
-      else assert.equal(await page.locator('main .ov-wires').count(), 0, `${at}: no title wires`);
+      assert.equal(await page.locator('main .ov-wires').count(), 0, `${at}: no title wires`);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, `${at}: sideways`);
       await ctx.close();
     }

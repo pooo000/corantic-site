@@ -143,3 +143,135 @@ test('nothing from before is left: no Heura, Ostravanne, plans, credits or Strip
   assert.match(map, /\/privacy\/</);
   assert.doesNotMatch(map, /\/(terms|privacy)\/20\d\d-/);
 });
+
+// Dec 18, 2026 (Ryan: "redo the privacy and policy and tos using your design skills and ship it. make it the same style
+// as the normal landing page"): both pages wear the home page's look. The words are unchanged; they live in
+// _tools/legal/terms.html and privacy.html, and _tools/legal/build.py puts them in the home page's styles, logo, nav and
+// footer, with a contents list, a Terms / Privacy switch and the effective date taken from the text.
+const HOME_NAV = [['How it works', '/#how'], ['Instruments', '/#instruments'], ['Results', '/#results'], ['Developers', '/#developers']];
+const ACCESS = 'mailto:ryan@corantic.com?subject=Corantic%20access%20request';
+
+test('they wear the home page’s look: its nav, the ocean behind the title, the effective date and its footer', async () => {
+  for (const [path, heading] of PAGES) {
+    for (const mode of ['light', 'dark']) {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      if (mode === 'dark') await ctx.addInitScript(() => { try { localStorage.setItem('corantic-mode', 'dark'); } catch (e) { /* none */ } });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(server.url + path);
+      const nav = page.locator('header.top-bar nav[aria-label="Main"]');
+      assert.equal(await nav.locator('a.ov-logo').getAttribute('href'), '/', path);
+      assert.deepEqual(await nav.locator('.nav-links a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')])), HOME_NAV, path);
+      assert.equal(await nav.getByRole('link', { name: 'Request access' }).getAttribute('href'), ACCESS, path);
+      const bg = await page.locator('.lhero').evaluate(e => getComputedStyle(e).backgroundImage);
+      assert.match(bg, new RegExp(`/img/home/ocean-cta-${mode}-d\\.webp`), `${path} ${mode}`);
+      assert.equal((await page.locator('.lhero h1').textContent()), heading);
+      assert.equal(await page.locator('.lhero-date').textContent(), 'Takes effect December 16, 2026.', path);
+      assert.equal(await page.locator('.cx').getAttribute('data-mode'), mode, path);
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.cx')).backgroundColor), mode === 'dark' ? 'rgb(0, 0, 0)' : 'rgb(245, 247, 247)', path);
+      assert.equal(await page.locator('footer.foot .foot-tag').textContent(), 'Fault testing for AI lab agents. Simulated instruments, real failures, the exact line.');
+      const img = await page.evaluate(async u => (await fetch(u)).status, `/img/home/ocean-cta-${mode}-d.webp`);
+      assert.equal(img, 200, path);
+      assert.deepEqual(errors, [], `${path} ${mode}`);
+      await ctx.close();
+    }
+  }
+});
+
+test('a switch at the top goes between the two, and says which one is showing', async () => {
+  for (const [path] of PAGES) {
+    const { page, close } = await open(path);
+    const links = await page.locator('nav.lswitch a').evaluateAll(as => as.map(a => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')]));
+    assert.deepEqual(links, [['Terms of Service', '/terms/', path === '/terms/' ? 'page' : null], ['Privacy Policy', '/privacy/', path === '/privacy/' ? 'page' : null]]);
+    await close();
+  }
+});
+
+test('the contents list names every section in order, jumps to it, and marks the one being read', async () => {
+  for (const [path] of PAGES) {
+    const { page, close } = await open(path);
+    const heads = await page.locator('.lart h2').evaluateAll(hs => hs.map(h => [h.id, h.textContent.replace(/\s+/g, ' ').trim()]));
+    const toc = await page.locator('nav.ltoc a').evaluateAll(as => as.map(a => [a.getAttribute('href').slice(1), a.querySelector('.n').textContent + '. ' + a.textContent.slice(a.querySelector('.n').textContent.length)]));
+    assert.deepEqual(toc, heads, path);
+    assert.equal(await page.locator('nav.ltoc a[aria-current="true"]').getAttribute('href'), `#${heads[0][0]}`);
+    const pick = heads[4][0];
+    await page.locator(`nav.ltoc a[href="#${pick}"]`).click();
+    await page.waitForFunction(id => document.querySelector(`nav.ltoc a[href="#${id}"]`).getAttribute('aria-current') === 'true', pick, { timeout: 5000 });
+    const top = await page.locator(`#${pick}`).evaluate(h => h.getBoundingClientRect().top);
+    assert.ok(top > 68 && top < 160, `${path}: #${pick} lands under the nav (${top})`);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForFunction(id => document.querySelector(`nav.ltoc a[href="#${id}"]`).getAttribute('aria-current') === 'true', heads[heads.length - 1][0], { timeout: 5000 });
+    assert.equal(await page.locator('nav.ltoc a[aria-current="true"]').count(), 1, path);
+    await close();
+  }
+});
+
+test('light first; the moon button turns them black, and the choice is the same one the home page keeps', async () => {
+  const { page, close } = await open('/privacy/');
+  assert.equal(await page.locator('.cx').getAttribute('data-mode'), 'light');
+  await page.locator('.theme-btn').click();
+  assert.equal(await page.locator('.cx').getAttribute('data-mode'), 'dark');
+  assert.equal(await page.locator('.theme-btn').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), 'rgb(0, 0, 0)');
+  await page.goto(server.url + '/');
+  assert.equal(await page.locator('.cx').getAttribute('data-mode'), 'dark', 'the home page opens black too');
+  await page.goto(server.url + '/terms/');
+  assert.equal(await page.locator('.cx').getAttribute('data-mode'), 'dark');
+  await page.locator('.theme-btn').click();
+  assert.equal(await page.evaluate(() => localStorage.getItem('corantic-mode')), 'light');
+  await close();
+});
+
+for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [1280, 860], [1440, 900]]) {
+  test(`at ${width}px nothing scrolls sideways and every button is at least 44px tall`, async () => {
+    for (const [path] of PAGES) {
+      const { page, close } = await open(path, { viewport: { width, height } });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, `${path} at ${width}px`);
+      const short = await page.locator('a.btn, button, nav.lswitch a').evaluateAll(els => els
+        .filter(e => e.offsetParent !== null).map(e => [e.textContent.trim(), e.getBoundingClientRect().height]).filter(([, h]) => h < 43.5));
+      assert.deepEqual(short, [], `${path} at ${width}px`);
+      await close();
+    }
+  });
+}
+
+test('on a phone the contents fold away under the title, open on a tap and close once a section is picked', async () => {
+  const { page, close } = await open('/privacy/', { viewport: { width: 390, height: 844 }, hasTouch: true });
+  assert.ok(!(await page.locator('nav.ltoc').isVisible()), 'no side list');
+  const fold = page.locator('details.ltoc-m');
+  assert.ok(await fold.isVisible());
+  assert.equal(await fold.evaluate(d => d.open), false);
+  await fold.locator('summary').click();
+  assert.equal(await fold.evaluate(d => d.open), true);
+  await fold.locator('a[href="#retention"]').click();
+  assert.equal(await fold.evaluate(d => d.open), false);
+  await page.waitForFunction(() => Math.abs(document.querySelector('#retention').getBoundingClientRect().top) < 200, null, { timeout: 5000 });
+  // the table's rows stack as cards, each value labelled
+  const label = await page.locator('.legal-table tbody tr').first().locator('td').nth(1).evaluate(td => getComputedStyle(td, '::before').content);
+  assert.equal(label, '"Examples"');
+  await close();
+});
+
+test('printed, they are just the words: no nav, contents, switch or footer', async () => {
+  const { page, close } = await open('/terms/');
+  await page.emulateMedia({ media: 'print' });
+  for (const sel of ['header.top-bar', 'nav.ltoc', 'nav.lswitch', 'footer.foot']) {
+    assert.equal(await page.locator(sel).evaluate(e => getComputedStyle(e).display), 'none', sel);
+  }
+  assert.ok(await page.locator('.lart').isVisible());
+  await close();
+});
+
+test('the pages are built from their sources: the same words, sections and date as _tools/legal/', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const name of ['terms', 'privacy']) {
+    const src = fs.readFileSync(path.join(__dirname, '..', '_tools', 'legal', `${name}.html`), 'utf8');
+    const out = fs.readFileSync(path.join(__dirname, '..', name, 'index.html'), 'utf8');
+    const words = s => s.replace(/<span class="n">(\d+)\.<\/span> /g, '$1. ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const srcText = words(src.slice(src.indexOf('-->') + 3));
+    const outBody = out.slice(out.indexOf('</details>') + '</details>'.length, out.indexOf('</article>'));
+    assert.equal(words(outBody), srcText, `${name}: run python3 _tools/legal/build.py after editing _tools/legal/${name}.html`);
+  }
+});

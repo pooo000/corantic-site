@@ -14,7 +14,7 @@ const { startServer, launch, buildSite, ROOT } = require('./helpers');
 const OLD = /Heura Studios?\b/;   // both old names: Heura Studio, then Heura Studios
 const PAGES = ['/', '/tools/', '/datasets/', '/waitlist/', '/privacy/', '/terms/'];
 const SERVED = ['index.html', 'waitlist/index.html', 'privacy/index.html', 'terms/index.html', 'site.css', 'site.js',
-  'legal.css', 'waitlist/waitlist.js', 'home.css', 'home.js', 'form.js', 'qol.js', '_includes/head.html', '_includes/header.html',
+  'waitlist/waitlist.js', 'home.css', 'home.js', 'form.js', 'qol.js', '_includes/head.html', '_includes/header.html',
   '_includes/footer.html', '_includes/logo.html', '_data/tools.yml', 'tools/index.html', 'tools.css', 'tools.js', 'recording.js',
   'datasets/index.html', 'datasets.css', 'datasets.js', '_data/datasets.json', '_data/datasets_page.yml'];
 
