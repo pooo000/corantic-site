@@ -155,25 +155,28 @@ the cameras, lidars and brush a cleaning robot carries). Ryan asked to ship it a
 the simulator next to real reference photos, the good results and the bad ones ("go online and actually find reference
 pictures to test it on ... show me the good results and the bad ones").
 
-- **Sections:** the hero (one panel through four sensors), Why glass, the photo test (4 effects that match, 4 that were
-  wrong and fixed in corantic-vision 0.3.0 with the render before and after, 4 still wrong, and the photo credits),
-  every sensor (12 cameras and the lidar figure, light and dark copies), the two inspection agents' campaign results
-  (46 runs each, 0.3.0) and a closing panel on the home page's ocean picture.
+- **Real photos only** (Ryan, later on Dec 18: "use real world examples, don't use your rendered stuff ... remove
+  these ones and keep more like actual images"): no renders anywhere on the page. The sim's side of each effect is
+  the number measured on corantic-vision 0.4.0.
+- **Sections:** the hero (four real photos of what glass does to a camera), Why glass, the photo test (4 effects that
+  match, 4 fixed in 0.3.0, 4 fixed in 0.4.0, 1 still wrong, and the photo credits), the sensors as a text list (12
+  cameras, the 6 lidars in a line), the two inspection agents' campaign results (46 runs each, 0.4.0, in the
+  photographed streets, with one finding) and the closing panel.
 - **Look:** the home page's, copied into the page: its `<style>` blocks, logo, nav, footer and fonts (the font test
   lets `vision/index.html` ask for the home page's families), then the page's own styles after a
   `/* corantic vision page */` comment. Light first with the moon button, remembered in `corantic-mode` like the home
   page. Its own small script (mode and phone menu), no canvas runtime.
 - **Static:** front matter (`layout: null`) only so that Jekyll lists it in the sitemap; Jekyll passes the HTML through
   as written. Edit `vision/index.html` directly.
-- **Pictures** (`img/vision/`, WebP): renders from corantic-vision 0.3.0 (`sim-*`, crops marked 2x and 3x), its
-  per-sensor shots (`sens-*`, `lidars*`), and 14 openly licensed photos from Wikimedia Commons (`real-NN`, resized
-  and otherwise unchanged). Each real photo is credited under it (author, licence, Commons page) and in the credits
-  list; CC BY and CC BY-SA need that attribution kept with them.
+- **Pictures** (`img/vision/`, WebP): 15 openly licensed photos from Wikimedia Commons (`real-NN`, resized and
+  otherwise unchanged). Each is credited under it (author, licence, Commons page) and in the credits list; CC BY and
+  CC BY-SA need that attribution kept with them.
 - **Numbers:** every figure on the page is a measured one from corantic-vision's `docs/reference-test.md` and its
-  0.3.0 campaigns. No customer is named on the page.
-- **Tests:** `_tests/vision.test.js`: the hero and its links, every link and anchor, every picture loading with its
-  size and alt text, the 14 credits, the three groups and the measured numbers, the mode switch, no sideways scroll
-  or small buttons from 375 to 1440px, the phone menu, the sitemap.
+  0.4.0 campaigns. No customer is named on the page.
+- **Tests:** `_tests/vision.test.js`: the hero and its links, every link and anchor, every picture a real photo that
+  loads with its size and alt text (and no renders left in `img/vision/`), the 15 credits, the four groups and the
+  measured numbers, the mode switch, no sideways scroll or small buttons from 375 to 1440px, the phone menu, the
+  sitemap.
 
 ## Quick start
 

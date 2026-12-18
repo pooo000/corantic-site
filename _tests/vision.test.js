@@ -1,8 +1,9 @@
 // The vision page (Dec 18, 2026): corantic vision, the glass cell, fault testing for robot vision on glass. Ryan asked
 // for a public page on corantic.com that shows the simulator next to real reference photos, the good results and the bad
 // ones. It wears the home page's look (its styles, logo, nav and footer are copied from /index.html) with its own
-// sections; front matter only so that Jekyll lists it in the sitemap. Pictures: renders from corantic-vision 0.3.0 and
-// openly licensed photos from Wikimedia Commons, resized and otherwise unchanged, each credited next to it.
+// sections; front matter only so that Jekyll lists it in the sitemap. Later that day Ryan asked for real-world examples
+// only, no renders: every picture is an openly licensed photo from Wikimedia Commons, resized and otherwise unchanged
+// and credited next to it, and the sim's side is the numbers measured on corantic-vision 0.4.0.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,6 +11,8 @@ const path = require('node:path');
 const { startServer, launch, buildSite } = require('./helpers');
 
 const EMAIL = 'ryan@corantic.com';
+// the two agents' campaigns on corantic-vision 0.4.0 (46 runs each, seed 7), as the page states them
+const RESULTS = ['54%', '17%', '20%', '681 s', '292 s', '54, in 11 runs', '168, in 9 runs', '4,180 spots', '34 spots', '48%', '26%'];
 const ACCESS = `mailto:${EMAIL}?subject=Corantic%20vision%20access%20request`;
 let server, browser;
 test.before(async () => { server = await startServer(); browser = await launch(); });
@@ -45,10 +48,10 @@ test('the hero: the headline, the line under it, Request access and See the phot
   assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /^A simulated glass panel with the cameras, lidars and brush/);
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://corantic.com/vision/');
   const hero = page.locator('#top');
-  assert.match(await hero.locator('.lede').innerText(), /checked against real photos\.$/);
+  assert.match(await hero.locator('.lede').innerText(), /^A simulated glass panel in real photographed streets\..*checked against real photos\.$/);
   assert.equal(await hero.getByRole('link', { name: 'Request access' }).getAttribute('href'), ACCESS);
   assert.equal(await hero.getByRole('link', { name: 'See the photo test' }).getAttribute('href'), '#photos');
-  assert.equal(await hero.locator('.strip img').count(), 4, 'one panel, four sensors');
+  assert.equal(await hero.locator('.strip figure.is-real img').count(), 4, 'four real photos, no renders');
   assert.ok(!(await page.content()).includes('{{'), 'every value is filled in');
   assert.deepEqual(errors, []);
   await close();
@@ -87,27 +90,30 @@ test('every picture loads from the site, with its size set and words for what it
     src: i.getAttribute('src'), shown: i.offsetParent !== null, ok: i.naturalWidth > 0,
     w: i.getAttribute('width'), h: i.getAttribute('height'), alt: i.getAttribute('alt'),
   })));
-  assert.ok(imgs.length >= 45, `${imgs.length} pictures`);
+  assert.ok(imgs.length >= 19, `${imgs.length} pictures`);
   for (const i of imgs) {
     assert.ok(i.src.startsWith('/img/vision/') && i.src.endsWith('.webp'), i.src);
     assert.ok(Number(i.w) > 0 && Number(i.h) > 0, `${i.src}: width and height set`);
     if (i.shown) assert.ok(i.ok, `${i.src} loads`);
     assert.ok(i.alt !== null, `${i.src}: has alt`);
   }
-  // the dark-mode copy of the lidar figure is the one picture without words: it repeats the light one
-  assert.deepEqual(imgs.filter(i => !i.alt).map(i => i.src), ['/img/vision/lidars-dark.webp']);
+  // real photos only (Ryan: "use real world examples, don't use your rendered stuff")
+  for (const i of imgs) assert.match(i.src, /^\/img\/vision\/real-\d\d\.webp$/);
+  assert.deepEqual(imgs.filter(i => !i.alt).map(i => i.src), []);
+  const files = fs.readdirSync(path.join(__dirname, '..', 'img', 'vision'));
+  assert.deepEqual(files.filter(f => !/^real-\d\d\.webp$/.test(f)), [], 'no renders left in img/vision');
   for (const i of imgs) assert.ok(fs.existsSync(path.join(__dirname, '..', i.src)), i.src);
   assert.deepEqual(failed, []);
   await close();
 });
 
-test('every real photo is credited next to it: the author, the licence and its Commons page; the list has all 14', async () => {
+test('every real photo is credited next to it: the author, the licence and its Commons page; the list has all 15', async () => {
   const { page, close } = await open();
   const reals = await page.locator('figure.is-real').evaluateAll(fs => fs.map(f => ({
     src: f.querySelector('img').getAttribute('src'),
     links: [...f.querySelectorAll('figcaption a')].map(a => [a.textContent.trim(), a.getAttribute('href')]),
   })));
-  assert.equal(new Set(reals.map(r => r.src)).size, 14);
+  assert.equal(new Set(reals.map(r => r.src)).size, 15);
   for (const r of reals) {
     assert.match(r.src, /^\/img\/vision\/real-\d\d\.webp$/);
     assert.equal(r.links.length, 2, r.src);
@@ -116,7 +122,7 @@ test('every real photo is credited next to it: the author, the licence and its C
     assert.ok(r.links[1][0].length > 2 && r.links[1][1].startsWith('https://'), `${r.src}: licence ${r.links[1]}`);
   }
   const listed = await page.locator('#credits li').evaluateAll(ls => ls.map(l => l.querySelector('a').getAttribute('href')));
-  assert.equal(listed.length, 14);
+  assert.equal(listed.length, 15);
   for (const href of listed) assert.match(href, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
   assert.deepEqual(new Set(listed), new Set(reals.map(r => r.links[0][1])), 'the list and the pictures name the same photos');
   await close();
@@ -125,20 +131,21 @@ test('every real photo is credited next to it: the author, the licence and its C
 test('the photo test shows what matches, what was fixed and what is still wrong, with the measured numbers', async () => {
   const { page, close } = await open();
   const groups = await page.locator('#photos .grp').allInnerTexts();
-  assert.deepEqual(groups.map(g => g.trim()), ['Matches', 'Was wrong, fixed in 0.3.0', 'Still wrong']);
+  assert.deepEqual(groups.map(g => g.trim()), ['Matches', 'Was wrong, fixed in 0.3.0', 'Was wrong, fixed in 0.4.0', 'Still wrong']);
   const chips = await page.locator('#photos .card-b .chip').allInnerTexts();
   assert.deepEqual([chips.filter(c => c === 'Matches').length, chips.filter(c => c === 'Fixed').length,
-    chips.filter(c => c === 'Still wrong').length], [4, 4, 4]);
-  // every fixed effect shows the real photo, then the render before and after
-  const fixed = await page.locator('.card:has(.chip-blue)').evaluateAll(cs => cs.map(c =>
-    [...c.querySelectorAll('figcaption b')].map(b => b.textContent)));
-  for (const labels of fixed) assert.deepEqual(labels.filter(l => l !== 'Real'), ['Before', 'After']);
+    chips.filter(c => c === 'Still wrong').length], [4, 8, 1]);
+  // every picture in the photo test is a real photo: the sim's side is its numbers
+  const labels = await page.locator('#photos figcaption b').allInnerTexts();
+  assert.ok(labels.length >= 15);
+  assert.deepEqual([...new Set(labels)], ['Real']);
   const text = await page.locator('#photos').innerText();
-  for (const n of ['29', '16–26', '0.71', '12.6%', '3.6%', '264 px → 0', '6,504 → 3,111', '~150,000', '8%', '22%', '24%']) {
+  for (const n of ['29', '16–26', '0.71', '~150,000', '8%', '16%', '39%', '264 px → 1', '0.5%', '2.6%', '13 real streets',
+    'Poly Haven, CC0', '11–16×', '1.3 mm', 'annealed 1 px', 'tempered 199 px']) {
     assert.ok(text.includes(n), n);
   }
   const results = await page.locator('#results').innerText();
-  for (const n of ['48%', '26%', '6.5%', '389 s', '287 s', '36, in 11 runs', '151, in 8 runs']) assert.ok(results.includes(n), n);
+  for (const n of RESULTS) assert.ok(results.includes(n), n);
   await close();
 });
 
@@ -149,14 +156,13 @@ test('light first, the moon button turns the page black, and the choice holds on
     page: getComputedStyle(document.querySelector('.cx')).backgroundColor,
     theme: document.querySelector('meta[name="theme-color"]').content,
     pressed: document.querySelector('.theme-btn').getAttribute('aria-pressed'),
-    lidar: [getComputedStyle(document.querySelector('.l-light')).display, getComputedStyle(document.querySelector('.l-dark')).display],
   }));
   assert.deepEqual(await look(), { mode: 'light', html: 'rgb(245, 247, 247)', page: 'rgb(245, 247, 247)', theme: '#F5F7F7',
-    pressed: 'false', lidar: ['block', 'none'] });
+    pressed: 'false' });
   await page.locator('.theme-btn').click();
   await page.waitForFunction(() => document.querySelector('.cx').dataset.switching === 'false');
   assert.deepEqual(await look(), { mode: 'dark', html: 'rgb(0, 0, 0)', page: 'rgb(0, 0, 0)', theme: '#000000',
-    pressed: 'true', lidar: ['none', 'block'] });
+    pressed: 'true' });
   assert.equal(await page.evaluate(() => localStorage.getItem('corantic-mode')), 'dark');
   await page.reload({ waitUntil: 'load' });
   assert.equal((await look()).mode, 'dark', 'kept after a reload');
