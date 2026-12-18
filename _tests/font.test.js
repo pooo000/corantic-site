@@ -15,8 +15,9 @@ const FAMILY = 'Roboto Mono:ital,wght@0,300;0,500;1,300;1,500';
 // enough"); the header and footer around it, and code in a post, stay as they were
 const READ = 'DM Sans:ital,wght@0,400;0,700;1,400;1,700';
 // the home page is a page of its own (Dec 15, 2026, the "monster" landing page Ryan said to ship): Roboto Mono headings,
-// DM Sans text and an Instrument Serif italic accent, as its canvas has them
+// DM Sans text and an Instrument Serif italic accent, as its canvas has them. The vision page (Dec 18) wears the same.
 const HOME = ['DM Sans:wght@400;500;600', 'Instrument Serif:ital@1', 'Roboto Mono:wght@300;400;500'];
+const HOME_LOOK = ['index.html', path.join('vision', 'index.html')];
 const HOME_WORDS = { 'Roboto Mono': ['300', '400', '500'], 'DM Sans': ['400', '500', '600'], 'Instrument Serif': ['400'] };
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
@@ -52,7 +53,7 @@ test('every page and layout asks Google Fonts for Roboto Mono at 300 and 500 and
     const links = [...html.matchAll(/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/[^"]*)">/g)]
       .map(m => new URL(m[1]));
     assert.equal(links.length, 1, `${f}: one Google Fonts stylesheet`);
-    assert.deepEqual(links[0].searchParams.getAll('family'), f === 'index.html' ? HOME : [FAMILY, READ], f);
+    assert.deepEqual(links[0].searchParams.getAll('family'), HOME_LOOK.includes(f) ? HOME : [FAMILY, READ], f);
     assert.equal(links[0].searchParams.get('display'), 'swap', `${f}: the words show while the font loads`);
     assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">/, f);
     assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>/, f);

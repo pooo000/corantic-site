@@ -148,6 +148,33 @@ its header and its footer.
   demo video and its button, the sitemap, and no sideways scroll or small buttons from 375 to 1440px. The tests of the shared header, footer, backdrop, heavy scroll,
   QOL box and share card open the other pages instead of `/`.
 
+## The vision page (Dec 18, 2026)
+
+`/vision/`: corantic vision, the glass cell, fault testing for robot vision on glass (a simulated bus-shelter panel with
+the cameras, lidars and brush a cleaning robot carries). Ryan asked to ship it as a public page on corantic.com with
+the simulator next to real reference photos, the good results and the bad ones ("go online and actually find reference
+pictures to test it on ... show me the good results and the bad ones").
+
+- **Sections:** the hero (one panel through four sensors), Why glass, the photo test (4 effects that match, 4 that were
+  wrong and fixed in corantic-vision 0.3.0 with the render before and after, 4 still wrong, and the photo credits),
+  every sensor (12 cameras and the lidar figure, light and dark copies), the two inspection agents' campaign results
+  (46 runs each, 0.3.0) and a closing panel on the home page's ocean picture.
+- **Look:** the home page's, copied into the page: its `<style>` blocks, logo, nav, footer and fonts (the font test
+  lets `vision/index.html` ask for the home page's families), then the page's own styles after a
+  `/* corantic vision page */` comment. Light first with the moon button, remembered in `corantic-mode` like the home
+  page. Its own small script (mode and phone menu), no canvas runtime.
+- **Static:** front matter (`layout: null`) only so that Jekyll lists it in the sitemap; Jekyll passes the HTML through
+  as written. Edit `vision/index.html` directly.
+- **Pictures** (`img/vision/`, WebP): renders from corantic-vision 0.3.0 (`sim-*`, crops marked 2x and 3x), its
+  per-sensor shots (`sens-*`, `lidars*`), and 14 openly licensed photos from Wikimedia Commons (`real-NN`, resized
+  and otherwise unchanged). Each real photo is credited under it (author, licence, Commons page) and in the credits
+  list; CC BY and CC BY-SA need that attribution kept with them.
+- **Numbers:** every figure on the page is a measured one from corantic-vision's `docs/reference-test.md` and its
+  0.3.0 campaigns. No customer is named on the page.
+- **Tests:** `_tests/vision.test.js`: the hero and its links, every link and anchor, every picture loading with its
+  size and alt text, the 14 credits, the three groups and the measured numbers, the mode switch, no sideways scroll
+  or small buttons from 375 to 1440px, the phone menu, the sitemap.
+
 ## Quick start
 
 ```sh
@@ -169,6 +196,7 @@ Pushing to `main` deploys (GitHub Pages, about a minute). CI runs `npm test` on 
 | `_includes/header.html`, `footer.html`, `logo.html` | The shared header (the sections, then Log in, the app's, and Book a demo, the booking page), footer (with the QOL suggestions box at its bottom) and logo |
 | `_layouts/blog.html`, `post.html` | Blog wrapper and a single post |
 | `index.html` + `img/landing/` | Home page (since Dec 13, 2026): the lab-agent landing page, static, its styles inline (see above) |
+| `vision/index.html` + `img/vision/` | The vision page (Dec 18, 2026): the glass cell next to real photos, in the home page's look (see above) |
 | `home.css` + `home.js` | The old home page's styles and script (hero, recording, specs, inquiry form), unused since Dec 13, 2026 |
 | `tools/index.html` + `tools.css` + `tools.js` | Tools page: every Studio tool, what it takes and gives, and its recording |
 | `_data/tools.yml` | The tools on the Tools page, in the Studio's groups and order (edit copy here, not in the HTML) |
