@@ -170,6 +170,16 @@ pictures to test it on ... show me the good results and the bad ones").
   match, 4 fixed in 0.3.0, 4 fixed in 0.4.0, 1 still wrong, and the photo credits), the sensors as a text list (12
   cameras, the 6 lidars in a line), the two inspection agents' campaign results (46 runs each, 0.4.0, in the
   photographed streets, with one finding) and the closing panel.
+- **Navigation** (Ryan, Dec 18: "a new tab bar for like the actual home landing page and then have a left sidebar and
+  like make it move while youre scrolling down"): the home page's top bar, phone menu and footer have a **Vision** tab
+  to `/vision/`; the vision page's top bar carries the site's tabs (Lab agents, Vision as the current page, Docs). Below
+  the hero a sticky **left sidebar** ("On this page") lists every section and group with what each holds; as you
+  scroll, the section on screen is marked, an orange marker glides to it and the rail beside the list fills with how
+  far down you are. Under 1024px it becomes a one-row bar of sections under the header that scrolls the current one
+  into view. Without script it is a plain list of links; with reduced motion the marker jumps instead of gliding.
+  Following Hallmark's floor (checked by hand: auto mode blocked running its downloaded lint script): no eyebrow
+  chips over the section heads (the sidebar names them), no middle-dot meta strings in captions or numbers, motion on
+  `transform` and `opacity` only.
 - **Look:** the home page's, copied into the page: its `<style>` blocks, logo, nav, footer and fonts (the font test
   lets `vision/index.html` ask for the home page's families), then the page's own styles after a
   `/* corantic vision page */` comment. Light first with the moon button, remembered in `corantic-mode` like the home
@@ -183,8 +193,10 @@ pictures to test it on ... show me the good results and the bad ones").
   0.4.0 campaigns. No customer is named on the page.
 - **Tests:** `_tests/vision.test.js`: the hero and its links, every link and anchor, every picture a real photo that
   loads with its size and alt text (and no renders left in `img/vision/`), the 15 credits, the four groups and the
-  measured numbers, the mode switch, no sideways scroll or small buttons from 375 to 1440px, the phone menu, the
-  sitemap.
+  measured numbers, the sidebar (its sections and counts, sticking at 92px, the marked section, marker and rail moving
+  down the page, a click landing below the header), the phone section bar, reduced motion, the mode switch, no
+  sideways scroll or small buttons from 375 to 1440px, the phone menu with the site's tabs, the sitemap.
+  `_tests/home.test.js` checks the home page's Vision tab.
 
 ## Quick start
 

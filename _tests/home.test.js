@@ -256,6 +256,18 @@ for (const [width, height] of [[375, 812], [390, 844], [430, 932], [768, 1024], 
   });
 }
 
+// Ryan (Dec 18): "put it into like a new tab bar for like the actual home landing page"
+test('the top bar has a Vision tab for the glass cell page, on computers, in the phone menu and in the footer', async () => {
+  const desk = await open('/');
+  assert.equal(await desk.page.locator('.nav-links a', { hasText: 'Vision' }).getAttribute('href'), '/vision/');
+  assert.equal(await desk.page.locator('.foot a', { hasText: 'Vision' }).getAttribute('href'), '/vision/');
+  await desk.close();
+  const phone = await open('/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await phone.page.locator('.menu-btn').click();
+  assert.equal(await phone.page.locator('.menu a', { hasText: 'Vision' }).getAttribute('href'), '/vision/');
+  await phone.close();
+});
+
 test('on an iPhone the header keeps the logo, the menu opens with Request access, and the demo fits with its pause button', async () => {
   const { page, close } = await open('/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   assert.ok(!(await page.locator('.nav-links').isVisible()));

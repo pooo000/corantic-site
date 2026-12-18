@@ -117,7 +117,7 @@ test('every real photo is credited next to it: the author, the licence and its C
   for (const r of reals) {
     assert.match(r.src, /^\/img\/vision\/real-\d\d\.webp$/);
     assert.equal(r.links.length, 2, r.src);
-    assert.match(r.links[0][0], /^Photo: .+/, r.src);
+    assert.match(r.links[0][0], /^Photo by .+/, r.src);
     assert.match(r.links[0][1], /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, r.src);
     assert.ok(r.links[1][0].length > 2 && r.links[1][1].startsWith('https://'), `${r.src}: licence ${r.links[1]}`);
   }
@@ -138,7 +138,7 @@ test('the photo test shows what matches, what was fixed and what is still wrong,
   // every picture in the photo test is a real photo: the sim's side is its numbers
   const labels = await page.locator('#photos figcaption b').allInnerTexts();
   assert.ok(labels.length >= 15);
-  assert.deepEqual([...new Set(labels)], ['Real']);
+  assert.deepEqual([...new Set(labels)], ['Real photo']);
   const text = await page.locator('#photos').innerText();
   for (const n of ['29', '16–26', '0.71', '~150,000', '8%', '16%', '39%', '264 px → 1', '0.5%', '2.6%', '13 real streets',
     'Poly Haven, CC0', '11–16×', '1.3 mm', 'annealed 1 px', 'tempered 199 px']) {
@@ -185,20 +185,92 @@ for (const [width, height] of [[375, 812], [390, 844], [768, 1024], [1280, 860],
   });
 }
 
-test('on a phone the menu opens with the sections and Request access, and picking one closes it', async () => {
+test('on a phone the menu opens with the site\'s tabs and Request access, Vision marked as this page', async () => {
   const { page, close } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   assert.ok(!(await page.locator('.nav-links').isVisible()));
   const menuBtn = page.locator('.menu-btn');
   assert.equal(await menuBtn.getAttribute('aria-expanded'), 'false');
   await menuBtn.click();
   assert.equal(await menuBtn.getAttribute('aria-expanded'), 'true');
-  assert.deepEqual((await page.locator('.menu a').allInnerTexts()).map(t => t.trim()), ['Photo test', 'Sensors', 'Results', 'Request access']);
+  assert.deepEqual((await page.locator('.menu a').allInnerTexts()).map(t => t.trim()), ['Lab agents', 'Vision', 'Docs', 'Request access']);
+  assert.equal(await page.locator('.menu a', { hasText: 'Vision' }).getAttribute('aria-current'), 'page');
+  assert.equal(await page.locator('.menu a', { hasText: 'Lab agents' }).getAttribute('href'), '/');
   assert.equal(await page.locator('.menu').getByRole('link', { name: 'Request access' }).getAttribute('href'), ACCESS);
-  await page.locator('.menu a', { hasText: 'Sensors' }).click();
-  assert.ok(!(await page.locator('.menu').isVisible()), 'picking a section closes the menu');
-  await menuBtn.click();
   await page.keyboard.press('Escape');
-  assert.ok(!(await page.locator('.menu').isVisible()), 'Escape closes it too');
+  assert.ok(!(await page.locator('.menu').isVisible()), 'Escape closes it');
+  await close();
+});
+
+// Ryan: "have a left sidebar and like make it move while youre scrolling down"
+const TOC = ['Why glass', 'Photo test', 'Matches', 'Fixed in 0.3.0', 'Fixed in 0.4.0', 'Still wrong', 'Photo credits', 'Sensors', 'Results'];
+async function jump(page, id) {
+  await page.evaluate(i => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById(i).scrollIntoView(); }, id);
+  await page.waitForTimeout(250);
+  return page.evaluate(() => {
+    const nav = document.querySelector('.toc-nav'), cs = getComputedStyle(nav);
+    const a = document.querySelector('.toc a[aria-current="true"]');
+    return { active: a ? a.childNodes[0].textContent.trim() : null, y: parseFloat(cs.getPropertyValue('--y')), p: parseFloat(cs.getPropertyValue('--p')),
+      top: Math.round(document.querySelector('.toc').getBoundingClientRect().top) };
+  });
+}
+
+test('the left sidebar lists every section, stays on screen, and follows the reader down the page', async () => {
+  const { page, errors, close } = await open();
+  const toc = page.locator('aside.toc');
+  assert.ok(await toc.isVisible());
+  assert.equal(await toc.getAttribute('aria-label'), 'On this page');
+  const items = await toc.locator('a[data-spy]').evaluateAll(as => as.map(a => [a.childNodes[0].textContent.trim(), a.getAttribute('href')]));
+  assert.deepEqual(items.map(i => i[0]), TOC);
+  for (const [, href] of items) assert.equal(await page.locator(href).count(), 1, href);
+  const counts = await toc.locator('.toc-n').allInnerTexts();
+  assert.deepEqual(counts, ['4', '4', '4', '1', '15', '12'], 'what each group holds');
+  const steps = [];
+  for (const [id, name] of [['why', 'Why glass'], ['matches', 'Matches'], ['fixed4', 'Fixed in 0.4.0'], ['sensors', 'Sensors'], ['results', 'Results']]) {
+    const st = await jump(page, id);
+    assert.equal(st.active, name, `at #${id}`);
+    steps.push(st);
+  }
+  for (let i = 1; i < steps.length; i++) {
+    assert.ok(steps[i].y > steps[i - 1].y, 'the marker moves down with the reader');
+    assert.ok(steps[i].p > steps[i - 1].p, 'the rail fills as the page goes by');
+  }
+  for (const st of steps.slice(1)) assert.equal(st.top, 92, 'the sidebar stays put under the header');
+  assert.equal(await toc.locator('a[aria-current="true"]').count(), 1, 'one section marked at a time');
+  // a click in the sidebar lands on its section
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await toc.locator('a', { hasText: 'Still wrong' }).click();
+  await page.waitForFunction(() => document.querySelector('.toc a[aria-current="true"]')?.getAttribute('href') === '#wrong');
+  const head = await page.locator('#wrong').boundingBox();
+  assert.ok(head.y >= 68 && head.y < 300, `the group lands below the header (${head.y})`);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('on a phone the sidebar is a bar of sections under the header that follows along too', async () => {
+  const { page, close } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const bar = page.locator('aside.toc');
+  for (const [id, name] of [['matches', 'Matches'], ['sensors', 'Sensors'], ['results', 'Results']]) {
+    const st = await jump(page, id);
+    assert.equal(st.active, name);
+    assert.equal(st.top, 76, 'stuck under the header');
+    await page.waitForTimeout(400);
+    const inView = await page.evaluate(() => {
+      const a = document.querySelector('.toc a[aria-current="true"]').getBoundingClientRect();
+      const l = document.querySelector('.toc-list').getBoundingClientRect();
+      return a.left >= l.left - 1 && a.right <= l.right + 1;
+    });
+    assert.ok(inView, `${name} scrolled into the bar`);
+  }
+  assert.ok((await bar.boundingBox()).height < 70, 'one row');
+  const tap = await bar.locator('a').first().boundingBox();
+  assert.ok(tap.height >= 44, 'section links big enough to tap');
+  await close();
+});
+
+test('with reduced motion the marker jumps instead of gliding', async () => {
+  const { page, close } = await open({ reducedMotion: 'reduce' });
+  const t = await page.evaluate(() => getComputedStyle(document.querySelector('.toc-dot')).transitionDuration);
+  assert.match(t, /^0s(, 0s)*$/);
   await close();
 });
 
