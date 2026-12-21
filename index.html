@@ -32,6 +32,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@1&family=Roboto+Mono:wght@300;400;500&display=swap">
+<link rel="preload" as="image" href="/img/home/cobot/cobot-1478.webp" media="(min-width: 641px)">
+<link rel="preload" as="image" href="/img/home/cobot/cobot-1056.webp" media="(max-width: 640px)">
 <style>
 /* Hallmark · v2.0.0 · custom by request: the True Metrics layout (chips over two-tone heads, a serif italic word in two heads, pure black dark mode) in Corantic's own voice · modes: light+dark · job: request access · signature: the four step cards that stack as the page scrolls */
 /* Hallmark · critique · the page argues that silent faults are the real risk, and every figure on it is a measured Corantic campaign result */
@@ -339,6 +341,63 @@ body{margin:0;overflow-x:clip;background:var(--page)}
   .term-host{display:none}
   .foot-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+/* the cobot: in front of the headline, the copy and the fault card either side of it at the same width and distance; scrolling plays its move */
+.bot{display:block;aspect-ratio:1254/1905;background:url(/img/home/cobot/cobot-1478.webp) 50% 100%/contain no-repeat;pointer-events:none;animation:bot-in 1s cubic-bezier(.2,0,0,1) .1s both}
+.cx[data-mode="dark"] .bot{filter:brightness(.9)}
+@keyframes bot-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.mcp-short,.hero-card{display:none}
+.hero[data-bot="center"]{--bh:min(780px,58vw);--bg:clamp(48px,5vw,72px);height:clamp(760px,100svh,920px);padding-bottom:0}
+.hero[data-bot="center"] .hero-in{height:100%;box-sizing:border-box;padding-top:108px;padding-bottom:56px;display:grid;grid-template-columns:minmax(0,1fr) calc(.3633 * var(--bh) + 2 * var(--bg)) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"chip chip chip" "h1 h1 h1" ". . ." "lede . card" "actions . card" "works . card"}
+.hero[data-bot="center"] .chip{grid-area:chip;justify-self:center}
+.hero[data-bot="center"] .h1{grid-area:h1;justify-self:center;text-align:center;max-width:22ch;margin:24px 0 0;font-size:clamp(44px,6.4vw,92px);line-height:.98}
+.hero[data-bot="center"] .lede{grid-area:lede;max-width:none;margin:0;font-size:clamp(18px,1.5vw,21px);line-height:1.35;color:var(--ink)}
+.hero[data-bot="center"] .actions{grid-area:actions;margin-top:24px}
+.hero[data-bot="center"] .actions .btn{flex:1 1 0;justify-content:center}
+.hero[data-bot="center"] .works{grid-area:works;margin-top:32px;gap:10px 14px}
+.hero[data-bot="center"] .works p{width:auto;font-size:13px;color:var(--ink)}
+.hero[data-bot="center"] .works img{height:19px !important;filter:brightness(0) opacity(.86)}
+.cx[data-mode="dark"] .hero[data-bot="center"] .works img{filter:brightness(0) invert(1) opacity(.92)}
+.hero[data-bot="center"] .mcp-long{display:none}
+.hero[data-bot="center"] .mcp-short{display:inline}
+.hero[data-bot="center"] .mcp-mark{gap:5px;font-size:15px;font-weight:500;opacity:1;color:var(--ink)}
+.hero[data-bot="center"] .hero-card{grid-area:card;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;padding:24px;border-radius:16px;background:var(--term);color:var(--term-ink);box-shadow:0 0 0 1px rgb(255 255 255 / .07),0 32px 64px -32px rgb(13 22 27 / .55)}
+.hero[data-bot="center"] .bot{position:absolute;z-index:2;left:calc(50% - 0.2676 * var(--bh));top:calc(160px + 1.47 * clamp(44px,6.4vw,92px) - .02 * var(--bh));height:var(--bh);width:calc(var(--bh) * 1254 / 1905)}
+.hero-pin{display:contents}
+.hero-pin[data-bot="center"] + .demo{margin-top:40px}
+@media (min-width:881px) and (min-height:640px) and (prefers-reduced-motion:no-preference){
+.hero-pin[data-bot="center"][data-world="live"][data-finish="matte"]{display:block;position:relative;margin-top:-68px;height:calc(clamp(760px,100svh,920px) + 50vh)}
+.hero-pin[data-bot="center"][data-world="live"][data-finish="matte"] > .hero{position:sticky;top:0;margin-top:0}
+}@media (max-width:880px) and (min-height:600px) and (prefers-reduced-motion:no-preference){.hero-pin[data-bot="center"][data-world="live"][data-finish="matte"]{display:block;position:relative;margin-top:-68px}.hero-pin[data-bot="center"][data-world="live"][data-finish="matte"]::after{content:"";display:block;height:35vh}.hero-pin[data-bot="center"][data-world="live"][data-finish="matte"] > .hero{position:sticky;top:0;margin-top:0;min-height:100svh}}
+
+.bot-move{position:absolute;top:0;left:-76.4753%;margin-top:-6.4593%;width:176.0766%;aspect-ratio:2208.00/3008.00;pointer-events:none;visibility:hidden;will-change:transform;contain:strict}@media (min-width:881px){.hero[data-bot="center"]:has(> .bot > .bot-move[data-on]){overflow:visible;overflow-x:clip;z-index:3}}.bot-move[data-on]{visibility:visible}.bot-cv{display:block;width:100%;height:100%}.hero .bot:has(> .bot-move[data-on]){background-image:none !important}
+
+
+.hc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
+.hc-call{font:400 12.5px/1 var(--f-mono);color:var(--term-dim)}
+.hc-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:rgb(255 122 61 / .16);color:#FF9D6B;font-size:12.5px}
+.hc-cmd{margin:8px 0 0;font:400 17px/1.2 var(--f-mono);letter-spacing:-.02em;color:var(--on-dark)}
+.hc-rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:12px 0 0;padding-top:10px;border-top:1px solid rgb(255 255 255 / .08);font-size:13px}
+.hc-rows dt{color:var(--term-dim)}
+.hc-rows dd{margin:0;text-align:right;font-family:var(--f-mono)}
+.hc-rows .hc-bad{color:#FF9D6B}
+@media (max-width:880px){
+.hero[data-bot]{height:auto}
+.hero[data-bot="center"]{display:flex;flex-direction:column;align-items:center;padding:96px 20px 32px;box-sizing:border-box}
+.hero[data-bot="center"] .hero-in{display:contents}
+.hero[data-bot="center"] .chip{order:1}
+.hero[data-bot="center"] .h1{order:2;max-width:14ch;margin-top:16px;font-size:clamp(34px,9.4vw,64px)}
+.hero[data-bot="center"] .bot{order:3;position:relative;--pw:min(calc((100vw - 8px) * 1254 / 2156),464px);left:calc(var(--pw) * 484 / 1254);top:auto;width:var(--pw);height:auto;aspect-ratio:1254/1620;background-size:100% auto;background-position:50% 0;margin:-22px auto 0}
+.hero[data-bot="center"] .lede{order:4;max-width:24ch;margin:24px auto 0;text-align:center}
+.hero[data-bot="center"] .actions{order:5;justify-content:center;width:100%;max-width:420px}
+.hero[data-bot="center"] .works{order:6;justify-content:center;max-width:420px}
+.hero[data-bot="center"] .works p{text-align:center}
+.hero[data-bot="center"] .hero-card{display:none}
+}
+@media (max-width:640px){
+.bot{background-image:url(/img/home/cobot/cobot-1056.webp)}
+.hero[data-bot="center"]{padding-bottom:32px}
+}
+@media (prefers-reduced-motion:reduce){.bot{animation:none}}
 @media (prefers-reduced-motion:reduce){
   .enter>*{animation:none}
   .dot{animation:none;opacity:0}
@@ -390,7 +449,8 @@ html[data-mode="dark"]{background:#000000}
 </div>
 
 
-<header class="hero" id="top">
+<div class="hero-pin" data-bot="center" data-finish="matte" data-world="static" data-b="data-world:world">
+<header class="hero" id="top" data-bot="center" data-finish="matte">
 <div class="wrap hero-in enter">
 <p class="chip chip-glass" style="margin: 0">Private beta</p>
 <h1 class="h1">Real-world fault testing for <em class="acc">lab agents.</em></h1>
@@ -403,12 +463,19 @@ html[data-mode="dark"]{background:#000000}
 <p>Works with</p>
 <img width="80" height="20" src="/img/home/opentrons.svg" alt="Opentrons" style="height: 20px">
 <img width="99" height="24" src="/img/home/python.png" alt="Python" style="height: 24px">
-<span class="mcp-mark"><img width="20" height="20" src="/img/home/mcp.svg" alt="" style="height: 20px">Model Context Protocol</span>
+<span class="mcp-mark"><img width="20" height="20" src="/img/home/mcp.svg" alt="" style="height: 20px"><span class="mcp-long">Model Context Protocol</span><span class="mcp-short">MCP</span></span>
 <img width="94" height="22" src="/img/home/github.png" alt="GitHub" style="height: 22px">
 <img width="36" height="22" src="/img/home/aws.png" alt="AWS" style="height: 22px">
 </div>
+<div class="hero-card">
+<p class="hc-head"><span class="hc-call">Call 22</span><span class="hc-tag">Silent failure</span></p>
+<p class="hc-cmd">cnc.run_cycle</p>
+<dl class="hc-rows"><dt>The agent got</dt><dd>ok</dd><dt>Sent from</dt><dd>line 12</dd><dt>Caught</dt><dd class="hc-bad">no</dd></dl>
 </div>
+</div>
+<div class="bot" role="img" aria-label="A six-axis cobot arm pointing its tool at you"><div class="bot-move" aria-hidden="true"><canvas class="bot-cv"></canvas></div></div>
 </header>
+</div>
 
 <div class="demo">
 <div class="demo-frame" data-paused="false" data-b="data-paused:paused">
@@ -812,6 +879,8 @@ html[data-mode="dark"]{background:#000000}
       this.set({ mode: saved === 'dark' ? 'dark' : 'light', world: live ? 'live' : 'static' });
       this.observers = [];
       if (live) this.mountSteps();
+      this.live = live;
+      this.syncBot();
       const demo = document.querySelector('.demo-video');
       if (demo) {
         if (reduce) { demo.removeAttribute('autoplay'); demo.pause(); this.set({ paused: true }); }
@@ -830,13 +899,265 @@ html[data-mode="dark"]{background:#000000}
         document.body.style.background = s.mode === 'dark' ? '#000000' : '#F5F7F7';
       }
       if (s.switching) requestAnimationFrame(() => requestAnimationFrame(() => this.set({ switching: false })));
+      this.syncBot();
     }
 
     componentWillUnmount() {
       (this.observers || []).forEach((o) => o.disconnect());
       if (this.onScroll) { window.removeEventListener('scroll', this.onScroll); window.removeEventListener('resize', this.onResize); }
       cancelAnimationFrame(this.raf || 0);
+      if (this.botMove) { this.botMove.destroy(); this.botMove = null; }
     }
+
+    // ---- hero cobot: scrolling plays a rendered move (shoulder over the top, then the arm turns at you and reaches under its base) ----
+    syncBot() {
+      const bot = document.querySelector('.hero .bot'), pin = bot && bot.closest('.hero-pin');
+      const el = bot && bot.querySelector('.bot-move');
+      const want = Boolean(el) && !this.reduce && Boolean(this.live) && Boolean(pin) &&
+        pin.getAttribute('data-bot') === 'center' && pin.getAttribute('data-finish') === 'matte';
+      if (this.botMove && (!want || this.botEl !== el)) { this.botMove.destroy(); this.botMove = null; }
+      if (want && !this.botMove) {
+        this.botEl = el;
+        this.botMove = this.cobotMove({ bot, move: el, cv: el.querySelector('.bot-cv'), frames: this.cobotFrames(),
+                                        pin, hero: bot.closest('.hero'), meta: this.cobotMeta() });
+      } else if (this.botMove) this.botMove.relayout();     // e.g. the world state just switched the pin on
+    }
+
+    cobotMeta() { return {"n":96,"fps":24,"low":[1511.4,1511.4,1511.4,1511.4,1511.3,1511.3,1511.3,1511.3,1511.2,1511.2,1511.2,1511.1,1511.1,1511.1,1511.0,1511.0,1510.9,1510.9,1510.9,1510.8,1510.8,1510.7,1510.7,1510.7,1510.7,1562.2,1613.1,1660.6,1704.4,1744.6,1783.5,1821.9,1860.0,1897.9,1935.8,1973.7,2011.6,2049.6,2087.7,2125.7,2163.7,2201.5,2239.1,2276.3,2313.1,2349.4,2385.0,2419.8,2453.7,2486.7,2518.6,2549.2,2578.4,2606.7,2635.2,2663.9,2692.8,2721.7,2750.5,2779.2,2807.7,2835.9,2863.7,2890.8,2917.3,2942.8,2967.3,2990.3,3011.8,3031.4,3048.8,3063.6,3075.7,3084.9,3090.9,3093.9,3094.0,3091.3,3086.5,3079.7,3071.6,3062.5,3053.0,3047.0,3039.0,3032.6,3026.9,3021.4,3016.2,3011.6,3007.4,3003.9,3001.1,2999.0,2997.7,2997.2],"union":[-710.0,87.0,1498.0,3095.0],"half":[1104,1504],"gap":16,"phone":[662,902],"boxes":[[350.0,197.0,1470.0,2039.0],[350.0,197.0,1468.0,2039.0],[350.0,195.0,1464.0,2039.0],[350.0,195.0,1458.0,2039.0],[350.0,195.0,1448.0,2039.0],[326.0,195.0,1438.0,2039.0],[296.0,197.0,1422.0,2039.0],[264.0,199.0,1406.0,2039.0],[228.0,205.0,1386.0,2039.0],[188.0,215.0,1364.0,2039.0],[146.0,227.0,1338.0,2039.0],[102.0,243.0,1308.0,2039.0],[58.0,263.0,1276.0,2039.0],[12.0,287.0,1240.0,2039.0],[-34.0,309.0,1200.0,2039.0],[-78.0,275.0,1160.0,2039.0],[-124.0,243.0,1116.0,2039.0],[-164.0,213.0,1068.0,2039.0],[-204.0,187.0,1020.0,2039.0],[-242.0,165.0,970.0,2039.0],[-274.0,147.0,918.0,2039.0],[-304.0,129.0,864.0,2039.0],[-332.0,117.0,862.0,2039.0],[-356.0,113.0,862.0,2039.0],[-376.0,105.0,862.0,2039.0],[-394.0,105.0,862.0,2039.0],[-410.0,111.0,864.0,2039.0],[-424.0,119.0,864.0,2039.0],[-436.0,129.0,864.0,2039.0],[-446.0,137.0,864.0,2039.0],[-458.0,151.0,864.0,2039.0],[-472.0,167.0,862.0,2039.0],[-484.0,183.0,862.0,2039.0],[-498.0,201.0,862.0,2039.0],[-514.0,223.0,862.0,2039.0],[-530.0,247.0,862.0,2039.0],[-550.0,269.0,862.0,2039.0],[-566.0,293.0,860.0,2039.0],[-584.0,323.0,860.0,2039.0],[-602.0,349.0,860.0,2045.0],[-618.0,379.0,858.0,2083.0],[-632.0,409.0,858.0,2121.0],[-646.0,441.0,858.0,2159.0],[-656.0,475.0,858.0,2195.0],[-666.0,505.0,856.0,2233.0],[-674.0,539.0,856.0,2269.0],[-680.0,573.0,856.0,2305.0],[-684.0,605.0,856.0,2339.0],[-686.0,635.0,856.0,2373.0],[-684.0,663.0,856.0,2407.0],[-680.0,693.0,856.0,2439.0],[-672.0,723.0,858.0,2469.0],[-662.0,749.0,858.0,2499.0],[-648.0,773.0,858.0,2527.0],[-634.0,803.0,860.0,2553.0],[-618.0,829.0,860.0,2583.0],[-620.0,855.0,862.0,2609.0],[-628.0,885.0,862.0,2639.0],[-634.0,911.0,864.0,2667.0],[-642.0,939.0,866.0,2695.0],[-646.0,965.0,866.0,2725.0],[-652.0,993.0,868.0,2755.0],[-656.0,1023.0,870.0,2783.0],[-660.0,1049.0,872.0,2811.0],[-662.0,1077.0,872.0,2839.0],[-664.0,1103.0,874.0,2867.0],[-666.0,1133.0,874.0,2895.0],[-666.0,1147.0,876.0,2921.0],[-666.0,1155.0,878.0,2945.0],[-664.0,1155.0,880.0,2969.0],[-662.0,1155.0,880.0,2991.0],[-660.0,1155.0,882.0,3011.0],[-656.0,1155.0,882.0,3027.0],[-652.0,1155.0,884.0,3041.0],[-648.0,1155.0,884.0,3051.0],[-644.0,1155.0,886.0,3059.0],[-638.0,1155.0,886.0,3065.0],[-632.0,1155.0,888.0,3069.0],[-626.0,1153.0,888.0,3069.0],[-620.0,1153.0,888.0,3067.0],[-614.0,1153.0,890.0,3065.0],[-606.0,1153.0,890.0,3059.0],[-600.0,1151.0,890.0,3053.0],[-594.0,1151.0,892.0,3047.0],[-588.0,1151.0,892.0,3039.0],[-582.0,1151.0,892.0,3031.0],[-576.0,1151.0,894.0,3025.0],[-570.0,1151.0,894.0,3017.0],[-564.0,1151.0,894.0,3011.0],[-560.0,1151.0,894.0,3007.0],[-556.0,1151.0,894.0,3001.0],[-552.0,1151.0,896.0,2997.0],[-550.0,1151.0,896.0,2993.0],[-548.0,1151.0,896.0,2991.0],[-546.0,1151.0,896.0,2989.0],[-546.0,1151.0,896.0,2989.0]]}; }
+
+    cobotFrames() {
+      const list = (set) => Array.from({ length: 96 }, (_, i) => '/img/home/cobot/' + set + '/' + String(i).padStart(3, '0') + '.webp');
+      return { d: list('d'), m: list('m'), mask: {"url": "/img/home/cobot/base-mask.webp", "tile": [140, 198], "cols": 16, "box": [314.0, 1283.0, 874.0, 2075.0]}, dr: [[526,0,566,980],[526,0,565,980],[526,0,563,980],[526,0,560,980],[526,0,555,979],[516,0,560,980],[501,0,567,980],[485,12,575,968],[467,19,583,960],[447,27,592,952],[426,34,600,945],[404,43,607,937],[382,54,613,926],[359,65,618,915],[336,79,626,900],[314,67,624,912],[291,52,625,927],[271,36,621,943],[251,20,622,960],[232,0,624,980],[215,0,624,980],[199,0,622,980],[185,0,619,980],[173,0,621,978],[162,0,631,978],[153,0,641,978],[147,0,647,978],[140,0,652,978],[134,0,658,978],[129,0,663,978],[123,0,670,978],[116,0,676,978],[108,0,684,978],[101,21,692,957],[93,33,699,945],[84,45,707,933],[75,56,718,922],[67,68,726,926],[58,81,734,933],[50,94,744,939],[43,108,749,945],[35,121,756,952],[28,136,763,956],[20,152,774,959],[9,166,783,964],[0,183,791,966],[0,198,790,969],[0,214,791,971],[0,229,791,973],[0,244,790,974],[0,258,792,976],[0,272,792,977],[0,286,791,978],[0,299,791,979],[0,312,792,979],[0,325,793,980],[0,339,792,980],[0,353,792,979],[0,367,791,978],[0,381,792,978],[0,395,793,977],[0,410,792,974],[0,425,794,971],[0,438,795,968],[0,446,793,970],[0,454,794,971],[8,461,786,974],[18,467,777,978],[20,471,776,984],[21,475,776,988],[22,479,775,992],[23,483,775,997],[25,486,773,1001],[27,490,772,1002],[29,494,770,1005],[31,497,769,1002],[34,500,766,997],[37,504,764,990],[40,507,761,986],[43,509,758,983],[46,508,756,983],[50,509,752,979],[53,508,749,977],[56,507,747,985],[59,508,744,991],[62,507,741,997],[65,508,739,996],[68,506,736,987],[71,506,733,980],[73,507,731,975],[75,506,729,971],[77,506,728,968],[78,506,727,967],[79,506,726,968],[80,506,725,965],[80,505,725,966]], mr: [[394,0,426,735],[394,0,425,735],[394,0,424,735],[394,0,421,735],[394,0,418,735],[386,0,422,735],[375,0,427,735],[363,8,433,727],[349,13,439,722],[334,19,446,716],[319,25,451,710],[302,32,457,703],[286,40,461,696],[268,49,466,687],[251,59,471,676],[235,50,469,684],[217,38,471,696],[202,26,468,708],[187,14,468,722],[173,0,469,736],[160,0,469,736],[149,0,468,736],[138,0,465,735],[129,0,467,734],[121,0,475,734],[115,0,481,734],[109,0,487,734],[105,0,490,734],[100,0,495,734],[96,0,498,734],[92,0,503,734],[86,0,509,734],[81,0,514,734],[75,15,520,719],[69,25,526,709],[63,34,530,700],[56,42,539,692],[49,50,547,696],[43,60,552,701],[37,70,559,706],[32,80,563,711],[26,91,568,714],[20,102,574,718],[15,114,581,720],[6,124,589,724],[0,136,594,726],[0,148,593,728],[0,160,593,729],[0,171,594,731],[0,182,593,732],[0,193,595,733],[0,204,595,734],[0,214,594,734],[0,223,594,736],[0,234,594,735],[0,244,595,736],[0,254,595,736],[0,265,594,735],[0,275,593,735],[0,285,595,734],[0,296,596,733],[0,307,595,731],[0,318,596,729],[0,328,596,727],[0,334,596,729],[0,340,596,730],[6,346,590,731],[13,350,584,734],[14,353,584,739],[15,356,584,742],[16,358,583,746],[16,361,583,749],[18,364,581,752],[19,367,581,753],[21,370,579,754],[22,372,579,753],[25,375,576,748],[27,377,575,744],[29,380,573,741],[31,381,571,739],[34,381,568,738],[37,381,565,736],[39,380,563,735],[41,380,562,739],[43,380,560,745],[46,380,557,748],[48,380,556,748],[50,379,554,741],[52,379,552,736],[54,379,550,733],[55,379,549,729],[57,379,548,727],[58,379,547,726],[58,379,547,727],[59,379,546,724],[59,379,546,725]] };
+    }
+
+    // Scroll-scrubbed cobot move, scroll-world style: scroll only sets a target frame; one rAF loop eases toward it
+    // (so wheel ticks and flicks glide) and draws the nearest ready frame. Frames are RGBA WebPs fetched nearest-first and
+    // decoded off the main thread (createImageBitmap from the fetched blob) into a small window around the current frame, so a
+    // draw is a plain blit: no decoding, seeking or layout work while you scroll. The crisp still stays up at rest.
+    // The base stays put: past the cut line (the hero's bottom edge, or the still's crop on phones) it's masked off
+    // frame by frame, so only the arm reaching down comes out over the page.
+    cobotMove(o) {
+    var M = o.meta, N = M.n;
+    var STILL = [249, 168, 1503, 2073];          // the still's box in the 1800 x 2250 frame: .bot shows exactly this
+    var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    var phone = touch || (window.matchMedia && matchMedia('(max-width: 880px)').matches);
+    var urls = phone ? o.frames.m : o.frames.d, rects = phone ? o.frames.mr : o.frames.dr, prevR = null;
+    var WIN = phone ? 8 : 10, EASE = phone ? 0.24 : 0.18, MAXLOAD = 6, MAXDEC = 3;
+    var canBmp = typeof window.createImageBitmap === 'function';
+    var ctx = null, alive = true, on = false, started = false, nLoad = 0, nDec = 0, dir = 1, useFetch = !!window.fetch;
+    var target = 0, cur = 0, shown = -1, raf = 0, L = null, lastW = innerWidth, maskBmp = null, maskState = 0;  // 0 loading, 1 in, 2 failed
+    var U = M.union, PIN_F = o.pinFrames || 24;
+    var asked = [], src = [], ok = [], bmps = [], dec = [], tries = [];
+
+    function setOn(x) {
+      if (x === on) return;
+      on = x;
+      if (x) o.move.setAttribute('data-on', ''); else o.move.removeAttribute('data-on');
+    }
+    // only the robot's own box is cleared and drawn each frame (about half the canvas), so a frame is a small blit
+    function draw(i) {
+      var b = bmps[i];
+      if (!b) return false;
+      if (!ctx) ctx = o.cv.getContext('2d', { alpha: true });
+      if (!ctx) return false;
+      var w = b.naturalWidth || b.width, h = b.naturalHeight || b.height;
+      if (o.cv.width !== w || o.cv.height !== h) { o.cv.width = w; o.cv.height = h; prevR = null; }
+      var r = rects && rects[i] ? rects[i] : [0, 0, w, h];
+      if (prevR) {
+        var x0 = Math.min(prevR[0], r[0]), y0 = Math.min(prevR[1], r[1]);
+        ctx.clearRect(x0, y0, Math.max(prevR[0] + prevR[2], r[0] + r[2]) - x0, Math.max(prevR[1] + prevR[3], r[1] + r[3]) - y0);
+      } else ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(b, r[0], r[1], r[2], r[3], r[0], r[1], r[2], r[3]);
+      prevR = r;
+      var K = o.frames.mask;
+      if (K && L) {
+        var k = w / (U[2] - U[0]), cy = Math.max((L.cutBase - U[1]) * k, r[1]), cb = r[1] + r[3];
+        if (cy < cb) {
+          if (maskState === 2) ctx.clearRect(r[0], cy, r[2], cb - cy);     // no mask: nothing past the cut, rather than the base
+          else if (maskBmp) {
+            var c = i % K.cols, row = Math.floor(i / K.cols);
+            ctx.save();
+            ctx.beginPath(); ctx.rect(r[0], cy, r[2], cb - cy); ctx.clip();
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.drawImage(maskBmp, c * K.tile[0], row * K.tile[1], K.tile[0], K.tile[1],
+              (K.box[0] - U[0]) * k, (K.box[1] - U[1]) * k, (K.box[2] - K.box[0]) * k, (K.box[3] - K.box[1]) * k);
+            ctx.restore();
+          }
+        }
+      }
+      shown = i;
+      return true;
+    }
+    // the crisp still at rest on frame 0, the canvas the moment it moves
+    function rest() { setOn(shown > 0 || (shown === 0 && (target !== 0 || cur !== 0))); }
+
+    // ---- loading: every frame once, nearest to where you are first (ahead before behind) ----
+    function nextToLoad() {
+      var c = Math.round(target), best = -1, bd = 1e9;
+      for (var i = 0; i < N; i++) {
+        if (asked[i] || (tries[i] || 0) > 2) continue;
+        var d = Math.abs(i - c) + ((i - c) * dir < 0 ? 0.5 : 0);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    }
+    function pump() {
+      while (alive && started && nLoad < MAXLOAD) {
+        var i = nextToLoad();
+        if (i < 0) return;
+        load(i);
+      }
+    }
+    // fetched as blobs: createImageBitmap(blob) decodes on a worker (an <img> would be decoded again on the main thread)
+    function load(i) {
+      asked[i] = true; nLoad++; tries[i] = (tries[i] || 0) + 1;
+      function done(x) { nLoad--; src[i] = x; ok[i] = true; keep(); pump(); }
+      function fail() { nLoad--; asked[i] = false; setTimeout(pump, 400); }
+      if (useFetch) {
+        fetch(urls[i]).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+          .then(done, function () { useFetch = false; fail(); });     // e.g. a host that only allows images: use <img>
+      } else {
+        var im = new Image();
+        im.decoding = 'async';
+        im.onload = function () { done(im); };
+        im.onerror = fail;
+        im.src = urls[i];
+      }
+    }
+    function start() {
+      if (started || !alive) return;
+      started = true; pump();
+      var K = o.frames.mask;
+      if (K && !K.url) maskState = 2;
+      if (K && K.url) {
+        var done = function (b) { if (!alive) { if (b && b.close) b.close(); return; } maskBmp = b; maskState = 1; shown = -1; kick(); };
+        var fail = function () { maskState = 2; shown = -1; kick(); };
+        var img = function () { var im = new Image(); im.onload = function () { done(im); }; im.onerror = fail; im.src = K.url; };
+        if (canBmp && window.fetch) fetch(K.url).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+          .then(function (bl) { return createImageBitmap(bl); }).then(done, img);
+        else img();
+      }
+    }
+
+    // ---- decoding: a window of ready-to-blit frames around the current one, the rest let go ----
+    function release(i) { var b = bmps[i]; bmps[i] = null; if (b && b.close) b.close(); }
+    function keep() {
+      var c = Math.round(cur);
+      for (var i = 0; i < N; i++) if (bmps[i] && (i < c - WIN - 3 || i > c + WIN + 3)) release(i);
+      for (var d = 0; d <= WIN && nDec < MAXDEC; d++) {
+        for (var s = 0; s < 2 && nDec < MAXDEC; s++) {
+          var j = c + (s ? -d : d) * dir;
+          if ((d === 0 && s) || j < 0 || j >= N || bmps[j] || dec[j] || !ok[j]) continue;
+          decode(j);
+        }
+      }
+    }
+    function asImage(x) {       // no createImageBitmap: an <img> decoded off-thread where the browser can
+      if (x instanceof Blob) { var im = new Image(), u = URL.createObjectURL(x); im.src = u; x = im; x.onload = function () { URL.revokeObjectURL(u); }; }
+      return x.decode ? x.decode().then(function () { return x; }) : Promise.resolve(x);
+    }
+    function decode(i) {
+      var x = src[i];
+      dec[i] = true; nDec++;
+      var p = canBmp ? createImageBitmap(x) : asImage(x);
+      p.then(function (b) {
+        dec[i] = false; nDec--;
+        var c = Math.round(cur);
+        if (!alive || i < c - WIN - 3 || i > c + WIN + 3) { if (b && b.close) b.close(); }
+        else { bmps[i] = b; if (i === Math.round(cur) || shown < 0 || Math.abs(i - c) < Math.abs(shown - c)) kick(); }
+        keep();
+      }, function () { dec[i] = false; nDec--; if (canBmp) { canBmp = false; keep(); } });
+    }
+    function pick(i) {
+      if (bmps[i]) return i;
+      for (var k = 1; k <= 3; k++) {                 // nearest ready frame, the side you're coming from first
+        var a = i - k * dir, b = i + k * dir;
+        if (a >= 0 && a < N && bmps[a]) return a;
+        if (b >= 0 && b < N && bmps[b]) return b;
+      }
+      return -1;
+    }
+
+    // ---- where the move happens: the base never moves. On computers the hero holds still while the shoulder swings
+    // up over the top (frames 0..PIN_F); then the page scrolls on and the arm reaches down past the hero's bottom edge,
+    // each frame shown once the page has scrolled far enough for all of it to be on screen. Phones: the same, from frame 0.
+    function layout() {
+      var pin = o.pin, hero = o.hero, br = o.bot.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+      var pinned = !!pin && getComputedStyle(pin).display === 'block';
+      var sc = br.width / (STILL[2] - STILL[0]), y0 = scrollY;
+      var cutPage = Math.min(hr.bottom, br.bottom) + y0;            // the base is cut here, as the still is
+      var cutBase = STILL[1] + (cutPage - (br.top + y0)) / sc;
+      L = { pinned: pinned, sc: sc, cutBase: cutBase, s: [] };
+      var startPage, k0, edge0;
+      if (pinned) {
+        L.pinTop = pin.getBoundingClientRect().top + y0;
+        L.pinLen = Math.max(1, pin.offsetHeight - hero.offsetHeight);
+        L.startY = L.pinTop + L.pinLen; k0 = PIN_F; edge0 = cutPage - (hr.top + y0);  // where the cut sits when the hero lets go (its top at 0)
+      } else {
+        L.startY = 0; k0 = 0; edge0 = cutPage;                                 // where the cut sits at the top of the page
+      }
+      L.k0 = k0;
+      var H = innerHeight, MT = o.topSafe || 80, MB = o.bottomSafe || 20, step = pinned ? 7 : 5, prev = -1e9;
+      for (var i = k0; i < N; i++) {
+        var top = edge0 + (M.boxes[i][1] - cutBase) * sc, low = edge0 + (M.low[i] - cutBase) * sc;
+        var lo = low - (H - MB), hi = top - MT;                                 // scroll needed / allowed for this frame
+        var sv = lo <= hi ? Math.max(lo, 0) : (lo + hi) / 2;
+        if (i === k0) sv = 0;
+        sv = Math.max(sv, prev + step);
+        L.s.push(sv); prev = sv;
+      }
+    }
+    function frameAt(y) {
+      if (L.pinned && y < L.startY) return PIN_F * Math.min(1, Math.max(0, (y - L.pinTop) / L.pinLen));
+      var s = y - L.startY, a = L.s, n = a.length;
+      if (s <= a[0]) return L.k0;
+      if (s >= a[n - 1]) return N - 1;
+      var lo = 0, hi = n - 1;
+      while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (a[mid] <= s) lo = mid; else hi = mid; }
+      return L.k0 + lo + (s - a[lo]) / Math.max(1e-6, a[hi] - a[lo]);
+    }
+    function readScroll() {
+      if (!L) layout();
+      var t = frameAt(scrollY);
+      if (t !== target) { dir = t > target ? 1 : -1; target = t; start(); kick(); }
+    }
+    function tick() {
+      raf = 0;
+      if (!alive) return;
+      var d = target - cur;
+      cur = Math.abs(d) < 0.02 ? target : cur + d * EASE;
+      var i = Math.max(0, Math.min(N - 1, Math.round(cur)));
+      var hold = !!o.frames.mask && maskState === 0;          // the base mask first, so the base never shows past the cut
+      if (i !== shown && !hold) { var j = pick(i); if (j >= 0 && j !== shown) draw(j); }
+      keep();
+      rest();
+      if (cur !== target) raf = requestAnimationFrame(tick);
+    }
+    function kick() { if (!raf && alive) raf = requestAnimationFrame(tick); }
+
+    var ticking = false;
+    function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(function () { ticking = false; if (alive) readScroll(); }); }
+    // phones fire resize when the URL bar slides; only a width change re-lays out (no scroll jump)
+    function onResize() { if (touch && innerWidth === lastW) return; lastW = innerWidth; L = null; readScroll(); shown = -1; prevR = null; kick(); }
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onResize);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (alive) { L = null; readScroll(); shown = -1; kick(); } });
+    addEventListener('load', function () { if (alive) { L = null; readScroll(); shown = -1; kick(); } });
+    var warm = setTimeout(start, o.warmDelay || 700);    // fetch the first frames early so the first scroll is instant
+    readScroll();
+
+    return {
+      relayout: function () { L = null; readScroll(); shown = -1; kick(); },
+      destroy: function () {
+        alive = false; clearTimeout(warm); cancelAnimationFrame(raf);
+        removeEventListener('scroll', onScroll); removeEventListener('resize', onResize);
+        for (var i = 0; i < N; i++) release(i);
+        src = [];
+        if (maskBmp && maskBmp.close) maskBmp.close();
+        setOn(false);
+      }
+    };
+  }
 
     // ---- how it works: the card on top of the stack is the current step ----
     mountSteps() {
@@ -849,17 +1170,19 @@ html[data-mode="dark"]{background:#000000}
         this.ticking = true;
         this.raf = requestAnimationFrame(() => { this.ticking = false; this.measure(); });
       };
-      this.onResize = () => this.measure();
+      this.onResize = () => { this.sticks = null; this.measure(); };
       window.addEventListener('scroll', this.onScroll, { passive: true });
       window.addEventListener('resize', this.onResize);
       this.measure();
     }
 
     measure() {
+      if (!this.sticks) this.sticks = this.cards.map(card => parseFloat(getComputedStyle(card).top) || 0);
+      const r = this.sec.getBoundingClientRect();
+      if (r.top > innerHeight * 1.5 && !(this.st().chapter || 0)) return;
       let ch = 0;
       this.cards.forEach((card, i) => {
-        const stick = parseFloat(getComputedStyle(card).top) || 0;
-        if (card.getBoundingClientRect().top <= stick + 1) ch = i;
+        if (card.getBoundingClientRect().top <= this.sticks[i] + 1) ch = i;
       });
       if (ch !== (this.st().chapter || 0)) this.set({ chapter: ch });
     }

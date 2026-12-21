@@ -46,6 +46,128 @@ test('the hero: the headline, the line under it, Request access and See how it w
   await close();
 });
 
+// Dec 19-21, 2026 (Ryan: "render a cobot arm ... hyper realistic", "make it big so it kinda covers the hero", "get the matte
+// finish", "center the thing", "add a scroll effect thing and like have the cobot move when you scroll", a sketch of three
+// poses, "keep the base in the same place bro why is it floating", "YES BRO NICE optimize the phone version", then "why isnt it
+// live bro go lock in"): a six-axis cobot rendered in Blender stands in front of the headline, with the copy and a real silent
+// failure either side of it. Scrolling plays 96 rendered frames: the shoulder swings up over the top while the hero holds,
+// then the arm turns toward you and reaches down under its own foot. The base never moves; past the hero's edge it's masked
+// off frame by frame, so only the arm comes out over the page.
+const COBOT = path.join(__dirname, '..', 'img', 'home', 'cobot');
+function frameRequests(page) {
+  const seen = { d: 0, m: 0, mask: 0 };
+  page.on('request', r => {
+    const m = r.url().match(/\/img\/home\/cobot\/(d|m)\/\d{3}\.webp$/);
+    if (m) seen[m[1]]++;
+    if (r.url().endsWith('/img/home/cobot/base-mask.webp')) seen.mask++;
+  });
+  return seen;
+}
+// the arm fades up once on load; measure after that
+const settle = page => page.waitForFunction(() => document.querySelector('#top .bot').getAnimations().every(a => a.playState === 'finished'), null, { timeout: 5000 });
+const moveOn = page => page.waitForFunction(() => {
+  const m = document.querySelector('.bot-move'), cv = m && m.querySelector('canvas');
+  return m.hasAttribute('data-on') && cv.width > 0;
+}, null, { timeout: 8000 });
+
+test('the cobot\'s files are all there: the matte still for computers and phones, 96 frames of each size and the base masks', () => {
+  for (const f of ['cobot-1478.webp', 'cobot-1056.webp', 'base-mask.webp']) assert.ok(fs.statSync(path.join(COBOT, f)).size > 5000, f);
+  for (const set of ['d', 'm']) {
+    const files = fs.readdirSync(path.join(COBOT, set)).sort();
+    assert.equal(files.length, 96, set);
+    files.forEach((f, i) => {
+      assert.equal(f, String(i).padStart(3, '0') + '.webp');
+      assert.ok(fs.statSync(path.join(COBOT, set, f)).size > 8000, `${set}/${f}`);
+    });
+  }
+});
+
+test('the hero cobot: in front of the headline, the fault card beside it, and scrolling plays its move with the base held still', async () => {
+  const { page, errors, failed, close } = await open('/');
+  const seen = frameRequests(page);
+  const bot = page.locator('#top .bot');
+  assert.equal(await bot.getAttribute('role'), 'img');
+  assert.match(await bot.getAttribute('aria-label'), /cobot/);
+  assert.match(await bot.evaluate(el => getComputedStyle(el).backgroundImage), /\/img\/home\/cobot\/cobot-1478\.webp/);
+  const card = page.locator('#top .hero-card');
+  assert.ok(await card.isVisible(), 'the fault card shows on a computer');
+  assert.match((await card.innerText()).replace(/\s+/g, ' '), /Call 22 Silent failure cnc\.run_cycle The agent got ok Sent from line 12 Caught no/);
+  assert.ok(await page.locator('#top .mcp-short').isVisible());
+  assert.ok(!(await page.locator('#top .mcp-long').isVisible()));
+  // the robot stands in front of the headline's second line, and the copy and card sit either side of it
+  const [h1, b, lede, cardBox] = await Promise.all([page.locator('h1').boundingBox(), bot.boundingBox(), page.locator('#top .lede').boundingBox(), card.boundingBox()]);
+  assert.ok(b.y < h1.y + h1.height && b.y + b.height > h1.y + h1.height, 'the arm overlaps the headline');
+  assert.ok(lede.x + lede.width < b.x + b.width * 0.3 && cardBox.x > b.x + b.width * 0.6, 'copy left of the arm, the card right of it');
+  assert.equal(await page.locator('.hero-pin').getAttribute('data-world'), 'live');
+  await settle(page);
+  const before = await bot.boundingBox();
+  await page.evaluate(() => window.scrollTo(0, 160));
+  await moveOn(page);
+  const held = await bot.boundingBox();
+  assert.ok(Math.abs(held.y - before.y) < 1 && Math.abs(held.x - before.x) < 1, `the hero holds while the shoulder swings (${before.y} -> ${held.y})`);
+  assert.equal(await page.locator('.bot-cv').evaluate(cv => cv.width), 1104, 'computers draw the 1104px frames');
+  assert.ok(await page.locator('.bot-cv').evaluate(cv => {
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    let n = 0; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 0) n++;
+    return n > 200;
+  }), 'a frame is drawn');
+  // past the hold the hero lets go and the arm reaches down over the demo
+  await page.evaluate(() => window.scrollTo(0, 1000));
+  await page.waitForTimeout(600);
+  assert.ok((await page.locator('#top').boundingBox()).y < -100, 'the hero scrolls away after the hold');
+  assert.ok(await page.locator('.bot-move').evaluate(m => m.hasAttribute('data-on')));
+  // back at the top it rests on the crisp still
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => !document.querySelector('.bot-move').hasAttribute('data-on'), null, { timeout: 8000 });
+  assert.ok(seen.d > 10, `desktop frames loaded (${seen.d})`);
+  assert.equal(seen.m, 0, 'no phone frames on a computer');
+  assert.equal(seen.mask, 1, 'the base masks load once');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'no sideways scroll');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(failed, []);
+  await close();
+});
+
+test('on an iPhone the cobot sits right of centre, the hero holds while it swings up, and the whole move stays on the screen', async () => {
+  const { page, errors, failed, close } = await open('/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  const seen = frameRequests(page);
+  const bot = page.locator('#top .bot');
+  assert.match(await bot.evaluate(el => getComputedStyle(el).backgroundImage), /\/img\/home\/cobot\/cobot-1056\.webp/);
+  assert.ok(!(await page.locator('#top .hero-card').isVisible()), 'no fault card on a phone');
+  await settle(page);
+  const b = await bot.boundingBox();
+  assert.ok(b.x + b.width / 2 > 195 && b.x > 0, `right of centre (${b.x}, ${b.width})`);
+  const before = await bot.boundingBox();
+  await page.evaluate(() => window.scrollTo(0, 120));
+  await moveOn(page);
+  const held = await bot.boundingBox();
+  assert.ok(Math.abs(held.y - before.y) < 1, `the hero holds (${before.y} -> ${held.y})`);
+  assert.equal(await page.locator('.bot-cv').evaluate(cv => cv.width), 828, 'phones draw the 828px frames');
+  for (let y = 0; y <= 1600; y += 200) {
+    await page.evaluate(v => window.scrollTo(0, v), y);
+    await page.waitForTimeout(150);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `no sideways scroll at ${y}`);
+  }
+  assert.ok(seen.m > 10, `phone frames loaded (${seen.m})`);
+  assert.equal(seen.d, 0, 'no computer frames on a phone');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(failed, []);
+  await close();
+});
+
+test('with Reduce Motion the cobot stands still: no hold, no move, no frames', async () => {
+  const { page, errors, close } = await open('/', { reducedMotion: 'reduce' });
+  const seen = frameRequests(page);
+  assert.equal(await page.locator('.hero-pin').evaluate(el => getComputedStyle(el).display), 'contents');
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await page.waitForTimeout(1200);
+  assert.ok(!(await page.locator('.bot-move').evaluate(m => m.hasAttribute('data-on'))));
+  assert.equal(seen.d + seen.m + seen.mask, 0);
+  assert.equal(await page.locator('#top .bot').evaluate(el => getComputedStyle(el).animationName), 'none');
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 test('every button goes somewhere real: email for access and contact, the app, the docs, Terms and Privacy', async () => {
   const { page, close } = await open('/');
   const links = await page.locator('a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
@@ -306,6 +428,8 @@ test('the demo: the console recording plays muted on a loop, from the site, and 
   assert.equal(at.poster, '/img/landing/demo-poster.jpg');
   assert.deepEqual([at.muted, at.loop, at.inline, at.auto], [true, true, true, true]);
   assert.match(at.label, /^Corantic console demo: /);
+  // since Dec 21 the hero holds for the cobot's move, so the demo starts below the first screen and plays once it's in view
+  await video.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector('.demo-video').currentTime > 0.3, null, { timeout: 8000 });
   assert.deepEqual(await video.evaluate(v => [new URL(v.currentSrc).pathname, v.videoWidth, v.videoHeight]),
     ['/img/landing/demo-2160p.mp4', 3456, 2160]);
