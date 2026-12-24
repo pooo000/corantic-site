@@ -75,14 +75,18 @@ test('every link inside the page lands on a section that exists', async () => {
 // Dec 19, 2026 (Ryan: "render a cobot arm ... hyper realistic ... like on the landing page thing"), live Dec 21 as a
 // version that moved with the scroll; then Dec 24: "just remove the cobot and keep the first version that doesnt move like
 // the one thats on the side. The first version you made". So the first render stands still at the right of the hero, its
-// base behind the demo; on phones it stands under the copy. The scrolling version is in git history (2269285).
+// base behind the demo. Later on Dec 24 ("optimize phone version more like try to get the phone version robot to be a bit
+// smsller so the demo vid is locked"): phones get the same picture in one screen, a smaller arm at the right of the copy
+// (it stood under it, 488px tall, with the demo 1074px down the page), the whole demo under them and the logos in a row
+// below. The scrolling version is in git history (2269285).
 const COBOT = path.join(__dirname, '..', 'img', 'home', 'cobot');
 // the arm fades up once on load; measure after that
 const settle = page => page.waitForFunction(() => document.querySelector('#top .bot').getAnimations().every(a => a.playState === 'finished'), null, { timeout: 5000 });
 
 test('the cobot is two still pictures, one for computers and one for phones, and nothing else', () => {
   assert.deepEqual(fs.readdirSync(COBOT).sort(), ['arm-phone.webp', 'arm.webp']);
-  for (const f of ['arm.webp', 'arm-phone.webp']) assert.ok(fs.statSync(path.join(COBOT, f)).size > 50000, f);
+  const [desk, phone] = ['arm.webp', 'arm-phone.webp'].map(f => fs.statSync(path.join(COBOT, f)).size);
+  assert.ok(desk > 50000 && phone > 20000 && phone < desk / 2, `the phone's is the lighter one (${desk}, ${phone})`);
 });
 
 test('the cobot stands still at the right of the hero, its base behind the demo', async () => {
@@ -106,18 +110,63 @@ test('the cobot stands still at the right of the hero, its base behind the demo'
   await close();
 });
 
-test('on an iPhone the cobot stands under the copy, on the screen', async () => {
-  const { page, errors, failed, close } = await open('/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
-  const bot = page.locator('#top .bot');
-  assert.match(await bot.evaluate(el => getComputedStyle(el).backgroundImage), /\/img\/home\/cobot\/arm-phone\.webp/);
-  await settle(page);
-  const [b, works] = await Promise.all([bot.boundingBox(), page.locator('#top .works').boundingBox()]);
-  assert.ok(b.y >= works.y + works.height - 1, 'under the copy');
-  assert.ok(b.x >= 0 && b.x + b.width <= 390.5, `on the screen (${b.x}, ${b.width})`);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'no sideways scroll');
-  assert.deepEqual(errors, []);
-  assert.deepEqual(failed, []);
+// Where the arm itself is inside its picture: the head starts 7% in from the left, the shoulder 6%, the elbow ends at 96.5%.
+const spots = page => page.evaluate(() => {
+  const q = s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+  const words = document.createRange(); words.selectNodeContents(document.querySelector('#top .lede'));
+  return { nav: q('.nav'), h1: q('h1'), lede: { r: Math.max(...[...words.getClientRects()].map(r => r.right)) }, actions: q('#top .actions .btn:last-child'),
+    bot: q('#top .bot'), demo: q('.demo-frame'), works: q('#top .works'), frame: q('main.frame'),
+    logos: [...document.querySelectorAll('#top .works > :not(p)')].map(e => { const r = e.getBoundingClientRect(); return { x: r.left, r: r.right, mid: r.top + r.height / 2, h: r.height }; }),
+    side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+});
+
+// iPhones as Safari shows them, its bars out: 13/14, 15/16, 16 Pro, Pro Max; a small Android; then the same phone with the bars away
+for (const [width, height] of [[390, 664], [393, 659], [402, 714], [440, 763], [360, 640], [390, 745], [390, 844]]) {
+  test(`on a ${width} x ${height} phone the first screen holds the copy, the cobot beside it and the whole demo`, async () => {
+    const { page, errors, failed, close } = await open('/', { viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+    assert.match(await page.locator('#top .bot').evaluate(el => getComputedStyle(el).backgroundImage), /\/img\/home\/cobot\/arm-phone\.webp/);
+    await settle(page);
+    const at = await spots(page);
+    assert.ok(at.demo.b <= height, `the whole demo is on the first screen (it ends at ${at.demo.b})`);
+    assert.ok(at.nav.b < at.h1.y && at.h1.b < at.actions.y && at.actions.b < at.demo.y, 'top bar, headline, buttons, demo, one under another');
+    const head = at.bot.x + at.bot.w * 0.07, shoulder = at.bot.x + at.bot.w * 0.06, elbow = at.bot.x + at.bot.w * 0.965;
+    assert.ok(at.lede.r + 8 <= head && at.actions.r + 8 <= shoulder, `the copy stays clear of the arm (${at.lede.r}, ${at.actions.r}, arm from ${shoulder})`);
+    assert.ok(at.bot.y >= at.h1.b - 2, 'the arm starts under the headline');
+    assert.ok(Math.abs(elbow - at.demo.r) < 2, `its elbow lines up with the demo's right edge (${elbow}, ${at.demo.r})`);
+    assert.ok(at.bot.h >= 200 && at.bot.b > at.demo.y + 50, 'its base runs behind the demo');
+    assert.equal(at.side, 0, 'no sideways scroll');
+    assert.deepEqual(errors, []);
+    assert.deepEqual(failed, []);
+    await close();
+  });
+}
+
+test('on a phone the logos are one row under the demo, all five on the screen, with "MCP" for short', async () => {
+  for (const width of [320, 360, 390, 440, 600]) {
+    const { page, close } = await open('/', { viewport: { width, height: 700 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const at = await spots(page);
+    assert.equal(at.logos.length, 5);
+    assert.ok(at.logos.every(l => Math.abs(l.mid - at.logos[0].mid) < 2.5), `one row at ${width}px (${at.logos.map(l => Math.round(l.mid))})`);
+    at.logos.forEach((l, i) => assert.ok(l.x >= 19 && l.r <= width - 19 && (!i || l.x - at.logos[i - 1].r >= 6), `logo ${i + 1} fits at ${width}px`));
+    assert.ok(at.works.y >= at.demo.b + 12 && at.works.b <= at.frame.y - 12, 'between the demo and the next section');
+    assert.ok(await page.locator('#top .mcp-short').isVisible() && !(await page.locator('#top .mcp-long').isVisible()));
+    await close();
+  }
+  const { page, close } = await open('/');
+  assert.ok(await page.locator('#top .mcp-long').isVisible() && !(await page.locator('#top .mcp-short').isVisible()), 'computers keep the full name');
   await close();
+});
+
+test('on the smallest phones, a sideways phone and a tablet the cobot stands beside the copy too, clear of it', async () => {
+  for (const [width, height] of [[320, 568], [375, 553], [600, 900], [667, 375], [768, 1024], [844, 390], [880, 1100]]) {
+    const { page, close } = await open('/', { viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    await settle(page);
+    const at = await spots(page), size = `${width} x ${height}`;
+    assert.ok(at.bot.y < at.actions.b + 40 && at.bot.b > at.demo.y, `beside the copy, base behind the demo, at ${size}`);
+    assert.ok(at.actions.r + 4 <= at.bot.x + at.bot.w * 0.06, `clear of the buttons at ${size} (${at.actions.r}, ${at.bot.x})`);
+    assert.ok(at.bot.r <= width + 0.5 && at.side === 0, `on the screen at ${size}`);
+    await close();
+  }
 });
 
 test('with Reduce Motion the cobot skips its fade-up', async () => {
@@ -349,7 +398,8 @@ test('on an iPhone the header keeps the logo, the menu opens with Request access
 // Dec 13, 2026 (Ryan: "record the process on the app ... have a cursor do the stuff", "dont zoom it", "shorten it"): the
 // hero's example is a 17-second recording of the real console at app.corantic.com. MP4 first, WebM for browsers without
 // H.264, a poster, and a pause button; with Reduce Motion it waits to be played. Dec 14 ("make it a lot higher in res"):
-// computers (641px and up) get a 3456 x 2160 copy and phones keep a 1920 x 1200 one; the poster is 2400 x 1500.
+// computers (641px and up) get a 3456 x 2160 copy and phones keep a 1920 x 1200 one; the poster is 2400 x 1500 (WebP since
+// Dec 24: the same picture at 90 KB instead of 196, now that phones show it on the first screen).
 test('the demo: the console recording plays muted on a loop, from the site, and the button pauses and plays it', async () => {
   const { page, errors, failed, close } = await open('/');
   const video = page.locator('.demo-video');
@@ -357,7 +407,7 @@ test('the demo: the console recording plays muted on a loop, from the site, and 
     poster: v.getAttribute('poster'), muted: v.muted, loop: v.loop, inline: v.playsInline, auto: v.autoplay, label: v.getAttribute('aria-label') }));
   assert.deepEqual(at.sources, [['/img/landing/demo-2160p.mp4', 'video/mp4; codecs=avc1.640033', '(min-width: 641px)'],
     ['/img/landing/demo.mp4', 'video/mp4', null], ['/img/landing/demo.webm', 'video/webm', null]]);
-  assert.equal(at.poster, '/img/landing/demo-poster.jpg');
+  assert.equal(at.poster, '/img/landing/demo-poster.webp');
   assert.deepEqual([at.muted, at.loop, at.inline, at.auto], [true, true, true, true]);
   assert.match(at.label, /^Corantic console demo: /);
   await page.waitForFunction(() => document.querySelector('.demo-video').currentTime > 0.3, null, { timeout: 8000 });
@@ -371,7 +421,7 @@ test('the demo: the console recording plays muted on a loop, from the site, and 
   await toggle.click();
   await page.waitForFunction(() => !document.querySelector('.demo-video').paused);
   assert.equal(await toggle.getAttribute('aria-label'), 'Pause the demo');
-  for (const f of ['demo-2160p.mp4', 'demo.mp4', 'demo.webm', 'demo-poster.jpg']) {
+  for (const f of ['demo-2160p.mp4', 'demo.mp4', 'demo.webm', 'demo-poster.webp']) {
     assert.ok(fs.statSync(path.join(__dirname, '..', 'img', 'landing', f)).size > 50000, f);
   }
   assert.deepEqual(errors, []);

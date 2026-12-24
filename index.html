@@ -353,11 +353,46 @@ body{margin:0;overflow-x:clip;background:var(--page)}
 }
 @media (max-width:880px){
 .hero[data-bot]{height:auto}
-.hero[data-bot="right"]{padding-bottom:0}
-.hero[data-bot="right"] .bot{position:relative;width:calc(min(78vw,480px) * 1254 / 1188);height:auto;margin:36px auto 0}
+.hero[data-bot="right"] .bot{position:absolute;z-index:0;right:calc(clamp(12px,3vw,48px) - .023 * var(--bh));bottom:calc(var(--over) - .32 * var(--bh));height:var(--bh)}
 }
+@media (min-width:641px) and (max-width:880px){
+.hero[data-bot="right"]{padding-bottom:196px}
+.hero[data-bot="right"] .hero-in{padding-top:120px;padding-bottom:52px}
+.hero[data-bot="right"] .h1{max-width:14ch}
+.hero[data-bot="right"] .works{max-width:52vw;margin-top:36px}
+.hero[data-bot="right"] .bot{--bh:62vw;--over:196px}
+}
+@media (min-width:641px) and (max-width:880px) and (max-height:480px){
+.hero[data-bot="right"] .hero-in{padding-top:88px;padding-bottom:36px}
+.hero[data-bot="right"] .h1{margin-top:14px}
+.hero[data-bot="right"] .lede{margin-top:12px}
+.hero[data-bot="right"] .actions{margin-top:20px}
+}
+/* phones: the same picture as on a computer, all in the first screen: the copy on the left, a smaller arm at the right with its base behind the demo, the whole demo under them, and the logos in one row below it */
+.mcp-short{display:none}
 @media (max-width:640px){
 .bot{background-image:url(/img/home/cobot/arm-phone.webp)}
+.hero[data-bot="right"]{--pad:clamp(12px,3vw,48px);--demo-h:calc((100vw - 2 * var(--pad)) * .625);--screen:664px;--slack:clamp(0px,var(--screen) - 664px,96px)}
+@supports (height:1svh){.hero[data-bot="right"]{--screen:min(100svh,760px)}}
+.hero[data-bot="right"]{display:flex;flex-direction:column;box-sizing:border-box;min-height:calc(var(--screen) - 12px - var(--demo-h) + 120px);padding-bottom:120px;overflow:visible}
+.hero[data-bot="right"] .hero-in{flex:1 0 auto;width:100%;padding-top:calc(84px + .3 * var(--slack));padding-bottom:18px}
+.hero[data-bot="right"] .h1{margin-top:12px;max-width:14ch}
+.hero[data-bot="right"] .lede{margin-top:calc(10px + .08 * var(--slack));max-width:11.2em;font-size:clamp(14.5px,4.1vw,16px);line-height:1.35}
+.hero[data-bot="right"] .actions{flex-direction:column;margin-top:calc(14px + .12 * var(--slack));width:156px}
+.hero[data-bot="right"] .actions .btn{flex:none;width:100%;padding:0 12px}
+.hero[data-bot="right"] .bot{--over:120px;--bh:clamp(min(250px,66vw),calc((var(--screen) - 12px - var(--demo-h) - 246px - .3 * var(--slack)) / .68),78vw)}
+.hero[data-bot="right"] .works{position:absolute;left:20px;right:20px;top:calc(100% + var(--demo-h) + 20px);max-width:none;margin:0;justify-content:space-between;gap:12px 0}
+.works p{line-height:1.35}
+.works img{height:clamp(13px,4.2vw,18px)!important}
+.works .mcp-mark{gap:5px;font-size:clamp(12.5px,3.85vw,16px)}
+.mcp-long{display:none}
+.mcp-short{display:inline}
+.demo{margin-bottom:104px}
+.demo-ctl{left:4px;bottom:4px;padding:6px;background-clip:content-box}
+.frame{margin-top:0}
+}
+@media (min-width:481px) and (max-width:640px){
+.hero[data-bot="right"] .bot{--bh:62vw}
 }
 @media (prefers-reduced-motion:reduce){.bot{animation:none}}
 @media (prefers-reduced-motion:reduce){
@@ -424,7 +459,7 @@ html[data-mode="dark"]{background:#000000}
 <p>Works with</p>
 <img width="80" height="20" src="/img/home/opentrons.svg" alt="Opentrons" style="height: 20px">
 <img width="99" height="24" src="/img/home/python.png" alt="Python" style="height: 24px">
-<span class="mcp-mark"><img width="20" height="20" src="/img/home/mcp.svg" alt="" style="height: 20px">Model Context Protocol</span>
+<span class="mcp-mark"><img width="20" height="20" src="/img/home/mcp.svg" alt="" style="height: 20px"><span class="mcp-long">Model Context Protocol</span><span class="mcp-short">MCP</span></span>
 <img width="94" height="22" src="/img/home/github.png" alt="GitHub" style="height: 22px">
 <img width="36" height="22" src="/img/home/aws.png" alt="AWS" style="height: 22px">
 </div>
@@ -434,7 +469,7 @@ html[data-mode="dark"]{background:#000000}
 
 <div class="demo">
 <div class="demo-frame" data-paused="false" data-b="data-paused:paused">
-<video class="demo-video" poster="/img/landing/demo-poster.jpg" width="1920" height="1200" autoplay muted loop playsinline preload="metadata" aria-label="Corantic console demo: an agent's run, a hidden failure, and the line that caused it">
+<video class="demo-video" poster="/img/landing/demo-poster.webp" width="1920" height="1200" autoplay muted loop playsinline preload="metadata" aria-label="Corantic console demo: an agent's run, a hidden failure, and the line that caused it">
 <source src="/img/landing/demo-2160p.mp4" type="video/mp4; codecs=avc1.640033" media="(min-width: 641px)">
 <source src="/img/landing/demo.mp4" type="video/mp4">
 <source src="/img/landing/demo.webm" type="video/webm">
@@ -871,17 +906,18 @@ html[data-mode="dark"]{background:#000000}
         this.ticking = true;
         this.raf = requestAnimationFrame(() => { this.ticking = false; this.measure(); });
       };
-      this.onResize = () => this.measure();
+      this.onResize = () => { this.sticks = null; this.measure(); };
       window.addEventListener('scroll', this.onScroll, { passive: true });
       window.addEventListener('resize', this.onResize);
       this.measure();
     }
 
     measure() {
+      if (!this.sticks) this.sticks = this.cards.map(card => parseFloat(getComputedStyle(card).top) || 0);
+      if (this.cards[0].getBoundingClientRect().top > innerHeight * 1.5 && !(this.st().chapter || 0)) return;
       let ch = 0;
       this.cards.forEach((card, i) => {
-        const stick = parseFloat(getComputedStyle(card).top) || 0;
-        if (card.getBoundingClientRect().top <= stick + 1) ch = i;
+        if (card.getBoundingClientRect().top <= this.sticks[i] + 1) ch = i;
       });
       if (ch !== (this.st().chapter || 0)) this.set({ chapter: ch });
     }

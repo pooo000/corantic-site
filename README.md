@@ -91,7 +91,7 @@ its footer; the legal pages (since Dec 18) and `/vision/` wear the home page's l
   it"): below the hero, a 17-second recording of the real console at app.corantic.com, with a custom teal cursor. A
   clean run of the cobot cell passes all 10 checks; a silent failure is armed on the CNC's third `run_cycle` from the
   Faults page; the next run misses it (rust at call 22) and the Agent code page marks line 12. It plays muted on a
-  loop (`img/landing/demo.mp4`, H.264, then `demo.webm`, VP9, and `demo-poster.jpg`), has a pause button, and with
+  loop (`img/landing/demo.mp4`, H.264, then `demo.webm`, VP9, and `demo-poster.webp`), has a pause button, and with
   Reduce Motion waits on its poster. How it's made: Media and icons. Since Dec 14 (Ryan: "make the recording a bit
   larger ... but dont cover the background") it is up to 1200px wide, filling the stage inside its padding, so an
   even band of the gradient shows all round (72px at the sides, 64px above and below, at 1440px). Since later on
