@@ -334,14 +334,14 @@ Static on purpose (front matter only so the sitemap lists it). -->
 <meta property="og:url" content="https://corantic.com/{name}/">
 <meta property="og:title" content="{e(heading)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="https://corantic.com/img/home/og.jpg">
+<meta property="og:image" content="https://corantic.com/img/home/og-logo.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Corantic. Real-world fault testing for lab agents.">
+<meta property="og:image:alt" content="Corantic logo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(heading)}">
 <meta name="twitter:description" content="{e(desc)}">
-<meta name="twitter:image" content="https://corantic.com/img/home/og.jpg">
+<meta name="twitter:image" content="https://corantic.com/img/home/og-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}

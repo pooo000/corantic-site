@@ -4,7 +4,8 @@
 // logo kit, _tools/brand/: streamlines parted round two cores), black and white only; the icons are the kit's, drawn
 // by _tools/brand/make-icons.py, the same as the docs'. favicon.svg is the bare four-line cut (white in dark mode); the
 // other icons are the mark in white on a black tile, so they show on light and dark tab bars alike. The link-preview
-// card is the home page's ocean hero on every page since Dec 16, 2026 (img/home/og.jpg; its size is in home.test.js).
+// card is one picture on every page: since Dec 24, 2026 the logo and the name on the ocean (img/home/og-logo.jpg; its size
+// is in home.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,7 +13,7 @@ const path = require('node:path');
 const { startServer, launch, ROOT } = require('./helpers');
 
 const PAGES = ['/', '/tools/', '/datasets/', '/waitlist/', '/privacy/', '/terms/'];
-const CARD = 'https://corantic.com/img/home/og.jpg';
+const CARD = 'https://corantic.com/img/home/og-logo.jpg';
 
 function pngSize(file) {
   const b = fs.readFileSync(path.join(ROOT, file));

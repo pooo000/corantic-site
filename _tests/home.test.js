@@ -437,12 +437,14 @@ test('with Reduce Motion the demo waits on its poster until it is played', async
   await close();
 });
 
-test('the link preview is the ocean hero: 1200 by 630, served from the site', async () => {
+// Ryan (Dec 24, by voice): "when I send a link in Instagram or like in WeChat ... the small image ... not corantic.com, just
+// the logo and corantic, the regular thing". It was a picture of the hero (og.jpg, still served for previews apps have saved).
+test('the link preview is the logo and the name on the ocean: 1200 by 630, served from the site', async () => {
   const { page, close } = await open('/');
   const og = await page.locator('meta[property="og:image"]').getAttribute('content');
-  assert.equal(og, 'https://corantic.com/img/home/og.jpg');
+  assert.equal(og, 'https://corantic.com/img/home/og-logo.jpg');
   assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'), og);
-  const file = path.join(buildSite(), 'img', 'home', 'og.jpg');
+  const file = path.join(buildSite(), 'img', 'home', 'og-logo.jpg');
   const buf = fs.readFileSync(file);
   // JPEG: find the SOF0/SOF2 marker for the size
   let i = 2, size = null;

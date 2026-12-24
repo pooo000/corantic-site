@@ -71,13 +71,13 @@ test('Book a demo in the header, Start training in the footer, Log in beside Boo
 });
 
 // Every page shares one card, so every page describes that card, not the one before it (Oct 24, 2026). Since Dec 16,
-// 2026 it is the home page's card, the ocean hero (img/home/og.jpg), in place of the post-training card (og-image.png).
-test('every page describes the share card it shows: the ocean hero and the headline', async () => {
+// 2026 it is the home page's card, and since Dec 24 that's the logo and the name on the ocean (img/home/og-logo.jpg).
+test('every page describes the share card it shows: the logo and the name', async () => {
   for (const path of ['/tools/', '/datasets/', '/openai-fine-tuning/', '/asteria/', '/privacy/', '/terms/', '/waitlist/']) {
     const { page, errors, close } = await open(path);
-    assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://corantic.com/img/home/og.jpg', path);
+    assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://corantic.com/img/home/og-logo.jpg', path);
     assert.equal(await page.locator('meta[property="og:image:alt"]').getAttribute('content'),
-      'Corantic. Real-world fault testing for lab agents.', path);
+      'Corantic logo', path);
     assert.deepEqual(errors, [], path);
     await close();
   }
