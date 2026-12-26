@@ -78,7 +78,7 @@ test('every link inside the page lands on a section that exists', async () => {
 // base behind the demo. Later on Dec 24 ("optimize phone version more like try to get the phone version robot to be a bit
 // smsller so the demo vid is locked"): phones get the same picture in one screen, a smaller arm at the right of the copy
 // (it stood under it, 488px tall, with the demo 1074px down the page), the whole demo under them and the logos in a row
-// below. The scrolling version is in git history (2269285).
+// below. The scrolling version is in git history (2269285), and since Dec 26 the render is the matte one (see its test).
 const COBOT = path.join(__dirname, '..', 'img', 'home', 'cobot');
 // the arm fades up once on load; measure after that
 const settle = page => page.waitForFunction(() => document.querySelector('#top .bot').getAnimations().every(a => a.playState === 'finished'), null, { timeout: 5000 });
@@ -87,6 +87,32 @@ test('the cobot is two still pictures, one for computers and one for phones, and
   assert.deepEqual(fs.readdirSync(COBOT).sort(), ['arm-phone.webp', 'arm.webp']);
   const [desk, phone] = ['arm.webp', 'arm-phone.webp'].map(f => fs.statSync(path.join(COBOT, f)).size);
   assert.ok(desk > 50000 && phone > 20000 && phone < desk / 2, `the phone's is the lighter one (${desk}, ${phone})`);
+});
+
+// Dec 26 (Ryan: "can you make the robot less reflective bruh like its a bit too reflective"): the same robot from the same
+// angle in a matte finish. In the first render the tubes mirrored the studio lights: 13% of the arm was blown out to white and
+// the glare ran over the logo on it. Now only the two status rings are that bright.
+test('the cobot is matte: nothing but its status rings is blown out to white, and the logo on the arm reads', async () => {
+  const { page, close } = await open('/');
+  for (const f of ['arm.webp', 'arm-phone.webp']) {
+    const at = await page.evaluate(async src => {
+      const img = new Image(); img.src = src; await img.decode();
+      const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+      const share = (x0, y0, x1, y1) => {   // of the solid pixels in this part of the picture, how many are near white
+        const w = Math.round((x1 - x0) * cv.width), h = Math.round((y1 - y0) * cv.height);
+        const d = g.getImageData(Math.round(x0 * cv.width), Math.round(y0 * cv.height), w, h).data;
+        let solid = 0, white = 0;
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 250) { solid++; if (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2] > 230) white++; }
+        return white / solid;
+      };
+      return { size: [cv.width, cv.height], all: share(0, 0, 1, 1), tube: share(0.5, 0.36, 0.72, 0.5) };
+    }, '/img/home/cobot/' + f);
+    assert.ok(Math.abs(at.size[0] / at.size[1] - 1254 / 1905) < 0.002, `${f} keeps the frame's shape (${at.size})`);
+    assert.ok(at.all < 0.025, `${f}: ${(at.all * 100).toFixed(1)}% of the arm is near white`);
+    assert.ok(at.tube < 0.005, `${f}: no glare on the upper arm, where the logo is (${(at.tube * 100).toFixed(1)}%)`);
+  }
+  await close();
 });
 
 test('the cobot stands still at the right of the hero, its base behind the demo', async () => {
